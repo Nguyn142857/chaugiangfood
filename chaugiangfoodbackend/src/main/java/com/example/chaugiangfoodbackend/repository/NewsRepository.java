@@ -12,5 +12,9 @@ import java.util.Optional;
 public interface NewsRepository extends JpaRepository<News, Long> {
     Page<News> findByStatusAndDeletedAtIsNullAndEventTypeOrderByPublishedAtDesc(
             NewsStatus status, NewsEventType eventType, Pageable pageable);
+    Page<News> findByDeletedAtIsNullOrderByCreatedAtDesc(Pageable pageable);
     Optional<News> findBySlugAndStatusAndDeletedAtIsNull(String slug, NewsStatus status);
+    boolean existsBySlugAndDeletedAtIsNull(String slug);
+    boolean existsBySlugAndIdNotAndDeletedAtIsNull(String slug, Long id);
+    long countByStatusAndDeletedAtIsNull(NewsStatus status);
 }

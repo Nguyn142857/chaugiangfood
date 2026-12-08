@@ -15,10 +15,30 @@ Website giới thiệu và quản lý sản phẩm, dịch vụ, tin tức, tuy�
 .
 ├── chaugiangfood/             # Mã nguồn Vue.js
 │   ├── src/
+│   │   ├── components/
+│   │   │   ├── common/        # Thành phần dùng chung
+│   │   │   └── layout/        # Header, footer, widget
+│   │   ├── features/          # Mã giao diện nhóm theo tính năng
+│   │   │   ├── about/
+│   │   │   ├── admin/
+│   │   │   ├── certificates/
+│   │   │   ├── contact/
+│   │   │   ├── home/
+│   │   │   ├── news/
+│   │   │   ├── products/
+│   │   │   └── recruitment/
+│   │   ├── router/
+│   │   ├── App.vue
+│   │   └── main.ts
 │   ├── public/
 │   └── package.json
 ├── chaugiangfoodbackend/      # Mã nguồn Spring Boot
-│   ├── src/main/java/
+│   ├── src/main/java/com/example/chaugiangfoodbackend/
+│   │   ├── module/            # Controller, DTO, service theo tính năng
+│   │   ├── entity/
+│   │   ├── repository/
+│   │   ├── security/
+│   │   └── config/
 │   ├── src/main/resources/
 │   └── pom.xml
 ├── database/
@@ -262,6 +282,22 @@ File dữ liệu mẫu có các tài khoản quản trị với các role `SUPER
 - Kiểm tra đã nạp cả hai file SQL.
 - `spring.jpa.hibernate.ddl-auto=validate` không tự tạo hoặc sửa bảng.
 - So sánh thay đổi bằng migration hoặc cập nhật database có chủ đích.
+
+## 10. Trang quản trị
+
+Khởi động backend và frontend theo các bước trên, sau đó mở:
+
+- Trang quản trị: `http://localhost:5173/admin`
+- Đăng nhập bằng tài khoản có role `SUPER_ADMIN`, `ADMIN` hoặc `EDITOR` trong database.
+
+Trang quản trị gồm:
+
+- Tổng quan báo cáo sản phẩm, bài viết, vị trí tuyển dụng, hồ sơ và liên hệ; biểu đồ hoạt động 6 tháng.
+- Tạo, sửa, tìm kiếm và lưu trữ sản phẩm/bài viết; quản lý trạng thái tuyển dụng.
+- Xem hồ sơ ứng tuyển, tải CV, cập nhật trạng thái và ghi chú nội bộ.
+- Xem liên hệ khách hàng, cập nhật trạng thái và ghi chú phản hồi.
+
+CV ứng viên được lưu riêng tư ngoài thư mục static uploads; chỉ người dùng đã đăng nhập có quyền mới tải được. Mặc định file nằm trong thư mục tạm của hệ điều hành. Có thể đặt biến môi trường `APP_CV_STORAGE_DIR` để chỉ định vị trí lưu trữ khác.
 
 ## Tài liệu liên quan
 
