@@ -1,14 +1,21 @@
 <script setup lang="ts">
-import Header from './components/features/Header.vue'
-import Footer from './components/features/Footer.vue'
-import QaWidget from './components/features/QaWidget.vue'
+import { computed } from 'vue'
+import { useRoute } from 'vue-router'
+import Header from './components/layout/Header.vue'
+import Footer from './components/layout/Footer.vue'
+import QaWidget from './components/layout/QaWidget.vue'
+
+const route = useRoute()
+const isAdminRoute = computed(() => route.path.startsWith('/admin'))
 </script>
 
 <template>
-  <Header />
+  <Header v-if="!isAdminRoute" />
   <main>
     <router-view />
   </main>
-  <Footer />
-  <QaWidget />
+  <template v-if="!isAdminRoute">
+    <Footer />
+    <QaWidget />
+  </template>
 </template>

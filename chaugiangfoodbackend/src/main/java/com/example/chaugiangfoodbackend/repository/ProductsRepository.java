@@ -36,4 +36,6 @@ public interface ProductsRepository extends JpaRepository<Products, Long> {
     Optional<Products> findBySlugAndDeletedAtIsNull(String slug);
     boolean existsBySku(String sku);
     boolean existsBySlug(String slug);
+    long countByDeletedAtIsNull();
+    long countByStatusAndDeletedAtIsNull(ProductStatus status);
 }

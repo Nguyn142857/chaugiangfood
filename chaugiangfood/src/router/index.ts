@@ -1,5 +1,5 @@
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
-import HomeView from '../components/views/HomeViews.vue'
+import HomeView from '../features/home/views/HomeView.vue'
 
 const routes: RouteRecordRaw[] = [
   {
@@ -10,44 +10,64 @@ const routes: RouteRecordRaw[] = [
   {
     path: '/about',
     name: 'about',
-    component: () => import('../components/views/AboutView.vue')
+    component: () => import('../features/about/views/AboutView.vue')
   },
+  // {
+  //   path: '/products',
+  //   name: 'products',
+  //   component: () => import('../features/products/views/ProductsView.vue')
+  // },
   {
     path: '/products',
     name: 'products',
-    component: () => import('../components/views/ProductsView.vue')
-  },
-  {
-    path: '/products2',
-    name: 'products2',
-    component: () => import('../components/views/ProductsView2.vue')
+    component: () => import('../features/products/views/ProductsView2.vue')
   },
   {
     path: '/products/:slug',
     name: 'product-detail',
-    component: () => import('../components/views/ProductDetailView.vue')
+    component: () => import('../features/products/views/ProductDetailView.vue')
   },
   {
     path: '/products2/:slug',
     name: 'product-detail2',
-    component: () => import('../components/views/ProductDetailView2.vue')
+    component: () => import('../features/products/views/ProductDetailView2.vue')
   },
   {
     path: '/certificate',
     name: 'certificate',
-    component: () => import('../components/views/Certificate.vue')
+    component: () => import('../features/certificates/views/CertificateView.vue')
   },
   {
     path: '/news',
     name: 'news',
-    component: () => import('../components/views/NewsView.vue')
+    component: () => import('../features/news/views/NewsView.vue')
+  },
+  {
+    path: '/news/:slug',
+    name: 'news-detail',
+    component: () => import('../features/news/views/NewsDetailView.vue')
   },
   {
     path: '/contact',
     name: 'contact',
-    component: () => import('../components/views/ContactView.vue')
-  }
-  , {
+    component: () => import('../features/contact/views/ContactView.vue')
+  },
+  {
+    path: '/recruitment',
+    name: 'recruitment',
+    component: () => import('../features/recruitment/views/RecruitmentView.vue')
+  },
+  {
+    path: '/admin',
+    name: 'admin',
+    component: () => import('../features/admin/views/AdminView.vue')
+  },
+  {
+    path: '/aaaa',
+    name: 'aaaa',
+    component: () => import('../features/news/views/aaaaaaaa.vue')
+  },
+  {
     path: '/:pathMatch(.*)*',
     redirect: '/'
   }
