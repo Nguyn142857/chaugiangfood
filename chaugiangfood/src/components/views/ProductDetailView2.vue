@@ -1,0 +1,673 @@
+<script setup lang="ts">
+import { computed, onUnmounted, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
+import footerproduct from '../features/FooterProduct.vue'
+import footerproductAPV from '../features/FooterProductAPV.vue'
+
+interface Product {
+  id: number
+  sku: string
+  name: string
+  nameEn: string | null
+  slug: string
+  shortDescription: string | null
+  shortDescriptionEn: string | null
+  description: string | null
+  descriptionEn: string | null
+  price: number | null
+  stockQuantity: number
+  manufacturer: string | null
+  rawMaterials: string | null
+  rawMaterialsEn: string | null
+  volume: string | null
+  packingSpecification: string | null
+  safetyCertificate: string | null
+  placeOfOrigin: string | null
+  shelfLife: string | null
+  salesLocations: string | null
+  sellingPoints: string | null
+  sellingPointsEn: string | null
+  paymentTerms: string | null
+  moq: string | null
+  thumbnailUrl: string | null
+  isFeatured: boolean
+}
+
+const route = useRoute()
+const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '')
+const product = ref<Product | null>(null)
+const loading = ref(true)
+const error = ref('')
+const notFound = ref(false)
+const relatedProducts = ref<Product[]>([])
+const relatedLoading = ref(false)
+const relatedError = ref('')
+let controller: AbortController | null = null
+let relatedController: AbortController | null = null
+
+const slug = computed(() => String(route.params.slug ?? ''))
+
+const detailRows = computed(() => {
+  if (!product.value) return []
+  return [
+    { label: 'Nhà sản xuất', value: product.value.manufacturer },
+    { label: 'Nguyên liệu', value: product.value.rawMaterials },
+    { label: 'Dung tích / khối lượng', value: product.value.volume },
+    { label: 'Quy cách đóng gói', value: product.value.packingSpecification },
+    { label: 'Chứng nhận an toàn', value: product.value.safetyCertificate },
+    { label: 'Xuất xứ', value: product.value.placeOfOrigin },
+    { label: 'Hạn sử dụng', value: product.value.shelfLife },
+    { label: 'Địa điểm bán', value: product.value.salesLocations },
+    { label: 'Số lượng đặt hàng tối thiểu', value: product.value.moq },
+    { label: 'Điều khoản thanh toán', value: product.value.paymentTerms }
+  ].filter((item): item is { label: string; value: string } => Boolean(item.value))
+})
+
+async function loadRelatedProducts(currentProductId: number) {
+  relatedController?.abort()
+  const requestController = new AbortController()
+  relatedController = requestController
+  relatedProducts.value = []
+  relatedLoading.value = true
+  relatedError.value = ''
+
+  try {
+    const response = await fetch(`${apiBaseUrl}/api/products?page=0&size=8`, {
+      signal: requestController.signal
+    })
+    if (!response.ok) {
+      throw new Error(`Không thể tải sản phẩm liên quan (HTTP ${response.status}).`)
+    }
+
+    const result = (await response.json()) as { content: Product[] }
+    relatedProducts.value = result.content
+      .filter((item) => item.id !== currentProductId)
+      .slice(0, 4)
+  } catch (requestError) {
+    if (requestError instanceof DOMException && requestError.name === 'AbortError') return
+    relatedError.value = requestError instanceof Error
+      ? requestError.message
+      : 'Đã xảy ra lỗi khi tải sản phẩm liên quan.'
+  } finally {
+    if (relatedController === requestController) relatedLoading.value = false
+  }
+}
+
+async function loadProduct(currentSlug: string) {
+  controller?.abort()
+  relatedController?.abort()
+  relatedProducts.value = []
+  relatedError.value = ''
+  const requestController = new AbortController()
+  controller = requestController
+  product.value = null
+  loading.value = true
+  error.value = ''
+  notFound.value = false
+
+  try {
+    const response = await fetch(
+      `${apiBaseUrl}/api/products/slug/${encodeURIComponent(currentSlug)}`,
+      { signal: requestController.signal }
+    )
+    if (response.status === 404) {
+      notFound.value = true
+      return
+    }
+    if (!response.ok) {
+      throw new Error(`Không thể tải thông tin sản phẩm (HTTP ${response.status}).`)
+    }
+    product.value = (await response.json()) as Product
+    void loadRelatedProducts(product.value.id)
+  } catch (requestError) {
+    if (requestError instanceof DOMException && requestError.name === 'AbortError') return
+    error.value = requestError instanceof Error
+      ? requestError.message
+      : 'Đã xảy ra lỗi khi tải thông tin sản phẩm.'
+  } finally {
+    if (controller === requestController) loading.value = false
+  }
+}
+
+function retry() {
+  void loadProduct(slug.value)
+}
+
+watch(slug, (value) => {
+  if (value) void loadProduct(value)
+}, { immediate: true })
+
+onUnmounted(() => {
+  controller?.abort()
+  relatedController?.abort()
+})
+</script>
+
+<template>
+  <section class="product-detail-page">
+    <div class="detail-container">
+      <nav class="breadcrumbs" aria-label="Điều hướng">
+        <router-link :to="{ name: 'products' }">Sản phẩm</router-link>
+        <span v-if="product" aria-hidden="true">/</span>
+        <span v-if="product" aria-current="page">{{ product.name }}</span>
+      </nav>
+
+      <div v-if="loading" class="detail-state" role="status">Đang tải thông tin sản phẩm...</div>
+
+      <div v-else-if="error" class="detail-state error-state" role="alert">
+        <p>{{ error }}</p>
+        <button type="button" class="primary-button" @click="retry">Thử lại</button>
+      </div>
+
+      <div v-else-if="notFound || !product" class="detail-state">
+        <h1>Không tìm thấy sản phẩm</h1>
+        <p>Sản phẩm có thể đã bị gỡ hoặc đường dẫn không còn hợp lệ.</p>
+        <router-link class="primary-button" :to="{ name: 'products' }">
+          Quay lại danh sách sản phẩm
+        </router-link>
+      </div>
+
+      <article v-else class="product-detail">
+        <!-- Khung ngang hàng: Cột trái là ảnh chi tiết, Cột phải là thông số chi tiết -->
+        <section class="product-overview">
+          <div class="detail-image">
+            <img v-if="product.thumbnailUrl" :src="product.thumbnailUrl" :alt="product.name">
+            <div v-else class="image-placeholder" aria-hidden="true">Châu Giang</div>
+            <span v-if="product.isFeatured" class="featured-badge">Sản phẩm nổi bật</span>
+          </div>
+          <div class="overview-specs-container">
+            <div class="overview-specs">
+              <h1>{{ product.name }}</h1>
+
+              <div v-if="detailRows.length" class="specs-panel">
+                <h2>Thông số chi tiết</h2>
+                <dl class="specification-list">
+                  <div v-for="row in detailRows" :key="row.label" class="specification-row">
+                    <dt class="detail-label">{{ row.label }}</dt>
+                    <dd>{{ row.value }}</dd>
+                  </div>
+                </dl>
+              </div>
+
+              <div class="overview-actions">
+                <router-link class="primary-button" to="/contact">Liên hệ tư vấn</router-link>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Nội dung mô tả & điểm nổi bật nằm dưới khung ảnh và thông số -->
+        <section v-if="product.description || product.descriptionEn" class="detail-section">
+          <h2>Thông tin sản phẩm</h2>
+          <p class="long-copy">{{ product.description || product.descriptionEn }}</p>
+        </section>
+
+        <section v-if="product.sellingPoints || product.sellingPointsEn" class="detail-section">
+          <h2>Điểm nổi bật</h2>
+          <p class="long-copy">{{ product.sellingPoints || product.sellingPointsEn }}</p>
+        </section>
+      </article>
+
+      <section v-if="product" class="related-section" aria-labelledby="related-products-heading">
+        <div class="related-heading">
+          <div>
+            <p class="related-eyebrow">KHÁM PHÁ THÊM</p>
+            <h2 id="related-products-heading">Related products</h2>
+          </div>
+          <router-link class="view-all-link" :to="{ name: 'products2' }">
+            Xem tất cả sản phẩm
+          </router-link>
+        </div>
+
+        <p v-if="relatedLoading" class="related-state" role="status">
+          Đang tải sản phẩm liên quan...
+        </p>
+        <p v-else-if="relatedError" class="related-state related-error" role="alert">
+          {{ relatedError }}
+        </p>
+        <p v-else-if="relatedProducts.length === 0" class="related-state">
+          Chưa có sản phẩm liên quan.
+        </p>
+
+        <div v-else class="related-grid">
+          <article v-for="item in relatedProducts" :key="item.id" class="related-item">
+            <router-link class="related-thumb"
+              :to="{ name: 'product-detail2', params: { slug: item.slug || String(item.id) } }">
+              <img v-if="item.thumbnailUrl" :src="item.thumbnailUrl" :alt="item.name" class="related-thumb-img"
+                loading="lazy">
+              <span v-else class="image-placeholder" aria-hidden="true">Châu Giang</span>
+            </router-link>
+
+            <div class="related-info">
+              <h3 class="related-name">
+                <router-link class="related-title"
+                  :to="{ name: 'product-detail2', params: { slug: item.slug || String(item.id) } }">
+                  {{ item.name }}
+                </router-link>
+              </h3>
+              <p v-if="item.volume" class="related-volume">{{ item.volume }}</p>
+            </div>
+          </article>
+        </div>
+      </section>
+    </div>
+
+    <footerproduct />
+    <!-- <footerproductAPV /> -->
+  </section>
+</template>
+<style scoped>
+.product-detail-page {
+  min-height: 65vh;
+  padding: 1.5rem 0 4rem;
+}
+
+.detail-container {
+  width: min(1600px, calc(100% - 40px));
+  margin: 0 auto;
+}
+
+.breadcrumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+  margin-bottom: 1.5rem;
+  color: #728078;
+  font-size: 0.9rem;
+}
+
+.breadcrumbs a {
+  color: #08733c;
+  text-decoration: none;
+}
+
+.breadcrumbs a:hover {
+  text-decoration: underline;
+}
+
+.product-overview {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: clamp(1.5rem, 4vw, 3rem);
+  align-items: center;
+  padding: clamp(1.25rem, 3.5vw, 2.5rem);
+  border: 1px solid #e4eae3;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(27, 66, 39, 0.06);
+}
+
+.detail-image {
+  position: sticky;
+  top: 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  padding: 1rem;
+  overflow: hidden;
+  border-radius: 12px;
+}
+
+.detail-image img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  object-position: center center;
+}
+
+.image-placeholder {
+  color: #6a8b69;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.featured-badge {
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  padding: 0.4rem 0.75rem;
+  border-radius: 20px;
+  color: #fff;
+  background: #e69b24;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.overview-specs-container {
+  min-width: 0;
+}
+
+.overview-specs {
+  padding: clamp(1.25rem, 3vw, 2rem);
+  border: 1px solid #d8e7d3;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #f8fbf6 0%, #f1f7ed 100%);
+  box-shadow: 0 8px 24px rgba(5, 115, 59, 0.06);
+}
+
+.overview-specs h1 {
+  margin: 0.35rem 0 0.4rem;
+  color: #1e3928;
+  font-size: clamp(1.7rem, 3.4vw, 2.4rem);
+  font-weight: 700;
+  letter-spacing: normal;
+  line-height: 1.2;
+}
+
+.product-sku,
+.english-name {
+  margin: 0;
+  color: #718077;
+  font-size: 0.9rem;
+}
+
+.short-description {
+  margin: 1rem 0 0.5rem;
+  color: #53645a;
+  line-height: 1.65;
+}
+
+.availability {
+  margin: 0 0 1.25rem;
+  color: #08733c;
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.specs-panel {
+  padding-top: 1rem;
+  border-top: 1px solid #e4eae3;
+}
+
+.specs-panel h2 {
+  margin: 0 0 0.65rem;
+  color: #1e3928;
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.specification-list {
+  margin: 0;
+}
+
+.detail-label {
+  text-align: left;
+}
+
+.specification-row {
+  display: grid;
+  grid-template-columns: minmax(150px, 0.42fr) 1fr;
+  gap: 0.85rem;
+  padding: 0.7rem 0;
+  border-bottom: 1px solid #edf1ed;
+}
+
+.specification-row:last-child {
+  border-bottom: 0;
+}
+
+.specification-row dt {
+  color: #718077;
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.specification-row dd {
+  margin: 0;
+  color: #293d30;
+  font-size: 0.94rem;
+  white-space: pre-line;
+}
+
+.overview-actions {
+  margin-top: 1.35rem;
+}
+
+.primary-button {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  padding: 0.65rem 1.15rem;
+  border: 0;
+  border-radius: 8px;
+  color: #fff;
+  background: #08733c;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.primary-button:hover {
+  color: #fff;
+  background: #075b36;
+}
+
+.detail-section {
+  margin-top: 1.5rem;
+  padding: clamp(1.25rem, 3vw, 2rem);
+  border: 1px solid #e4eae3;
+  border-radius: 14px;
+  background: #fff;
+}
+
+.related-section {
+  margin-top: clamp(2rem, 5vw, 3.5rem);
+}
+
+.related-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.related-eyebrow {
+  margin: 0 0 0.35rem;
+  color: #718077;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.related-heading h2 {
+  margin: 0;
+  color: #1e3928;
+  font-size: clamp(1.4rem, 3vw, 2rem);
+  font-weight: 700;
+}
+
+.view-all-link {
+  color: #08733c;
+  font-size: 0.92rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.view-all-link:hover,
+.related-title:hover {
+  color: #075b36;
+  text-decoration: underline;
+}
+
+.related-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.5rem 1rem;
+  align-items: start;
+}
+
+.related-item {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.related-thumb {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  padding: 0.5rem;
+  overflow: hidden;
+  background: transparent;
+  text-decoration: none;
+}
+
+.related-thumb-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  object-position: center;
+  transition: transform 0.25s ease;
+}
+
+.related-item:hover .related-thumb-img {
+  transform: scale(1.03);
+}
+
+.related-info {
+  padding: 0.65rem 0.25rem 0;
+  text-align: center;
+}
+
+.related-name {
+  margin: 0 0 0.2rem;
+  color: #1e3928;
+  font-size: 0.98rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.related-title {
+  color: inherit;
+  text-decoration: none;
+}
+
+.related-title:hover {
+  color: #08733c;
+}
+
+.related-volume {
+  margin: 0;
+  color: #627268;
+  font-size: 0.86rem;
+  font-weight: 500;
+}
+
+.related-state {
+  padding: 1.5rem;
+  border-radius: 10px;
+  color: #627268;
+  background: #fff;
+  text-align: center;
+}
+
+.related-error {
+  color: #a5342b;
+}
+
+.detail-section h2 {
+  margin: 0 0 0.85rem;
+  color: #1e3928;
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+
+.long-copy {
+  margin: 0;
+  color: #53645a;
+  line-height: 1.8;
+  white-space: pre-line;
+}
+
+.detail-state {
+  padding: 3rem 1rem;
+  border: 1px solid #e1e9e1;
+  border-radius: 12px;
+  color: #627268;
+  background: #fff;
+  text-align: center;
+}
+
+.detail-state h1 {
+  margin: 0 0 0.5rem;
+  color: #1e3928;
+  font-size: 1.8rem;
+  font-weight: 700;
+  letter-spacing: normal;
+}
+
+.detail-state .primary-button {
+  margin-top: 1rem;
+}
+
+.error-state {
+  color: #a5342b;
+}
+
+@media (max-width: 1100px) {
+  .related-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 820px) {
+  .product-overview {
+    grid-template-columns: 1fr;
+  }
+
+  .detail-image {
+    position: static;
+    max-height: 420px;
+  }
+}
+
+@media (max-width: 760px) {
+  .related-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem 0.75rem;
+  }
+
+  .related-info {
+    padding: 0.55rem 0.15rem 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .detail-container {
+    width: calc(100% - 28px);
+  }
+
+  .specification-row {
+    grid-template-columns: 1fr;
+    gap: 0.25rem;
+  }
+
+  .related-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .related-grid {
+    grid-template-columns: 1fr;
+  }
+}
+</style>

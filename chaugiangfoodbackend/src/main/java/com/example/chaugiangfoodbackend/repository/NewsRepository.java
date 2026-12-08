@@ -1,0 +1,16 @@
+package com.example.chaugiangfoodbackend.repository;
+
+import com.example.chaugiangfoodbackend.entity.News;
+import com.example.chaugiangfoodbackend.entity.NewsEventType;
+import com.example.chaugiangfoodbackend.entity.NewsStatus;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.Optional;
+
+public interface NewsRepository extends JpaRepository<News, Long> {
+    Page<News> findByStatusAndDeletedAtIsNullAndEventTypeOrderByPublishedAtDesc(
+            NewsStatus status, NewsEventType eventType, Pageable pageable);
+    Optional<News> findBySlugAndStatusAndDeletedAtIsNull(String slug, NewsStatus status);
+}

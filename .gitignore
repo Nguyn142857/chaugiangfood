@@ -1,0 +1,27 @@
+# Dependencies
+node_modules/
+
+# Frontend build output
+dist/
+dist-ssr/
+
+# Backend build output
+target/
+
+# Logs
+*.log
+
+# Environment and local configuration
+.env
+.env.*
+*.local
+
+# IDE and OS files
+.idea/
+.vscode/
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?

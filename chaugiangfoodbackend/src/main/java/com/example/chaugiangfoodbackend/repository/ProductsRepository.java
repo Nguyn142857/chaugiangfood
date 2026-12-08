@@ -1,0 +1,39 @@
+package com.example.chaugiangfoodbackend.repository;
+
+import com.example.chaugiangfoodbackend.entity.Products;
+import com.example.chaugiangfoodbackend.entity.ProductStatus;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import java.util.Optional;
+
+public interface ProductsRepository extends JpaRepository<Products, Long> {
+    @Query("""
+            select p from Products p
+            where p.deletedAt is null
+              and (:status is null or p.status = :status)
+              and (:featured is null or p.isFeatured = :featured)
+              and (:categoryId is null or exists (
+                   select mapping from ProductCategoryMapping mapping
+                   where mapping.id.productId = p.id and mapping.id.categoryId = :categoryId))
+              and (:keyword is null or
+                   lower(p.name) like lower(concat('%', :keyword, '%')) or
+                   lower(p.nameEn) like lower(concat('%', :keyword, '%')) or
+                   lower(p.sku) like lower(concat('%', :keyword, '%')) or
+                   lower(p.shortDescription) like lower(concat('%', :keyword, '%')) or
+                   lower(p.shortDescriptionEn) like lower(concat('%', :keyword, '%')))
+            """)
+    Page<Products> search(@Param("keyword") String keyword,
+                          @Param("status") ProductStatus status,
+                          @Param("featured") Boolean featured,
+                          @Param("categoryId") Long categoryId,
+                          Pageable pageable);
+
+    Optional<Products> findByIdAndDeletedAtIsNull(Long id);
+    Optional<Products> findBySlugAndDeletedAtIsNull(String slug);
+    boolean existsBySku(String sku);
+    boolean existsBySlug(String slug);
+}
