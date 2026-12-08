@@ -1,5 +1,35 @@
-# Vue 3 + TypeScript + Vite
+# Châu Giang Food - Frontend
 
-This template should help get you started developing with Vue 3 and TypeScript in Vite. The template uses Vue 3 `<script setup>` SFCs, check out the [script setup docs](https://v3.vuejs.org/api/sfc-script-setup.html#sfc-script-setup) to learn more.
+Frontend được xây dựng bằng Vue.js 3, TypeScript và Vite.
 
-Learn more about the recommended Project Setup and IDE Support in the [Vue Docs TypeScript Guide](https://vuejs.org/guide/typescript/overview.html#project-setup).
+## Yêu cầu
+
+- Node.js 20 trở lên
+- Backend đang chạy tại `http://localhost:8080`
+
+## Cài đặt
+
+Tạo file `.env.local`:
+
+```text
+VITE_API_BASE_URL=http://localhost:8080
+```
+
+Cài đặt và chạy:
+
+```powershell
+npm install
+npm run dev
+```
+
+Frontend mặc định chạy tại `http://localhost:5173`.
+
+## Các lệnh
+
+```powershell
+npm run dev
+npm run build
+npm run preview
+```
+
+Xem hướng dẫn đầy đủ của toàn bộ dự án tại [README gốc](../README.md).
