@@ -20,6 +20,12 @@ public class ProductCategoryMapping {
     @Column(name = "is_primary", nullable = false)
     private Boolean primary = false;
 
+    @Column(name = "category_name", length = 255)
+    private String categoryName;
+
+    @Column(name = "category_name_en", length = 255)
+    private String categoryNameEn;
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;

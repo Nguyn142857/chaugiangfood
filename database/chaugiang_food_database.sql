@@ -188,6 +188,8 @@ CREATE TABLE products (
 CREATE TABLE product_category_mappings (
     product_id BIGINT UNSIGNED NOT NULL,
     category_id BIGINT UNSIGNED NOT NULL,
+    category_name VARCHAR(255) NULL,
+    category_name_en VARCHAR(255) NULL,
     is_primary BOOLEAN NOT NULL DEFAULT FALSE,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (product_id, category_id),

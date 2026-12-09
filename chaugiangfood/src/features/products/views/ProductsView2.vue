@@ -1,11 +1,14 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { onMounted, onUnmounted, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import bannerImage from '../../../assets/social image - square/signature mail 2.jpg'
 
 import footerproduct from '../components/FooterProduct.vue'
 import SearchProduct from '../../../components/common/SearchProduct.vue'
 
 import footerproductAPV from '../components/FooterProductAPV.vue'
+
+const route = useRoute()
 
 interface Product {
   id: number
@@ -20,6 +23,14 @@ interface Product {
   volume: string | null
   thumbnailUrl: string | null
   isFeatured: boolean
+  categories?: ProductCategory[]
+}
+
+interface ProductCategory {
+  categoryId: number
+  categoryName: string | null
+  categoryNameEn: string | null
+  isPrimary: boolean
 }
 
 interface ProductPage {
@@ -33,26 +44,10 @@ interface ProductPage {
 interface Category {
   id: number
   name: string
-  slug?: string
-}
-
-interface DrinkCategoryNavItem {
+  nameEn: string | null
   slug: string
-  label: string
+  sortOrder: number
 }
-
-const drinkNavItems: DrinkCategoryNavItem[] = [
-  { slug: 'coconut-drink', label: 'Coconut Drink' },
-  { slug: 'sparkling-drink', label: 'Sparkling Drink' },
-  { slug: 'fresh-juice', label: 'Fresh Juice' },
-  { slug: 'milk-drink', label: 'Milk Drink' },
-  { slug: 'aloe-vera', label: 'Aloe Vera' },
-  { slug: 'energy-drink', label: 'Energy Drink' },
-  { slug: 'coffee-drink', label: 'Coffee Drink' },
-  { slug: 'kombucha', label: 'Kombucha' },
-  { slug: 'bird-nest-drink', label: 'Bird Nest Drink' },
-  { slug: 'chia-and-basil-seed', label: 'Chia and Basil Seed' }
-]
 
 const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '')
 
@@ -64,6 +59,24 @@ function resolveThumbnailUrl(url: string | null) {
   return normalizedUrl.startsWith('/uploads/')
     ? `${apiBaseUrl}${normalizedUrl}`
     : normalizedUrl
+}
+
+function primaryCategory(product: Product) {
+  return product.categories?.find((category) => category.isPrimary) || product.categories?.[0]
+}
+
+function categoryName(category: ProductCategory | undefined) {
+  if (!category) return ''
+  return categories.value.find((item) => item.id === category.categoryId)?.name
+    || category.categoryName
+    || ''
+}
+
+function categoryNameEn(category: ProductCategory | undefined) {
+  if (!category) return ''
+  return categories.value.find((item) => item.id === category.categoryId)?.nameEn
+    || category.categoryNameEn
+    || ''
 }
 
 function handleThumbnailError(event: Event, product: Product) {
@@ -81,26 +94,13 @@ const pageSize = 15
 const totalPages = ref(0)
 const totalElements = ref(0)
 const keyword = ref('')
-const selectedCategorySlug = ref('')
+const selectedCategoryId = ref<number | null>(null)
 const loading = ref(false)
 const error = ref('')
 const categoryError = ref('')
 const failedImageIds = ref<number[]>([])
 let productController: AbortController | null = null
 let categoryController: AbortController | null = null
-
-const matchedCategoryId = computed(() => {
-  if (!selectedCategorySlug.value) return ''
-  const target = drinkNavItems.find((item) => item.slug === selectedCategorySlug.value)
-  if (!target) return ''
-
-  const found = categories.value.find(
-    (cat) =>
-      cat.slug?.toLowerCase() === target.slug.toLowerCase() ||
-      cat.name.trim().toLowerCase() === target.label.trim().toLowerCase()
-  )
-  return found ? String(found.id) : ''
-})
 
 async function loadProducts() {
   productController?.abort()
@@ -114,8 +114,9 @@ async function loadProducts() {
     size: String(pageSize)
   })
   if (keyword.value) params.set('keyword', keyword.value)
-  if (matchedCategoryId.value) params.set('categoryId', matchedCategoryId.value)
-  if (selectedCategorySlug.value) params.set('categorySlug', selectedCategorySlug.value)
+  if (selectedCategoryId.value !== null) {
+    params.set('categoryId', String(selectedCategoryId.value))
+  }
 
   try {
     const response = await fetch(`${apiBaseUrl}/api/products?${params}`, {
@@ -158,7 +159,9 @@ async function loadCategories() {
     categories.value = (await response.json()) as Category[]
   } catch (requestError) {
     if (requestError instanceof DOMException && requestError.name === 'AbortError') return
-    categoryError.value = ''
+    categoryError.value = requestError instanceof Error
+      ? requestError.message
+      : 'Đã xảy ra lỗi khi tải danh mục sản phẩm.'
   }
 }
 
@@ -172,13 +175,13 @@ function submitSearch(searchTerm: string) {
   page.value = 0
 }
 
-function selectDrinkCategory(slug: string) {
-  const nextSlug = selectedCategorySlug.value === slug ? '' : slug
-  if (selectedCategorySlug.value === nextSlug && page.value === 0) {
+function selectCategory(categoryId: number) {
+  const nextCategoryId = selectedCategoryId.value === categoryId ? null : categoryId
+  if (selectedCategoryId.value === nextCategoryId && page.value === 0) {
     void loadProducts()
     return
   }
-  selectedCategorySlug.value = nextSlug
+  selectedCategoryId.value = nextCategoryId
   page.value = 0
 }
 
@@ -186,9 +189,21 @@ function retry() {
   void loadProducts()
 }
 
-watch([keyword, selectedCategorySlug, page], () => {
+watch([keyword, selectedCategoryId, page], () => {
   void loadProducts()
 })
+
+watch(
+  () => route.query.search,
+  (value) => {
+    const nextKeyword = typeof value === 'string' ? value.trim() : ''
+    if (keyword.value !== nextKeyword) {
+      keyword.value = nextKeyword
+      page.value = 0
+    }
+  },
+  { immediate: true }
+)
 
 onMounted(() => {
   void loadProducts()
@@ -210,12 +225,12 @@ onUnmounted(() => {
     <div class="products-container products-content">
       <SearchProduct class="product-search" @search="submitSearch" />
 
-      <nav class="drink-category-nav" aria-label="Danh mục đồ uống">
+      <nav class="drink-category-nav" aria-label="Danh mục sản phẩm">
         <ul class="drink-nav-list">
-          <li v-for="item in drinkNavItems" :key="item.slug" class="drink-nav-item">
-            <button type="button" class="drink-nav-btn" :class="{ 'is-active': selectedCategorySlug === item.slug }"
-              :aria-pressed="selectedCategorySlug === item.slug" @click="selectDrinkCategory(item.slug)">
-              <span class="drink-nav-label">{{ item.label }}</span>
+          <li v-for="category in categories" :key="category.id" class="drink-nav-item">
+            <button type="button" class="drink-nav-btn" :class="{ 'is-active': selectedCategoryId === category.id }"
+              :aria-pressed="selectedCategoryId === category.id" @click="selectCategory(category.id)">
+              <span class="drink-nav-label">{{ category.name }}</span>
               <svg class="brush-stroke" viewBox="0 0 180 18" preserveAspectRatio="none" aria-hidden="true">
                 <path d="M4 11.5C45 5.5 130 4.5 176 9.5C155 13.5 55 15.5 2 14.5C1 13.5 2 12 4 11.5Z"
                   fill="currentColor" />
@@ -257,6 +272,12 @@ onUnmounted(() => {
                 {{ product.name }}
               </router-link>
             </h2>
+            <p v-if="primaryCategory(product)" class="product-category-label">
+              {{ categoryName(primaryCategory(product)) }}
+              <span v-if="categoryNameEn(primaryCategory(product))">
+                / {{ categoryNameEn(primaryCategory(product)) }}
+              </span>
+            </p>
             <p v-if="product.volume" class="product-volume">
               {{ product.volume }}
             </p>
@@ -310,6 +331,12 @@ onUnmounted(() => {
 
 .product-search {
   margin-bottom: 1.25rem;
+}
+
+.product-category-label {
+  margin: 0.3rem 0;
+  color: #65756a;
+  font-size: 0.85rem;
 }
 
 .retry-button {

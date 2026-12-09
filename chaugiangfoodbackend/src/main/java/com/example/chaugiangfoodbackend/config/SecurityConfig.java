@@ -35,7 +35,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/auth/login", "/swagger-ui/**", "/v3/api-docs/**", "/error").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/products/**", "/api/categories/**",
                                 "/api/news/**", "/api/services/**", "/api/recruitments/**").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/contacts",
+                        .requestMatchers(HttpMethod.POST, "/api/translations", "/api/contacts",
                                 "/api/recruitments/*/applications").permitAll()
                         .requestMatchers("/api/**").hasAnyRole("SUPER_ADMIN", "ADMIN", "EDITOR")
                         .anyRequest().permitAll())

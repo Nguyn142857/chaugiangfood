@@ -5,6 +5,19 @@ export type RecruitmentStatus = 'DRAFT' | 'OPEN' | 'CLOSED'
 export type ApplicationStatus = 'NEW' | 'REVIEWING' | 'INTERVIEW' | 'ACCEPTED' | 'REJECTED' | 'WITHDRAWN'
 export type ContactStatus = 'UNANSWERED' | 'PROCESSING' | 'ANSWERED' | 'CLOSED'
 
+export interface ProductCategory {
+  categoryId: number
+  categoryName?: string
+  categoryNameEn?: string
+  isPrimary: boolean
+}
+
+export interface ProductCategoryOption {
+  id: number
+  name: string
+  nameEn?: string
+}
+
 export interface Product {
   id: number
   sku: string
@@ -33,6 +46,7 @@ export interface Product {
   thumbnailUrl?: string
   isFeatured: boolean
   status: ProductStatus
+  categories?: ProductCategory[]
 }
 
 export interface Article {

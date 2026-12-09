@@ -31,6 +31,14 @@ interface Product {
   moq: string | null
   thumbnailUrl: string | null
   isFeatured: boolean
+  categories?: ProductCategory[]
+}
+
+interface ProductCategory {
+  categoryId: number
+  categoryName: string | null
+  categoryNameEn: string | null
+  isPrimary: boolean
 }
 
 const route = useRoute()
@@ -46,6 +54,12 @@ let controller: AbortController | null = null
 let relatedController: AbortController | null = null
 
 const slug = computed(() => String(route.params.slug ?? ''))
+function categoryLabels(categories?: ProductCategory[]) {
+  return (categories || [])
+    .map((category) => [category.categoryName, category.categoryNameEn].filter(Boolean).join(' / '))
+    .filter(Boolean)
+    .join(', ')
+}
 
 const detailRows = computed(() => {
   if (!product.value) return []
@@ -72,7 +86,13 @@ async function loadRelatedProducts(currentProductId: number) {
   relatedError.value = ''
 
   try {
-    const response = await fetch(`${apiBaseUrl}/api/products?page=0&size=8`, {
+    const params = new URLSearchParams({ page: '0', size: '8' })
+    const currentProduct = product.value
+    const category = currentProduct?.categories?.find((item) => item.isPrimary)
+      || currentProduct?.categories?.[0]
+    if (category) params.set('categoryId', String(category.categoryId))
+
+    const response = await fetch(`${apiBaseUrl}/api/products?${params}`, {
       signal: requestController.signal
     })
     if (!response.ok) {
@@ -180,6 +200,9 @@ onUnmounted(() => {
           <div class="overview-specs-container">
             <div class="overview-specs">
               <h1>{{ product.name }}</h1>
+              <p v-if="categoryLabels(product.categories)" class="product-categories">
+                {{ categoryLabels(product.categories) }}
+              </p>
 
               <div v-if="detailRows.length" class="specs-panel">
                 <h2>Thông số chi tiết</h2>
@@ -359,6 +382,12 @@ onUnmounted(() => {
   font-size: clamp(1.7rem, 3.4vw, 2.4rem);
   font-weight: 700;
   letter-spacing: normal;
+}
+
+.product-categories {
+  margin: 0.35rem 0 1rem;
+  color: #64746a;
+  font-size: 0.9rem;
   line-height: 1.2;
 }
 

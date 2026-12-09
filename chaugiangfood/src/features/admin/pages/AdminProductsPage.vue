@@ -3,10 +3,12 @@ import { computed, ref, watch } from 'vue'
 import AdminPagePagination from '../components/AdminPagePagination.vue'
 import AdminPageToolbar from '../components/AdminPageToolbar.vue'
 import { statusLabel } from '../utils'
-import type { Product } from '../types'
+import type { Product, ProductCategoryOption } from '../types'
 
 const props = defineProps<{
   items: Product[]
+  categoryOptions: ProductCategoryOption[]
+  selectedCategoryId: number | null
   loading: boolean
   totalElements: number
   currentPage: number
@@ -19,6 +21,7 @@ const emit = defineEmits<{
   delete: [item: Product]
   refresh: []
   pageChange: [page: number]
+  categoryChange: [categoryId: number | null]
 }>()
 
 const searchQuery = ref('')
@@ -27,12 +30,36 @@ watch(() => props.items, () => { searchQuery.value = '' })
 
 const filteredItems = computed(() => {
   const query = searchQuery.value.trim().toLowerCase()
-  return query
-    ? props.items.filter((item) =>
-        [item.name, item.sku, item.slug].some((value) => value.toLowerCase().includes(query))
-      )
-    : props.items
+  return props.items.filter((item) => {
+    if (props.selectedCategoryId !== null &&
+      !item.categories?.some((category) => category.categoryId === props.selectedCategoryId)) {
+      return false
+    }
+    if (!query) return true
+
+    const categoryNames = (item.categories || []).flatMap((category) => {
+      const option = props.categoryOptions.find((item) => item.id === category.categoryId)
+      return option ? [option.name, option.nameEn || ''] : []
+    })
+    return [item.name, item.sku, item.slug, ...categoryNames]
+      .some((value) => value.toLowerCase().includes(query))
+  })
 })
+
+function categoryLabels(item: Product) {
+  return (item.categories || [])
+    .map((category) =>
+      props.categoryOptions.find((option) => option.id === category.categoryId)?.name
+        || category.categoryName
+    )
+    .filter((name): name is string => Boolean(name))
+    .join(', ')
+}
+
+function selectCategory(event: Event) {
+  const value = (event.target as HTMLSelectElement).value
+  emit('categoryChange', value ? Number(value) : null)
+}
 </script>
 
 <template>
@@ -40,13 +67,22 @@ const filteredItems = computed(() => {
     <AdminPageToolbar v-model:search-query="searchQuery" refreshable @refresh="emit('refresh')">
       <button class="primary-button" type="button" @click="emit('add')">+ Thêm sản phẩm</button>
     </AdminPageToolbar>
+    <label class="product-category-filter">
+      Lọc theo danh mục
+      <select :value="selectedCategoryId ?? ''" @change="selectCategory">
+        <option value="">Tất cả danh mục</option>
+        <option v-for="category in categoryOptions" :key="category.id" :value="category.id">
+          {{ category.name }}
+        </option>
+      </select>
+    </label>
     <div v-if="loading" class="loading-state">Đang tải dữ liệu...</div>
     <div v-else class="table-panel">
       <table>
         <thead><tr><th>Sản phẩm</th><th>Mã SKU</th><th>Giá</th><th>Tồn kho</th><th>Trạng thái</th><th></th></tr></thead>
         <tbody>
           <tr v-for="item in filteredItems" :key="item.id">
-            <td><div class="item-cell"><img v-if="item.thumbnailUrl" :src="item.thumbnailUrl" alt=""><span><strong>{{ item.name }}</strong><small>{{ item.slug }}</small></span></div></td>
+            <td><div class="item-cell"><img v-if="item.thumbnailUrl" :src="item.thumbnailUrl" alt=""><span><strong>{{ item.name }}</strong><small>{{ item.slug }}</small><small v-if="categoryLabels(item)">{{ categoryLabels(item) }}</small></span></div></td>
             <td>{{ item.sku }}</td>
             <td>{{ item.price == null ? '—' : new Intl.NumberFormat('vi-VN').format(item.price) + ' đ' }}</td>
             <td>{{ item.stockQuantity }}</td>
@@ -61,3 +97,25 @@ const filteredItems = computed(() => {
     <AdminPagePagination :current-page="currentPage" :total-pages="totalPages" @change="emit('pageChange', $event)" />
   </section>
 </template>
+
+<style scoped>
+.product-category-filter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 16px;
+  color: #536359;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.product-category-filter select {
+  min-width: 220px;
+  padding: 9px 12px;
+  border: 1px solid #dce5dd;
+  border-radius: 8px;
+  background: #fff;
+  color: #26372d;
+  font: inherit;
+}
+</style>

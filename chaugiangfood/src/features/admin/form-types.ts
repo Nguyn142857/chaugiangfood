@@ -7,6 +7,13 @@ import type {
   RecruitmentStatus
 } from './types'
 
+export interface ProductCategoryEditorForm {
+  categoryId: number | null
+  categoryName: string
+  categoryNameEn: string
+  isPrimary: boolean
+}
+
 export interface ProductEditorForm {
   id: number
   sku: string
@@ -35,6 +42,7 @@ export interface ProductEditorForm {
   thumbnailUrl: string
   isFeatured: boolean
   status: ProductStatus
+  categories: ProductCategoryEditorForm[]
 }
 
 export interface ArticleEditorForm {

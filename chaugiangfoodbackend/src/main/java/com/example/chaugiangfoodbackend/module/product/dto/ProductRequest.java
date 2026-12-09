@@ -1,6 +1,7 @@
 package com.example.chaugiangfoodbackend.module.product.dto;
 
 import com.example.chaugiangfoodbackend.entity.ProductStatus;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -8,6 +9,7 @@ import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 public record ProductRequest(
         @NotBlank @Size(max = 100) String sku,
@@ -35,5 +37,6 @@ public record ProductRequest(
         @Size(max = 100) String moq,
         @Size(max = 500) String thumbnailUrl,
         @NotNull Boolean isFeatured,
-        @NotNull ProductStatus status
+        @NotNull ProductStatus status,
+        @Size(max = 20) List<@Valid ProductCategoryRequest> categories
 ) {}

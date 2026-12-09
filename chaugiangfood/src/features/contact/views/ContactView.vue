@@ -108,111 +108,124 @@ async function handleSubmit() {
 </script>
 
 <template>
-    <section class="contact-page" aria-labelledby="contact-page-heading">
-        <div class="contact-container">
-            <!-- Header -->
-            <header class="contact-header">
-                <p class="contact-eyebrow">GET IN TOUCH</p>
-                <h1 id="contact-page-heading">Contact Us</h1>
-                <p class="contact-lead">
-                    Looking for a reliable beverage manufacturer or OEM/ODM private label partner? Reach out to Chau
-                    Giang Food Processing Trade Co., Ltd. for product catalogs, samples, and bulk quotations.
-                </p>
-            </header>
-
-            <!-- Main 2-column grid -->
-            <div class="contact-grid">
-                <!-- Left: Contact Form (Chiếm phần lớn diện tích) -->
-                <div class="contact-form-card">
-                    <h2>Send Us a Message</h2>
-                    <p class="form-subtitle">
-                        Tell us about your target market, packaging format, or estimated order volume.
+    <main class="contact-main">
+        <section class="contact-page" aria-labelledby="contact-page-heading">
+            <nav class="breadcrumbs" aria-label="Điều hướng">
+                <router-link :to="{ name: 'home' }"><i class="fa-solid fa-house"></i></router-link>
+                <span class="breadcrumbs-separator" aria-hidden="true">/</span>
+                <span aria-current="page">CONTACT US</span>
+            </nav>
+            <div class="contact-container">
+                <!-- Header -->
+                <header class="contact-header">
+                    <p class="contact-eyebrow">GET IN TOUCH</p>
+                    <h1 id="contact-page-heading">Contact Us</h1>
+                    <p class="contact-lead">
+                        Looking for a reliable beverage manufacturer or OEM/ODM private label partner? Reach out to Chau
+                        Giang Food Processing Trade Co., Ltd. for product catalogs, samples, and bulk quotations.
                     </p>
+                </header>
 
-                    <form class="contact-form" @submit.prevent="handleSubmit" novalidate>
-                        <div class="form-row">
-                            <div class="form-group">
-                                <label for="contact-fullname">Full Name <span class="required">*</span></label>
-                                <input id="contact-fullname" v-model="form.fullName" type="text"
-                                    placeholder="Enter your name" maxlength="255" autocomplete="name" required />
-                            </div>
-
-                            <div class="form-group">
-                                <label for="contact-company">Company / Brand Name</label>
-                                <input id="contact-company" v-model="form.companyName" type="text"
-                                    placeholder="Enter your company name" />
-                            </div>
-                        </div>
-
-                        <div class="form-row">
-                            <div class="form-group">
-                                <label for="contact-email">Email Address <span class="required">*</span></label>
-                                <input id="contact-email" v-model="form.email" type="email"
-                                    placeholder="name@company.com" maxlength="190" autocomplete="email" required />
-                            </div>
-
-                            <div class="form-group">
-                                <label for="contact-phone">Phone / WhatsApp <span class="required">*</span></label>
-                                <input id="contact-phone" v-model="form.phone" type="tel"
-                                    placeholder="+1 234 567 890" maxlength="25" autocomplete="tel" required />
-                            </div>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="contact-inquiry">Inquiry Type</label>
-                            <select id="contact-inquiry" v-model="form.inquiryType">
-                                <option value="OEM / ODM Private Label">OEM / ODM Private Label</option>
-                                <option value="Wholesale & Bulk Distribution">Wholesale &amp; Bulk Distribution</option>
-                                <option value="Product Catalog & Samples">Product Catalog &amp; Samples</option>
-                                <option value="Other Inquiry">Other Inquiry</option>
-                            </select>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="contact-message">Message <span class="required">*</span></label>
-                            <textarea id="contact-message" v-model="form.message" rows="5"
-                                placeholder="Write your inquiry details here..." required />
-                        </div>
-
-                        <p v-if="errorMessage" class="form-feedback error-feedback" role="alert">
-                            {{ errorMessage }}
-                        </p>
-                        <p v-if="submitted" class="form-feedback success-feedback" role="status">
-                            Đã gửi thành công. Mã liên hệ của bạn là #{{ submissionId }}. Bộ phận kinh doanh sẽ sớm liên hệ.
+                <!-- Main 2-column grid -->
+                <div class="contact-grid">
+                    <!-- Left: Contact Form (Chiếm phần lớn diện tích) -->
+                    <div class="contact-form-card">
+                        <h2>Send Us a Message</h2>
+                        <p class="form-subtitle">
+                            Tell us about your target market, packaging format, or estimated order volume.
                         </p>
 
-                        <div class="form-actions">
-                            <button type="submit" class="submit-button" :disabled="submitting">
-                                {{ submitting ? 'Sending...' : 'Send Inquiry' }}
-                            </button>
-                        </div>
-                    </form>
+                        <form class="contact-form" @submit.prevent="handleSubmit" novalidate>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="contact-fullname">Full Name <span class="required">*</span></label>
+                                    <input id="contact-fullname" v-model="form.fullName" type="text"
+                                        placeholder="Enter your name" maxlength="255" autocomplete="name" required />
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="contact-company">Company / Brand Name</label>
+                                    <input id="contact-company" v-model="form.companyName" type="text"
+                                        placeholder="Enter your company name" />
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="contact-email">Email Address <span class="required">*</span></label>
+                                    <input id="contact-email" v-model="form.email" type="email"
+                                        placeholder="name@company.com" maxlength="190" autocomplete="email" required />
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="contact-phone">Phone / WhatsApp <span class="required">*</span></label>
+                                    <input id="contact-phone" v-model="form.phone" type="tel"
+                                        placeholder="+1 234 567 890" maxlength="25" autocomplete="tel" required />
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="contact-inquiry">Inquiry Type</label>
+                                <select id="contact-inquiry" v-model="form.inquiryType">
+                                    <option value="OEM / ODM Private Label">OEM / ODM Private Label</option>
+                                    <option value="Wholesale & Bulk Distribution">Wholesale &amp; Bulk Distribution
+                                    </option>
+                                    <option value="Product Catalog & Samples">Product Catalog &amp; Samples</option>
+                                    <option value="Other Inquiry">Other Inquiry</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="contact-message">Message <span class="required">*</span></label>
+                                <textarea id="contact-message" v-model="form.message" rows="5"
+                                    placeholder="Write your inquiry details here..." required />
+                            </div>
+
+                            <p v-if="errorMessage" class="form-feedback error-feedback" role="alert">
+                                {{ errorMessage }}
+                            </p>
+                            <p v-if="submitted" class="form-feedback success-feedback" role="status">
+                                Đã gửi thành công. Mã liên hệ của bạn là #{{ submissionId }}. Bộ phận kinh doanh sẽ sớm
+                                liên hệ.
+                            </p>
+
+                            <div class="form-actions">
+                                <button type="submit" class="submit-button" :disabled="submitting">
+                                    {{ submitting ? 'Sending...' : 'Send Inquiry' }}
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
                 </div>
 
-                <!-- Right: Direct Contact Info + Auto-fill Map -->
-                <aside class="contact-info-card" aria-label="Company contact details">
-                    <div>
+                <section class="contact-details" aria-label="Company contact details">
+                    <aside class="contact-info-card">
                         <h2>Direct Contact</h2>
                         <p class="info-subtitle">Export &amp; OEM/ODM Sales Department</p>
 
                         <ul class="info-list">
                             <li class="info-item">
                                 <span class="info-icon" aria-hidden="true">
-                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="2">
                                         <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
                                         <circle cx="12" cy="10" r="3" />
                                     </svg>
                                 </span>
                                 <div>
                                     <strong>Factory &amp; Office</strong>
-                                    <p>Factory Block 1, Lot C1-1/X6-X7, Road D4, Tan Phu Trung Industrial Park, Cu Chi, HCMC, Vietnam</p>
+                                    <p>Factory Block 1, Lot C1-1/X6-X7, Road D4, Tan Phu Trung Industrial Park, Cu Chi,
+                                        HCMC, Vietnam</p>
                                 </div>
                             </li>
 
                             <li class="info-item">
                                 <span class="info-icon" aria-hidden="true">
-                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="2">
+                                        <path
+                                            d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
                                     </svg>
                                 </span>
                                 <div>
@@ -226,7 +239,8 @@ async function handleSubmit() {
 
                             <li class="info-item">
                                 <span class="info-icon" aria-hidden="true">
-                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="2">
                                         <rect width="20" height="16" x="2" y="4" rx="2" />
                                         <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
                                     </svg>
@@ -237,17 +251,22 @@ async function handleSubmit() {
                                 </div>
                             </li>
                         </ul>
-                    </div>
+                    </aside>
 
-                    <!-- Bản đồ tự động giãn đầy chiều cao còn lại -->
                     <div class="map-card">
                         <iframe title="Chau Giang Food Processing Trade Location" loading="lazy"
                             referrerpolicy="no-referrer-when-downgrade" :src="mapSrc" />
                     </div>
-                </aside>
+                </section>
+
+                <!-- <nav class="contact-bottom-nav" aria-label="Điều hướng trang liên hệ">
+                <router-link :to="{ name: 'home' }">HOME</router-link>
+                <span class="contact-nav-separator" aria-hidden="true">/</span>
+                <span aria-current="page">CONTACT US</span>
+            </nav> -->
             </div>
-        </div>
-    </section>
+        </section>
+    </main> 
 </template>
 
 <style scoped>
@@ -265,6 +284,33 @@ async function handleSubmit() {
     gap: 2.25rem;
 }
 
+.breadcrumbs {
+    width: min(1400px, calc(100% - 40px));
+    min-height: 44px;
+    margin: 0 auto 0.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    color: #08733c;
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+}
+
+.breadcrumbs a {
+    color: #53645a;
+    text-decoration: none;
+}
+
+.breadcrumbs a:hover {
+    color: #08733c;
+    text-decoration: underline;
+}
+
+.breadcrumbs-separator {
+    color: #a7b3a9;
+}
+
 .contact-header {
     max-width: 760px;
     margin: 0 auto;
@@ -278,7 +324,7 @@ async function handleSubmit() {
     font-weight: 700;
     letter-spacing: 0.12em;
     text-transform: uppercase;
-}S
+}
 
 .contact-header h1 {
     margin: 0 0 0.65rem;
@@ -295,12 +341,9 @@ async function handleSubmit() {
     line-height: 1.7;
 }
 
-/* Form rộng hơn (1.15fr), cột thông tin + map gọn hơn (0.85fr) */
 .contact-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-    gap: clamp(1.25rem, 3vw, 2rem);
-    align-items: stretch;
+    width: min(900px, 100%);
+    margin: 0 auto;
 }
 
 .contact-form-card {
@@ -432,7 +475,41 @@ async function handleSubmit() {
     cursor: not-allowed;
 }
 
-/* Cột bên phải: Flex column để Map tự giãn khít chiều cao */
+.contact-bottom-nav {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    min-height: 52px;
+    width: 100%;
+    border-top: 1px solid #dfe8dc;
+    border-bottom: 1px solid #dfe8dc;
+    color: #08733c;
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+}
+
+.contact-bottom-nav a {
+    color: #53645a;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.contact-bottom-nav a:hover {
+    color: #08733c;
+}
+
+.contact-nav-separator {
+    color: #a7b3a9;
+}
+
+.contact-details {
+    display: grid;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    gap: clamp(1.25rem, 3vw, 2rem);
+}
+
 .contact-info-card {
     display: flex;
     flex-direction: column;
@@ -512,8 +589,7 @@ async function handleSubmit() {
 
 /* Map tự động giãn đầy khoảng trống còn lại */
 .map-card {
-    flex: 1;
-    min-height: 220px;
+    min-height: 360px;
     width: 100%;
     overflow: hidden;
     border: 1px solid #d8e7d3;
@@ -529,7 +605,7 @@ async function handleSubmit() {
 }
 
 @media (max-width: 900px) {
-    .contact-grid {
+    .contact-details {
         grid-template-columns: 1fr;
     }
 
@@ -540,6 +616,10 @@ async function handleSubmit() {
 
 @media (max-width: 600px) {
     .contact-container {
+        width: calc(100% - 28px);
+    }
+
+    .breadcrumbs {
         width: calc(100% - 28px);
     }
 

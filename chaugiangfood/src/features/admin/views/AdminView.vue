@@ -20,6 +20,7 @@ import type {
   ContactStatus,
   NewsStatus,
   Product,
+  ProductCategoryOption,
   ProductStatus,
   Recruitment,
   RecruitmentStatus,
@@ -31,6 +32,7 @@ import type {
   ArticleEditorForm,
   ContactReviewForm,
   ProductEditorForm,
+  ProductCategoryEditorForm,
   RecruitmentEditorForm
 } from '../form-types'
 import '../admin-pages.css'
@@ -47,7 +49,7 @@ const RECRUITMENT_LOOKUP_PAGE_SIZE = 100
 const token = ref(sessionStorage.getItem('cgf-admin-token') || '')
 const email = ref('')
 const password = ref('')
-const loginPending = ref(false) 
+const loginPending = ref(false)
 const loading = ref(false)
 const errorMessage = ref('')
 const successMessage = ref('')
@@ -58,6 +60,8 @@ const totalElements = ref(0)
 
 const report = ref<Report | null>(null)
 const products = ref<Product[]>([])
+const productCategoryOptions = ref<ProductCategoryOption[]>([])
+const productCategoryFilter = ref<number | null>(null)
 const articles = ref<Article[]>([])
 const recruitments = ref<Recruitment[]>([])
 const applicants = ref<Applicant[]>([])
@@ -102,7 +106,8 @@ const productForm = reactive<ProductEditorForm>({
   moq: '',
   thumbnailUrl: '',
   isFeatured: false,
-  status: 'DRAFT' as ProductStatus
+  status: 'DRAFT' as ProductStatus,
+  categories: []
 })
 
 const articleForm = reactive<ArticleEditorForm>({
@@ -237,7 +242,12 @@ async function loadSection(section: Section, page = 0) {
     if (section === 'overview') {
       report.value = await request<Report>('/api/admin/reports')
     } else if (section === 'products') {
-      const result = await request<PageResult<Product>>(`/api/products?page=${page}&size=${PAGE_SIZE}`)
+      await loadProductCategoryOptions()
+      const params = new URLSearchParams({ page: String(page), size: String(PAGE_SIZE) })
+      if (productCategoryFilter.value !== null) {
+        params.set('categoryId', String(productCategoryFilter.value))
+      }
+      const result = await request<PageResult<Product>>(`/api/products?${params}`)
       products.value = result.content
       totalPages.value = result.totalPages
       totalElements.value = result.totalElements
@@ -281,6 +291,12 @@ async function loadSection(section: Section, page = 0) {
   }
 }
 
+function filterProductsByCategory(categoryId: number | null) {
+  if (productCategoryFilter.value === categoryId) return
+  productCategoryFilter.value = categoryId
+  void loadSection('products', 0)
+}
+
 function resetProductForm() {
   Object.assign(productForm, {
     id: 0, sku: '', name: '', nameEn: '', slug: '', shortDescription: '',
@@ -289,16 +305,31 @@ function resetProductForm() {
     placeOfOrigin: '', shelfLife: '', salesLocations: '', sellingPoints: '',
     sellingPointsEn: '', paymentTerms: '', moq: '', price: '',
     stockQuantity: '0', manufacturer: '', volume: '', thumbnailUrl: '',
-    isFeatured: false, status: 'DRAFT'
+    isFeatured: false, status: 'DRAFT', categories: []
   })
 }
 
-function openNewProduct() {
+async function loadProductCategoryOptions() {
+  if (productCategoryOptions.value.length) return
+  productCategoryOptions.value = await request<ProductCategoryOption[]>('/api/categories')
+}
+
+async function openNewProduct() {
   resetProductForm()
+  try {
+    await loadProductCategoryOptions()
+  } catch (error) {
+    errorMessage.value = error instanceof Error ? error.message : 'Không thể tải danh mục sản phẩm.'
+  }
   editor.value = 'product'
 }
 
-function editProduct(item: Product) {
+async function editProduct(item: Product) {
+  try {
+    await loadProductCategoryOptions()
+  } catch (error) {
+    errorMessage.value = error instanceof Error ? error.message : 'Không thể tải danh mục sản phẩm.'
+  }
   Object.assign(productForm, {
     id: item.id, sku: item.sku, name: item.name, nameEn: item.nameEn || '',
     slug: item.slug, shortDescription: item.shortDescription || '',
@@ -313,7 +344,13 @@ function editProduct(item: Product) {
     sellingPoints: item.sellingPoints || '', sellingPointsEn: item.sellingPointsEn || '',
     paymentTerms: item.paymentTerms || '', moq: item.moq || '',
     thumbnailUrl: item.thumbnailUrl || '',
-    isFeatured: item.isFeatured, status: item.status
+    isFeatured: item.isFeatured, status: item.status,
+    categories: (item.categories || []).map((category): ProductCategoryEditorForm => ({
+      categoryId: category.categoryId,
+      categoryName: category.categoryName || '',
+      categoryNameEn: category.categoryNameEn || '',
+      isPrimary: category.isPrimary
+    }))
   })
   editor.value = 'product'
 }
@@ -347,7 +384,15 @@ async function saveProduct() {
       moq: productForm.moq.trim() || null,
       thumbnailUrl: productForm.thumbnailUrl.trim() || null,
       isFeatured: productForm.isFeatured,
-      status: productForm.status
+      status: productForm.status,
+      categories: productForm.categories
+        .filter((category) => category.categoryId !== null)
+        .map((category) => ({
+          categoryId: category.categoryId,
+          categoryName: category.categoryName.trim() || null,
+          categoryNameEn: category.categoryNameEn.trim() || null,
+          isPrimary: category.isPrimary
+        }))
     }
     const path = productForm.id ? `/api/products/${productForm.id}` : '/api/products'
     await request(path, { method: productForm.id ? 'PUT' : 'POST', body: JSON.stringify(body) })
@@ -669,13 +714,8 @@ onBeforeUnmount(closeCvPreview)
       </a>
       <p class="nav-caption">QUẢN LÝ</p>
       <nav class="admin-nav" aria-label="Điều hướng quản trị">
-        <button
-          v-for="section in sections"
-          :key="section"
-          type="button"
-          :class="{ active: activeSection === section }"
-          @click="loadSection(section)"
-        >
+        <button v-for="section in sections" :key="section" type="button" :class="{ active: activeSection === section }"
+          @click="loadSection(section)">
           <span class="nav-dot"></span>
           {{ sectionLabels[section] }}
           <span v-if="section === 'applications' && report?.newApplications" class="nav-count">
@@ -712,228 +752,921 @@ onBeforeUnmount(closeCvPreview)
         <button type="button" aria-label="Đóng thông báo" @click="successMessage = ''">×</button>
       </div>
 
-      <AdminOverviewPage
-        v-if="activeSection === 'overview'"
-        :report="report"
-        :loading="loading"
-        :max-monthly-activity="maxMonthlyActivity"
-        @refresh="loadSection('overview')"
-      />
-      <AdminProductsPage
-        v-else-if="activeSection === 'products'"
-        :items="products"
-        :loading="loading"
-        :total-elements="totalElements"
-        :current-page="currentPage"
-        :total-pages="totalPages"
-        @add="openNewProduct"
-        @edit="editProduct"
-        @delete="deleteProduct"
-        @refresh="loadSection('products')"
-        @page-change="loadSection('products', $event)"
-      />
-      <AdminNewsPage
-        v-else-if="activeSection === 'news'"
-        :items="articles"
-        :loading="loading"
-        :total-elements="totalElements"
-        :current-page="currentPage"
-        :total-pages="totalPages"
-        @add="openNewArticle"
-        @edit="editArticle"
-        @archive="deleteArticle"
-        @refresh="loadSection('news')"
-        @page-change="loadSection('news', $event)"
-      />
-      <AdminRecruitmentsPage
-        v-else-if="activeSection === 'recruitments'"
-        :items="recruitments"
-        :loading="loading"
-        :total-elements="totalElements"
-        :current-page="currentPage"
-        :total-pages="totalPages"
-        @add="openNewRecruitment"
-        @edit="editRecruitment"
-        @close="closeRecruitment"
-        @refresh="loadSection('recruitments')"
-        @page-change="loadSection('recruitments', $event)"
-      />
-      <AdminApplicationsPage
-        v-else-if="activeSection === 'applications'"
-        :items="applicants"
-        :loading="loading"
-        :current-page="currentPage"
-        :total-pages="totalPages"
-        @open="openApplicant"
-        @download-cv="downloadCv"
-        @refresh="loadSection('applications')"
-        @page-change="loadSection('applications', $event)"
-      />
-      <AdminContactsPage
-        v-else
-        :items="contacts"
-        :loading="loading"
-        :current-page="currentPage"
-        :total-pages="totalPages"
-        @open="openContact"
-        @refresh="loadSection('contacts')"
-        @page-change="loadSection('contacts', $event)"
-      />
+      <AdminOverviewPage v-if="activeSection === 'overview'" :report="report" :loading="loading"
+        :max-monthly-activity="maxMonthlyActivity" @refresh="loadSection('overview')" />
+      <AdminProductsPage v-else-if="activeSection === 'products'" :items="products"
+        :category-options="productCategoryOptions" :selected-category-id="productCategoryFilter" :loading="loading"
+        :total-elements="totalElements" :current-page="currentPage" :total-pages="totalPages" @add="openNewProduct"
+        @edit="editProduct" @delete="deleteProduct" @refresh="loadSection('products')"
+        @page-change="loadSection('products', $event)" @category-change="filterProductsByCategory" />
+      <AdminNewsPage v-else-if="activeSection === 'news'" :items="articles" :loading="loading"
+        :total-elements="totalElements" :current-page="currentPage" :total-pages="totalPages" @add="openNewArticle"
+        @edit="editArticle" @archive="deleteArticle" @refresh="loadSection('news')"
+        @page-change="loadSection('news', $event)" />
+      <AdminRecruitmentsPage v-else-if="activeSection === 'recruitments'" :items="recruitments" :loading="loading"
+        :total-elements="totalElements" :current-page="currentPage" :total-pages="totalPages" @add="openNewRecruitment"
+        @edit="editRecruitment" @close="closeRecruitment" @refresh="loadSection('recruitments')"
+        @page-change="loadSection('recruitments', $event)" />
+      <AdminApplicationsPage v-else-if="activeSection === 'applications'" :items="applicants" :loading="loading"
+        :current-page="currentPage" :total-pages="totalPages" @open="openApplicant" @download-cv="downloadCv"
+        @refresh="loadSection('applications')" @page-change="loadSection('applications', $event)" />
+      <AdminContactsPage v-else :items="contacts" :loading="loading" :current-page="currentPage"
+        :total-pages="totalPages" @open="openContact" @refresh="loadSection('contacts')"
+        @page-change="loadSection('contacts', $event)" />
     </main>
 
-    <AdminProductEditorModal
-      v-if="editor === 'product'"
-      v-model:form="productForm"
-      @close="editor = null"
-      @save="saveProduct"
-    />
-    <AdminArticleEditorModal
-      v-else-if="editor === 'article'"
-      v-model:form="articleForm"
-      @close="editor = null"
-      @save="saveArticle"
-    />
-    <AdminRecruitmentEditorModal
-      v-else-if="editor === 'recruitment'"
-      v-model:form="recruitmentForm"
-      @close="editor = null"
-      @save="saveRecruitment"
-    />
+    <AdminProductEditorModal v-if="editor === 'product'" v-model:form="productForm"
+      :category-options="productCategoryOptions" @close="editor = null" @save="saveProduct" />
+    <AdminArticleEditorModal v-else-if="editor === 'article'" v-model:form="articleForm" @close="editor = null"
+      @save="saveArticle" />
+    <AdminRecruitmentEditorModal v-else-if="editor === 'recruitment'" v-model:form="recruitmentForm"
+      @close="editor = null" @save="saveRecruitment" />
 
-    <AdminApplicationDetailModal
-      v-if="selectedApplicant"
-      v-model:form="applicationForm"
-      :applicant="selectedApplicant"
-      :recruitment="selectedRecruitment"
-      @close="closeApplicant"
-      @download-cv="downloadCv"
-      @preview-cv="previewCv"
-      @save="saveApplicationReview"
-    />
-    <AdminCvPreviewModal
-      v-if="cvPreviewOpen"
-      :loading="cvPreviewLoading"
-      :error="cvPreviewError"
-      :url="cvPreviewUrl"
-      :format="cvPreviewFormat"
-      :applicant="cvPreviewApplicant"
-      @close="closeCvPreview"
-      @download="downloadCv"
-      @retry="previewCv"
-    />
-    <AdminContactDetailModal
-      v-if="selectedContact"
-      v-model:form="contactForm"
-      :contact="selectedContact"
-      @close="selectedContact = null"
-      @save="saveContactReview"
-    />
+    <AdminApplicationDetailModal v-if="selectedApplicant" v-model:form="applicationForm" :applicant="selectedApplicant"
+      :recruitment="selectedRecruitment" @close="closeApplicant" @download-cv="downloadCv" @preview-cv="previewCv"
+      @save="saveApplicationReview" />
+    <AdminCvPreviewModal v-if="cvPreviewOpen" :loading="cvPreviewLoading" :error="cvPreviewError" :url="cvPreviewUrl"
+      :format="cvPreviewFormat" :applicant="cvPreviewApplicant" @close="closeCvPreview" @download="downloadCv"
+      @retry="previewCv" />
+    <AdminContactDetailModal v-if="selectedContact" v-model:form="contactForm" :contact="selectedContact"
+      @close="selectedContact = null" @save="saveContactReview" />
   </div>
 </template>
 
 <style scoped>
-:global(body) { margin: 0; background: #f4f7f5; color: #23332a; }
-.admin-login { min-height: 100vh; display: grid; place-items: center; padding: 24px; background: radial-gradient(circle at 20% 5%, #e4f2e7, transparent 38%), #f4f7f5; }
-.login-card { width: min(100%, 430px); padding: 42px; border: 1px solid #e4eae5; border-radius: 20px; background: #fff; box-shadow: 0 24px 70px #173a2514; }
-.brand-mark { width: 52px; height: 52px; display: grid; place-items: center; border-radius: 16px; background: #08733c; color: #fff; font-weight: 800; text-decoration: none; letter-spacing: -.08em; }
-.brand-mark.small { width: 40px; height: 40px; border-radius: 12px; font-size: .88rem; flex: 0 0 auto; }
-.eyebrow { margin: 0 0 8px; color: #16834b; font-size: 10px; font-weight: 800; letter-spacing: .14em; }
-.login-card .eyebrow { margin-top: 24px; }
-.login-card h1 { margin: 0; color: #183825; font-size: 25px; letter-spacing: -.03em; }
-.login-copy { margin: 8px 0 28px; color: #7a8b7f; font-size: 13px; }
-.login-card label { display: flex; flex-direction: column; gap: 7px; color: #405348; font-size: 12px; font-weight: 700; }
-.login-card input { width: 100%; padding: 11px 12px; border: 1px solid #dfe8e1; border-radius: 9px; outline: 0; background: #fff; color: #24352b; font: inherit; font-size: 13px; }
-.login-card input { margin: 7px 0 18px; }
-.login-card input:focus { border-color: #16834b; box-shadow: 0 0 0 3px #16834b18; }
-.primary-button, .secondary-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 15px; border: 1px solid #08733c; border-radius: 9px; background: #08733c; color: #fff; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; transition: .15s ease; }
-.primary-button:hover { background: #075d32; border-color: #075d32; }
-.primary-button:disabled { opacity: .6; cursor: wait; }
-.primary-button.wide { width: 100%; min-height: 46px; }
-.secondary-button { border-color: #dce5df; background: #fff; color: #43574b; }
-.secondary-button:hover { background: #f4f8f5; }
-.back-link { display: block; margin-top: 22px; color: #6d8073; text-align: center; font-size: 12px; text-decoration: none; }
-.admin-shell { min-height: 100vh; display: grid; grid-template-columns: 248px minmax(0, 1fr); background: #f4f7f5; }
-.admin-sidebar { position: sticky; top: 0; display: flex; flex-direction: column; height: 100vh; padding: 24px 15px 18px; background: #10251a; color: #d8e6dc; }
-.sidebar-brand { display: flex; align-items: center; gap: 11px; padding: 0 7px 27px; color: #fff; text-decoration: none; }
-.sidebar-brand strong, .sidebar-brand small { display: block; }
-.sidebar-brand strong { font-size: 11px; letter-spacing: .08em; }
-.sidebar-brand small { margin-top: 3px; color: #8ca497; font-size: 9px; letter-spacing: .16em; }
-.nav-caption { padding: 0 12px; color: #739080; font-size: 9px; font-weight: 800; letter-spacing: .15em; }
-.admin-nav { display: grid; gap: 5px; }
-.admin-nav button { display: flex; align-items: center; gap: 11px; width: 100%; padding: 11px 12px; border: 0; border-radius: 9px; background: transparent; color: #9db1a4; text-align: left; font: inherit; font-size: 12px; cursor: pointer; }
-.admin-nav button:hover, .admin-nav button.active { background: #1c3d2a; color: #fff; }
-.nav-dot { width: 7px; height: 7px; border: 1px solid #779280; border-radius: 50%; }
-.admin-nav button.active .nav-dot { border-color: #9bdd68; background: #9bdd68; }
-.nav-count { margin-left: auto; padding: 2px 6px; border-radius: 20px; background: #dcefdc; color: #17542e; font-size: 10px; }
-.sidebar-bottom { display: grid; gap: 9px; margin-top: auto; padding: 13px 10px 0; border-top: 1px solid #294133; }
-.public-link, .logout-button { padding: 8px 0; border: 0; background: transparent; color: #9db1a4; text-align: left; font: inherit; font-size: 11px; text-decoration: none; cursor: pointer; }
-.public-link:hover, .logout-button:hover { color: #fff; }
-.admin-main { min-width: 0; padding: 0 34px 42px; }
-.topbar { display: flex; align-items: center; justify-content: space-between; min-height: 105px; margin-bottom: 24px; border-bottom: 1px solid #e4ebe6; }
-.topbar h1 { margin: 0; color: #183825; font-size: 25px; letter-spacing: -.04em; }
-.topbar .eyebrow { margin-bottom: 4px; }
-.user-chip { display: inline-flex; align-items: center; gap: 9px; color: #63766a; font-size: 11px; font-weight: 600; }
-.user-avatar { display: grid; width: 33px; height: 33px; place-items: center; border-radius: 50%; background: #dcefe1; color: #08733c; font-weight: 800; }
-.section-content { max-width: 1500px; margin: auto; }
-.alert { display: flex; justify-content: space-between; gap: 14px; padding: 12px 14px; border-radius: 10px; font-size: 12px; }
-.alert.error { border: 1px solid #f3d4d0; background: #fff3f1; color: #a53d32; }
-.alert.success { border: 1px solid #d4ead7; background: #f1faf2; color: #247340; }
-.page-alert { margin: -10px 0 18px; }
-.alert button { border: 0; background: none; color: inherit; font-size: 18px; cursor: pointer; }
-.stat-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
-.stat-card { display: flex; align-items: flex-start; gap: 12px; min-height: 116px; padding: 18px 15px; border: 1px solid #e5ece7; border-radius: 13px; background: #fff; box-shadow: 0 5px 16px #173a2506; }
-.stat-icon { display: grid; flex: 0 0 36px; width: 36px; height: 36px; place-items: center; border-radius: 11px; font-size: 10px; font-weight: 800; }
-.stat-icon.green { background: #e4f4e8; color: #16763d; }.stat-icon.blue { background: #e6f0fb; color: #356eae; }.stat-icon.amber { background: #fff2dd; color: #a56a11; }.stat-icon.violet { background: #f0eafd; color: #6e50a9; }.stat-icon.coral { background: #fde9e5; color: #b65142; }
-.stat-card p { margin: 0 0 5px; color: #708176; font-size: 10px; }
-.stat-card strong { display: block; color: #1c3425; font-size: 23px; line-height: 1.1; }
-.stat-card small { display: block; margin-top: 6px; color: #8a9a8f; font-size: 9px; }
-.report-panel, .table-panel { margin-top: 18px; border: 1px solid #e5ece7; border-radius: 13px; background: #fff; box-shadow: 0 5px 16px #173a2506; }
-.report-panel { padding: 22px; }
-.panel-heading { display: flex; justify-content: space-between; align-items: flex-start; }
-.panel-heading h2 { margin: 0; color: #21392a; font-size: 15px; }
-.panel-heading p { margin: 5px 0 0; color: #829087; font-size: 10px; }
-.chart { display: flex; align-items: end; justify-content: space-around; gap: 18px; min-height: 185px; margin: 25px 0 8px; padding: 0 12px; border-bottom: 1px solid #e7eee9; }
-.chart-column { display: flex; flex: 1; flex-direction: column; align-items: center; gap: 9px; }
-.bar-stack { display: flex; align-items: end; gap: 5px; height: 155px; }
-.bar { display: block; width: 17px; min-height: 3px; border-radius: 5px 5px 0 0; transition: height .25s ease; }
-.bar.applications, .legend-dot.green-bg { background: #18834a; }.bar.contacts, .legend-dot.blue-bg { background: #78abd9; }
-.chart-column small { padding-bottom: 8px; color: #829087; font-size: 9px; }
-.chart-legend { display: flex; justify-content: center; gap: 22px; color: #748378; font-size: 10px; }
-.chart-legend span { display: inline-flex; align-items: center; gap: 6px; }
-.legend-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; }
-.table-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 0 0 16px; }
-.search-box { display: flex; align-items: center; gap: 8px; width: min(100%, 360px); padding: 0 12px; border: 1px solid #e2eae4; border-radius: 9px; background: #fff; color: #829087; }
-.search-box input { width: 100%; height: 40px; border: 0; outline: 0; font: inherit; font-size: 12px; background: transparent; color: #23332a; }
-.table-panel { overflow-x: auto; margin: 0; }
-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 11px; }
-th { padding: 13px 15px; border-bottom: 1px solid #e8eee9; background: #f9fbf9; color: #839087; font-size: 9px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; white-space: nowrap; }
-td { padding: 12px 15px; border-bottom: 1px solid #eff3f0; color: #56675c; white-space: nowrap; }
-tbody tr:last-child td { border-bottom: 0; }
-.item-cell { display: flex; align-items: center; gap: 10px; min-width: 170px; }
-.item-cell img { width: 36px; height: 36px; border: 1px solid #edf1ed; border-radius: 8px; object-fit: cover; }
-.item-cell strong, .item-cell small, .text-cell strong, .text-cell small { display: block; }
-.item-cell strong, .text-cell strong { max-width: 290px; overflow: hidden; color: #2c4033; font-size: 11px; text-overflow: ellipsis; }
-.item-cell small, .text-cell small, .subline { margin-top: 4px; color: #95a198; font-size: 9px; }
-.text-cell { min-width: 140px; max-width: 300px; white-space: normal; }
-.status-pill { display: inline-flex; align-items: center; padding: 4px 8px; border-radius: 20px; background: #eff3f0; color: #65756a; font-size: 9px; font-weight: 700; white-space: nowrap; }
-.status-pill.active, .status-pill.published, .status-pill.open, .status-pill.answered, .status-pill.accepted { background: #e6f5e9; color: #267343; }
-.status-pill.draft, .status-pill.new, .status-pill.unanswered { background: #fff3dd; color: #916319; }
-.status-pill.inactive, .status-pill.archived, .status-pill.closed, .status-pill.rejected, .status-pill.withdrawn { background: #eff1f0; color: #748078; }
-.status-pill.out_of_stock, .status-pill.interview, .status-pill.processing, .status-pill.reviewing { background: #e8f1fb; color: #3c6f9e; }
-.actions { display: flex; justify-content: flex-end; gap: 8px; }
-.actions button, .table-link { padding: 4px 2px; border: 0; background: transparent; color: #177244; font: inherit; font-size: 10px; font-weight: 700; cursor: pointer; }
-.actions .danger-text { color: #ac5148; }
-.clickable-row { cursor: pointer; }.clickable-row:hover { background: #f8fbf8; }
-.message-preview { max-width: 240px; overflow: hidden; text-overflow: ellipsis; }
-.muted { color: #a1aaa4; font-size: 10px; }
-.empty-state { padding: 45px 12px; color: #8b9990; text-align: center; }
-.table-footnote { margin: 0; padding: 12px 15px; border-top: 1px solid #eff3f0; color: #8b9990; font-size: 9px; }
-.pagination { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 14px; color: #819087; font-size: 10px; }
-.pagination > div { display: flex; gap: 8px; }
-.pagination .secondary-button { min-height: 34px; }
-.pagination .secondary-button:disabled { opacity: .45; cursor: default; }
-.loading-state { padding: 60px 20px; color: #7e8d82; text-align: center; font-size: 12px; }
-@media (max-width: 1200px) { .stat-grid { grid-template-columns: repeat(3, 1fr); } .admin-main { padding-inline: 23px; } }
-@media (max-width: 800px) { .admin-shell { grid-template-columns: 1fr; } .admin-sidebar { position: static; height: auto; padding: 12px; } .sidebar-brand { padding-bottom: 12px; } .nav-caption, .sidebar-bottom { display: none; } .admin-nav { display: flex; overflow-x: auto; } .admin-nav button { flex: 0 0 auto; width: auto; } .admin-main { padding: 0 14px 30px; } .topbar { min-height: 80px; } .topbar h1 { font-size: 21px; } .stat-grid { grid-template-columns: repeat(2, 1fr); } .table-toolbar { align-items: stretch; flex-wrap: wrap; } .search-box { width: 100%; } }
-@media (max-width: 520px) { .login-card { padding: 28px 22px; } .stat-grid { grid-template-columns: 1fr; } .stat-card { min-height: 92px; } .topbar-right { display: none; } .chart { gap: 5px; padding-inline: 0; } .bar { width: 11px; } .chart-legend { gap: 12px; } }
+:global(body) {
+  margin: 0;
+  background: #f4f7f5;
+  color: #23332a;
+}
+
+.admin-login {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: radial-gradient(circle at 20% 5%, #e4f2e7, transparent 38%), #f4f7f5;
+}
+
+.login-card {
+  width: min(100%, 430px);
+  padding: 42px;
+  border: 1px solid #e4eae5;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 24px 70px #173a2514;
+}
+
+.brand-mark {
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  border-radius: 16px;
+  background: #08733c;
+  color: #fff;
+  font-weight: 800;
+  text-decoration: none;
+  letter-spacing: -.08em;
+}
+
+.brand-mark.small {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  font-size: .88rem;
+  flex: 0 0 auto;
+}
+
+.eyebrow {
+  margin: 0 0 8px;
+  color: #16834b;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .14em;
+}
+
+.login-card .eyebrow {
+  margin-top: 24px;
+}
+
+.login-card h1 {
+  margin: 0;
+  color: #183825;
+  font-size: 25px;
+  letter-spacing: -.03em;
+}
+
+.login-copy {
+  margin: 8px 0 28px;
+  color: #7a8b7f;
+  font-size: 13px;
+}
+
+.login-card label {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  color: #405348;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.login-card input {
+  width: 100%;
+  padding: 11px 12px;
+  border: 1px solid #dfe8e1;
+  border-radius: 9px;
+  outline: 0;
+  background: #fff;
+  color: #24352b;
+  font: inherit;
+  font-size: 13px;
+}
+
+.login-card input {
+  margin: 7px 0 18px;
+}
+
+.login-card input:focus {
+  border-color: #16834b;
+  box-shadow: 0 0 0 3px #16834b18;
+}
+
+.primary-button,
+.secondary-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 15px;
+  border: 1px solid #08733c;
+  border-radius: 9px;
+  background: #08733c;
+  color: #fff;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: .15s ease;
+}
+
+.primary-button:hover {
+  background: #075d32;
+  border-color: #075d32;
+}
+
+.primary-button:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+
+.primary-button.wide {
+  width: 100%;
+  min-height: 46px;
+}
+
+.secondary-button {
+  border-color: #dce5df;
+  background: #fff;
+  color: #43574b;
+}
+
+.secondary-button:hover {
+  background: #f4f8f5;
+}
+
+.back-link {
+  display: block;
+  margin-top: 22px;
+  color: #6d8073;
+  text-align: center;
+  font-size: 12px;
+  text-decoration: none;
+}
+
+.admin-shell {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 248px minmax(0, 1fr);
+  background: #f4f7f5;
+}
+
+.admin-sidebar {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  padding: 24px 15px 18px;
+  background: #10251a;
+  color: #d8e6dc;
+}
+
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 0 7px 27px;
+  color: #fff;
+  text-decoration: none;
+}
+
+.sidebar-brand strong,
+.sidebar-brand small {
+  display: block;
+}
+
+.sidebar-brand strong {
+  font-size: 11px;
+  letter-spacing: .08em;
+}
+
+.sidebar-brand small {
+  margin-top: 3px;
+  color: #8ca497;
+  font-size: 9px;
+  letter-spacing: .16em;
+}
+
+.nav-caption {
+  padding: 0 12px;
+  color: #739080;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .15em;
+}
+
+.admin-nav {
+  display: grid;
+  gap: 5px;
+}
+
+.admin-nav button {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  padding: 11px 12px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: #9db1a4;
+  text-align: left;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.admin-nav button:hover,
+.admin-nav button.active {
+  background: #1c3d2a;
+  color: #fff;
+}
+
+.nav-dot {
+  width: 7px;
+  height: 7px;
+  border: 1px solid #779280;
+  border-radius: 50%;
+}
+
+.admin-nav button.active .nav-dot {
+  border-color: #9bdd68;
+  background: #9bdd68;
+}
+
+.nav-count {
+  margin-left: auto;
+  padding: 2px 6px;
+  border-radius: 20px;
+  background: #dcefdc;
+  color: #17542e;
+  font-size: 10px;
+}
+
+.sidebar-bottom {
+  display: grid;
+  gap: 9px;
+  margin-top: auto;
+  padding: 13px 10px 0;
+  border-top: 1px solid #294133;
+}
+
+.public-link,
+.logout-button {
+  padding: 8px 0;
+  border: 0;
+  background: transparent;
+  color: #9db1a4;
+  text-align: left;
+  font: inherit;
+  font-size: 11px;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.public-link:hover,
+.logout-button:hover {
+  color: #fff;
+}
+
+.admin-main {
+  min-width: 0;
+  padding: 0 34px 42px;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 105px;
+  margin-bottom: 24px;
+  border-bottom: 1px solid #e4ebe6;
+}
+
+.topbar h1 {
+  margin: 0;
+  color: #183825;
+  font-size: 25px;
+  letter-spacing: -.04em;
+}
+
+.topbar .eyebrow {
+  margin-bottom: 4px;
+}
+
+.user-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: #63766a;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.user-avatar {
+  display: grid;
+  width: 33px;
+  height: 33px;
+  place-items: center;
+  border-radius: 50%;
+  background: #dcefe1;
+  color: #08733c;
+  font-weight: 800;
+}
+
+.section-content {
+  max-width: 1500px;
+  margin: auto;
+}
+
+.alert {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  font-size: 12px;
+}
+
+.alert.error {
+  border: 1px solid #f3d4d0;
+  background: #fff3f1;
+  color: #a53d32;
+}
+
+.alert.success {
+  border: 1px solid #d4ead7;
+  background: #f1faf2;
+  color: #247340;
+}
+
+.page-alert {
+  margin: -10px 0 18px;
+}
+
+.alert button {
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.stat-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-height: 116px;
+  padding: 18px 15px;
+  border: 1px solid #e5ece7;
+  border-radius: 13px;
+  background: #fff;
+  box-shadow: 0 5px 16px #173a2506;
+}
+
+.stat-icon {
+  display: grid;
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border-radius: 11px;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.stat-icon.green {
+  background: #e4f4e8;
+  color: #16763d;
+}
+
+.stat-icon.blue {
+  background: #e6f0fb;
+  color: #356eae;
+}
+
+.stat-icon.amber {
+  background: #fff2dd;
+  color: #a56a11;
+}
+
+.stat-icon.violet {
+  background: #f0eafd;
+  color: #6e50a9;
+}
+
+.stat-icon.coral {
+  background: #fde9e5;
+  color: #b65142;
+}
+
+.stat-card p {
+  margin: 0 0 5px;
+  color: #708176;
+  font-size: 10px;
+}
+
+.stat-card strong {
+  display: block;
+  color: #1c3425;
+  font-size: 23px;
+  line-height: 1.1;
+}
+
+.stat-card small {
+  display: block;
+  margin-top: 6px;
+  color: #8a9a8f;
+  font-size: 9px;
+}
+
+.report-panel,
+.table-panel {
+  margin-top: 18px;
+  border: 1px solid #e5ece7;
+  border-radius: 13px;
+  background: #fff;
+  box-shadow: 0 5px 16px #173a2506;
+}
+
+.report-panel {
+  padding: 22px;
+}
+
+.panel-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.panel-heading h2 {
+  margin: 0;
+  color: #21392a;
+  font-size: 15px;
+}
+
+.panel-heading p {
+  margin: 5px 0 0;
+  color: #829087;
+  font-size: 10px;
+}
+
+.chart {
+  display: flex;
+  align-items: end;
+  justify-content: space-around;
+  gap: 18px;
+  min-height: 185px;
+  margin: 25px 0 8px;
+  padding: 0 12px;
+  border-bottom: 1px solid #e7eee9;
+}
+
+.chart-column {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+}
+
+.bar-stack {
+  display: flex;
+  align-items: end;
+  gap: 5px;
+  height: 155px;
+}
+
+.bar {
+  display: block;
+  width: 17px;
+  min-height: 3px;
+  border-radius: 5px 5px 0 0;
+  transition: height .25s ease;
+}
+
+.bar.applications,
+.legend-dot.green-bg {
+  background: #18834a;
+}
+
+.bar.contacts,
+.legend-dot.blue-bg {
+  background: #78abd9;
+}
+
+.chart-column small {
+  padding-bottom: 8px;
+  color: #829087;
+  font-size: 9px;
+}
+
+.chart-legend {
+  display: flex;
+  justify-content: center;
+  gap: 22px;
+  color: #748378;
+  font-size: 10px;
+}
+
+.chart-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.table-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 16px;
+}
+
+.search-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: min(100%, 360px);
+  padding: 0 12px;
+  border: 1px solid #e2eae4;
+  border-radius: 9px;
+  background: #fff;
+  color: #829087;
+}
+
+.search-box input {
+  width: 100%;
+  height: 40px;
+  border: 0;
+  outline: 0;
+  font: inherit;
+  font-size: 12px;
+  background: transparent;
+  color: #23332a;
+}
+
+.table-panel {
+  overflow-x: auto;
+  margin: 0;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 11px;
+}
+
+th {
+  padding: 13px 15px;
+  border-bottom: 1px solid #e8eee9;
+  background: #f9fbf9;
+  color: #839087;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+td {
+  padding: 12px 15px;
+  border-bottom: 1px solid #eff3f0;
+  color: #56675c;
+  white-space: nowrap;
+}
+
+tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.item-cell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 170px;
+}
+
+.item-cell img {
+  width: 36px;
+  height: 36px;
+  border: 1px solid #edf1ed;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.item-cell strong,
+.item-cell small,
+.text-cell strong,
+.text-cell small {
+  display: block;
+}
+
+.item-cell strong,
+.text-cell strong {
+  max-width: 290px;
+  overflow: hidden;
+  color: #2c4033;
+  font-size: 11px;
+  text-overflow: ellipsis;
+}
+
+.item-cell small,
+.text-cell small,
+.subline {
+  margin-top: 4px;
+  color: #95a198;
+  font-size: 9px;
+}
+
+.text-cell {
+  min-width: 140px;
+  max-width: 300px;
+  white-space: normal;
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 8px;
+  border-radius: 20px;
+  background: #eff3f0;
+  color: #65756a;
+  font-size: 9px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.status-pill.active,
+.status-pill.published,
+.status-pill.open,
+.status-pill.answered,
+.status-pill.accepted {
+  background: #e6f5e9;
+  color: #267343;
+}
+
+.status-pill.draft,
+.status-pill.new,
+.status-pill.unanswered {
+  background: #fff3dd;
+  color: #916319;
+}
+
+.status-pill.inactive,
+.status-pill.archived,
+.status-pill.closed,
+.status-pill.rejected,
+.status-pill.withdrawn {
+  background: #eff1f0;
+  color: #748078;
+}
+
+.status-pill.out_of_stock,
+.status-pill.interview,
+.status-pill.processing,
+.status-pill.reviewing {
+  background: #e8f1fb;
+  color: #3c6f9e;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.actions button,
+.table-link {
+  padding: 4px 2px;
+  border: 0;
+  background: transparent;
+  color: #177244;
+  font: inherit;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.actions .danger-text {
+  color: #ac5148;
+}
+
+.clickable-row {
+  cursor: pointer;
+}
+
+.clickable-row:hover {
+  background: #f8fbf8;
+}
+
+.message-preview {
+  max-width: 240px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.muted {
+  color: #a1aaa4;
+  font-size: 10px;
+}
+
+.empty-state {
+  padding: 45px 12px;
+  color: #8b9990;
+  text-align: center;
+}
+
+.table-footnote {
+  margin: 0;
+  padding: 12px 15px;
+  border-top: 1px solid #eff3f0;
+  color: #8b9990;
+  font-size: 9px;
+}
+
+.pagination {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+  color: #819087;
+  font-size: 10px;
+}
+
+.pagination>div {
+  display: flex;
+  gap: 8px;
+}
+
+.pagination .secondary-button {
+  min-height: 34px;
+}
+
+.pagination .secondary-button:disabled {
+  opacity: .45;
+  cursor: default;
+}
+
+.loading-state {
+  padding: 60px 20px;
+  color: #7e8d82;
+  text-align: center;
+  font-size: 12px;
+}
+
+@media (max-width: 1200px) {
+  .stat-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .admin-main {
+    padding-inline: 23px;
+  }
+}
+
+@media (max-width: 800px) {
+  .admin-shell {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-sidebar {
+    position: static;
+    height: auto;
+    padding: 12px;
+  }
+
+  .sidebar-brand {
+    padding-bottom: 12px;
+  }
+
+  .nav-caption,
+  .sidebar-bottom {
+    display: none;
+  }
+
+  .admin-nav {
+    display: flex;
+    overflow-x: auto;
+  }
+
+  .admin-nav button {
+    flex: 0 0 auto;
+    width: auto;
+  }
+
+  .admin-main {
+    padding: 0 14px 30px;
+  }
+
+  .topbar {
+    min-height: 80px;
+  }
+
+  .topbar h1 {
+    font-size: 21px;
+  }
+
+  .stat-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .table-toolbar {
+    align-items: stretch;
+    flex-wrap: wrap;
+  }
+
+  .search-box {
+    width: 100%;
+  }
+}
+
+@media (max-width: 520px) {
+  .login-card {
+    padding: 28px 22px;
+  }
+
+  .stat-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .stat-card {
+    min-height: 92px;
+  }
+
+  .topbar-right {
+    display: none;
+  }
+
+  .chart {
+    gap: 5px;
+    padding-inline: 0;
+  }
+
+  .bar {
+    width: 11px;
+  }
+
+  .chart-legend {
+    gap: 12px;
+  }
+}
 </style>

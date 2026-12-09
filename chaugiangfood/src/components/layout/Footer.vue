@@ -10,10 +10,10 @@ import SquareFeatureImg from '../../assets/social image - square/CGF product có
     <div class="cg-footer-overlay"></div>
 
     <!-- Nội dung chính dồn về bên trái, chừa trống góc phải -->
-    <div class="container position-relative z-1 py-5">
-      <div class="row gy-4 gx-lg-5 justify-content-start align-items-start">
+    <div class="container cg-footer-content position-relative z-1">
+      <div class="row gy-4 gx-lg-5 justify-content-start align-items-stretch">
         <!-- Cột trái: Thương hiệu + Contact Information + Social Links -->
-        <div class="col-12 col-lg-5 text-start">
+        <div class="col-12 col-lg-7 cg-footer-main-column text-start">
           <img :src="CGlogo" class="cg-footer-logo mb-3" alt="Chau Giang Food Logo" />
           <h2 class="cg-company-name mb-2">
             Chau Giang Food Processing Trade Co., Ltd.
@@ -103,19 +103,16 @@ import SquareFeatureImg from '../../assets/social image - square/CGF product có
         </div>
 
         <!-- Cột giữa-trái: Ảnh vuông 4x4(vẫn nằm gọn bên trái, chừa trống mép phải) -->
-        <div class="col-12 col-lg-4 d-flex flex-column align-items-start text-start">
+        <!-- <div class="col-12 col-lg-4 d-flex flex-column align-items-start text-start">
           <div class="cg-right-stack w-100">
-            <!-- Ảnh vuông 4x4 (tỷ lệ 1:1) -->
             <div class="cg-square-frame mb-4">
               <img :src="SquareFeatureImg" alt="Chau Giang Beverage Showcase" class="cg-square-img" />
             </div>
 
 
           </div>
-        </div>
+        </div> -->
 
-        <!-- Vùng trống cố ý bên phải để lộ trọn vẹn ảnh nền bên phải -->
-        <div class="d-none d-lg-block col-lg-3"></div>
       </div>
     </div>
 
@@ -136,18 +133,37 @@ import SquareFeatureImg from '../../assets/social image - square/CGF product có
 
 <style scoped>
 .cg-footer {
-  width: 1920px;
+  width: 100%;
   max-width: 1920px;
+  aspect-ratio: 1920 / 1217;
   margin: 0 auto;
-  min-height: 680px; /* Giữ đủ độ cao để không bị mất phần trên/dưới của ảnh nền */
-  max-height: 1440px;
   background-color: #f6faf4;
-  background-size: cover; /* Hoặc dùng 'contain' nếu muốn thấy 100% ảnh gốc từ mép phải */
-  background-position: right bottom;
+  background-size: 100% 100%;
+  background-position: center;
   background-repeat: no-repeat;
   border-top: 1px solid #dcead6;
   color: #1e3928;
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.cg-footer-content.container {
+  width: min(1600px, calc(100% - 80px));
+  max-width: none;
+  flex: 1 1 auto;
+  display: flex;
+  padding-top: clamp(2rem, 5vw, 5.5rem);
+  padding-bottom: clamp(2rem, 5vw, 5.5rem);
+}
+
+.cg-footer-content > .row {
+  width: 100%;
+  flex: 1 1 auto;
+}
+
+.cg-footer-main-column {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -159,7 +175,7 @@ import SquareFeatureImg from '../../assets/social image - square/CGF product có
   background: linear-gradient(90deg,
       rgba(248, 252, 246, 0.96) 0%,
       rgba(248, 252, 246, 0.9) 55%,
-      rgba(248, 252, 246, 0.25) 100%);
+      rgba(248, 252, 246, 0.12) 100%);
   pointer-events: none;
   z-index: 0;
 }
@@ -314,6 +330,27 @@ import SquareFeatureImg from '../../assets/social image - square/CGF product có
 }
 
 @media (max-width: 991px) {
+  .cg-footer {
+    aspect-ratio: auto;
+    min-height: 680px;
+    background-size: cover;
+  }
+
+  .cg-footer-content.container {
+    width: calc(100% - 32px);
+    flex: 0 0 auto;
+    padding-top: 2rem;
+    padding-bottom: 2rem;
+  }
+
+  .cg-footer-content > .row {
+    flex: 0 0 auto;
+  }
+
+  .cg-footer-main-column {
+    display: block;
+  }
+
   .cg-footer-overlay {
     background: rgba(248, 252, 246, 0.94);
   }
