@@ -116,7 +116,10 @@ $env:JWT_SECRET="chuoi_ngau_nhien_it_nhat_32_byte"
 $env:JWT_EXPIRATION_SECONDS="3600"
 $env:CORS_ALLOWED_ORIGIN="http://localhost:5173"
 $env:UPLOAD_DIR="D:/chaugiangfood/chaugiangfoodbackend/src/main/resources/static/uploads"
+$env:GOOGLE_TRANSLATE_API_KEY="api_key_google_cloud"
 ```
+
+Để bật dịch nội dung toàn trang, tạo API key trong Google Cloud, bật Cloud Translation API và cấu hình billing theo yêu cầu của Google. Giới hạn key chỉ dùng Cloud Translation API và giữ key ở backend; không đặt key trong frontend. Nếu chưa cấu hình key, chọn English/中文 sẽ hiện thông báo lỗi dịch.
 
 Tạo JWT secret ngẫu nhiên trong PowerShell:
 
@@ -227,6 +230,7 @@ Backend cho phép truy cập công khai một số API:
 - `GET /api/recruitments`
 - `POST /api/contacts`
 - `POST /api/recruitments/{id}/applications`
+- `POST /api/translations` (dùng Cloud Translation API; giới hạn kích thước và lưu lượng)
 
 API đăng nhập:
 

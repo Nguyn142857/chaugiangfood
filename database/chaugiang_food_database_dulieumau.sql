@@ -658,6 +658,11 @@ SELECT p.id, @cat_bird_nest_drink, TRUE FROM products p WHERE p.sku LIKE 'CGF-BN
 INSERT INTO product_category_mappings (product_id, category_id, is_primary)
 SELECT p.id, @cat_chia_basil, TRUE FROM products p WHERE p.sku LIKE 'CGF-CBS-%';
 
+UPDATE product_category_mappings pcm
+JOIN categories c ON c.id = pcm.category_id
+SET pcm.category_name = c.name,
+    pcm.category_name_en = c.name_en;
+
 -- Tự động tạo ảnh chính trong bảng product_images từ thumbnail_url của 30 sản phẩm
 INSERT INTO product_images (product_id, image_url, alt_text, sort_order, is_primary)
 SELECT p.id, p.thumbnail_url, p.name, 1, TRUE

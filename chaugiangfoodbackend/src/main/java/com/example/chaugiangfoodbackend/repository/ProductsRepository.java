@@ -24,7 +24,16 @@ public interface ProductsRepository extends JpaRepository<Products, Long> {
                    lower(p.nameEn) like lower(concat('%', :keyword, '%')) or
                    lower(p.sku) like lower(concat('%', :keyword, '%')) or
                    lower(p.shortDescription) like lower(concat('%', :keyword, '%')) or
-                   lower(p.shortDescriptionEn) like lower(concat('%', :keyword, '%')))
+                   lower(p.shortDescriptionEn) like lower(concat('%', :keyword, '%')) or
+                   exists (
+                       select category from Category category
+                       where (lower(category.name) like lower(concat('%', :keyword, '%')) or
+                              lower(category.nameEn) like lower(concat('%', :keyword, '%')))
+                         and exists (
+                             select mapping from ProductCategoryMapping mapping
+                             where mapping.id.productId = p.id
+                               and mapping.id.categoryId = category.id))
+              )
             """)
     Page<Products> search(@Param("keyword") String keyword,
                           @Param("status") ProductStatus status,

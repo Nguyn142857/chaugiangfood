@@ -37,7 +37,7 @@ public class ProductController {
         ProductStatus visibleStatus = canManage(authentication) ? status : ProductStatus.ACTIVE;
         var result = productService.search(keyword, visibleStatus, featured, categoryId,
                 PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt")));
-        return PageResponse.from(result, ProductResponse::from);
+        return productService.toResponsePage(result);
     }
 
     @GetMapping("/{id}")
@@ -46,7 +46,7 @@ public class ProductController {
         if (!canManage(authentication) && product.getStatus() != ProductStatus.ACTIVE) {
             throw new org.springframework.web.server.ResponseStatusException(HttpStatus.NOT_FOUND, "Product not found");
         }
-        return ProductResponse.from(product);
+        return productService.toResponse(product);
     }
 
     @GetMapping("/slug/{slug}")
@@ -55,18 +55,18 @@ public class ProductController {
         if (!canManage(authentication) && product.getStatus() != ProductStatus.ACTIVE) {
             throw new org.springframework.web.server.ResponseStatusException(HttpStatus.NOT_FOUND, "Product not found");
         }
-        return ProductResponse.from(product);
+        return productService.toResponse(product);
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public ProductResponse createProduct(@Valid @RequestBody ProductRequest request) {
-        return ProductResponse.from(productService.create(request));
+        return productService.toResponse(productService.create(request));
     }
 
     @PutMapping("/{id}")
     public ProductResponse updateProduct(@PathVariable Long id, @Valid @RequestBody ProductRequest request) {
-        return ProductResponse.from(productService.update(id, request));
+        return productService.toResponse(productService.update(id, request));
     }
 
     @DeleteMapping("/{id}")
