@@ -29,6 +29,14 @@ interface Product {
   moq: string | null
   thumbnailUrl: string | null
   isFeatured: boolean
+  categories?: ProductCategory[]
+}
+
+interface ProductCategory {
+  categoryId: number
+  categoryName: string | null
+  categoryNameEn: string | null
+  isPrimary: boolean
 }
 
 const route = useRoute()
@@ -40,6 +48,13 @@ const notFound = ref(false)
 let controller: AbortController | null = null
 
 const slug = computed(() => String(route.params.slug ?? ''))
+function categoryLabels(categories?: ProductCategory[]) {
+  return (categories || [])
+    .map((category) => [category.categoryName, category.categoryNameEn].filter(Boolean).join(' / '))
+    .filter(Boolean)
+    .join(', ')
+}
+
 const detailRows = computed(() => {
   if (!product.value) return []
   return [
@@ -144,6 +159,9 @@ onUnmounted(() => controller?.abort())
             <p class="product-sku">Mã sản phẩm: {{ product.sku }}</p>
             <h1>{{ product.name }}</h1>
             <p v-if="product.nameEn" class="english-name">{{ product.nameEn }}</p>
+            <p v-if="categoryLabels(product.categories)" class="product-categories">
+              {{ categoryLabels(product.categories) }}
+            </p>
             <p v-if="product.shortDescription" class="short-description">
               {{ product.shortDescription }}
             </p>
@@ -212,6 +230,12 @@ onUnmounted(() => controller?.abort())
 
 .breadcrumbs a:hover {
   text-decoration: underline;
+}
+
+.product-categories {
+  margin: 0.35rem 0 0.75rem;
+  color: #64746a;
+  font-size: 0.9rem;
 }
 
 .product-overview {

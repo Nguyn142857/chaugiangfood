@@ -15,7 +15,7 @@ const emit = defineEmits<{
       <div class="modal-heading">
         <div>
           <p class="eyebrow">QUẢN LÝ NỘI DUNG</p>
-          <h2>{{ form.id ? 'Chỉnh sửa bài viết' : 'Tạo bài viết' }}</h2>
+          <h2>{{ form.id ? 'Chỉnh sửa bài viết' : 'Tạo bài viết' }}</h2>s
         </div>
         <button type="button" class="close-button" aria-label="Đóng" @click="emit('close')">×</button>
       </div>

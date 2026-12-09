@@ -38,13 +38,26 @@ const routes: RouteRecordRaw[] = [
     component: () => import('../features/certificates/views/CertificateView.vue')
   },
   {
-    path: '/news',
-    name: 'news',
+    path: '/home/blog/:category/:slug',
+    name: 'news-detail',
+    component: () => import('../features/news/views/NewsDetailView.vue')
+  },
+  {
+    path: '/home/blog/:category?',
+    name: 'blog',
     component: () => import('../features/news/views/NewsView.vue')
   },
   {
+    path: '/home/news/:category?',
+    redirect: (to) => ({ name: 'blog', params: to.params.category ? { category: to.params.category } : {} })
+  },
+  {
+    path: '/news',
+    redirect: { name: 'blog' }
+  },
+  {
     path: '/news/:slug',
-    name: 'news-detail',
+    name: 'legacy-news-detail',
     component: () => import('../features/news/views/NewsDetailView.vue')
   },
   {
