@@ -2,7 +2,7 @@
 import { onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import bannerImage from '../../../assets/social image - square/signature mail 2.jpg'
-
+import steps6makeit from '../components/6StepsMake.vue'
 import footerproduct from '../components/FooterProduct.vue'
 import SearchProduct from '../../../components/common/SearchProduct.vue'
 
@@ -205,6 +205,19 @@ watch(
   { immediate: true }
 )
 
+watch(
+  () => route.query.categoryId,
+  (value) => {
+    const categoryId = typeof value === 'string' ? Number(value) : NaN
+    const nextCategoryId = Number.isInteger(categoryId) && categoryId > 0 ? categoryId : null
+    if (selectedCategoryId.value !== nextCategoryId) {
+      selectedCategoryId.value = nextCategoryId
+      page.value = 0
+    }
+  },
+  { immediate: true }
+)
+
 onMounted(() => {
   void loadProducts()
   void loadCategories()
@@ -298,6 +311,7 @@ onUnmounted(() => {
 
     <!-- <footerproduct /> -->
     <footerproductAPV />
+    <steps6makeit/>
   </section>
 </template>
 
@@ -445,12 +459,14 @@ onUnmounted(() => {
 .retry-button {
   margin-top: 1rem;
 }
+
 .product-search {
   display: flex;
   justify-content: center;
   width: min(100%, 1400px);
   margin: 0 auto 4rem;
 }
+
 /* Lưới 5 sản phẩm / hàng, không khung viền */
 .product-grid {
   display: grid;

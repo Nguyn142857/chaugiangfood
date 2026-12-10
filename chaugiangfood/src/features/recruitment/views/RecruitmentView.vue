@@ -151,9 +151,9 @@ function handleFileChange(event: Event) {
   const target = event.target as HTMLInputElement
   const file = target.files?.[0] || null
   if (file) {
-    const maxSize = 5 * 1024 * 1024 // 5MB
+    const maxSize = 50 * 1024 * 1024 // 50MB
     if (file.size > maxSize) {
-      errorMessage.value = 'Dung lượng CV không được vượt quá 5MB.'
+      errorMessage.value = 'Dung lượng CV không được vượt quá 50M B.'
       target.value = ''
       form.cvFile = null
       return
@@ -425,7 +425,7 @@ onMounted(loadJobs)
                 <i class="bi bi-cloud-arrow-up-fill upload-icon"></i>
                 <span v-if="!form.cvFile" class="upload-text">
                   <strong>Nhấn để tải CV lên</strong><br />
-                  <small>Định dạng PDF, DOC, DOCX · Tối đa 5MB</small>
+                  <small>Định dạng PDF, DOC, DOCX · Tối đa 50MB</small>
                 </span>
                 <span v-else class="upload-text text-success fw-semibold">
                   <i class="bi bi-file-earmark-check-fill me-1"></i>

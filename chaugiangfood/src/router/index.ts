@@ -11,6 +11,26 @@ const routes: RouteRecordRaw[] = [
     path: '/about',
     name: 'about',
     component: () => import('../features/about/views/AboutView.vue')
+  }, 
+  {
+    path: '/footer',
+    name: 'footer',
+    component: () => import('../components/layout/Footer.vue')
+  }, 
+  {
+    path: '/our-story',
+    name: 'our-story',
+    component: () => import('../features/about/views/OurStoryView.vue')
+  },
+  {
+    path: '/our-factory',
+    name: 'our-factory',
+    component: () => import('../features/about/views/OurFactoryView.vue')
+  },
+  {
+    path: '/company-profile',
+    name: 'company-profile',
+    component: () => import('../features/about/views/CompanyProfileView.vue')
   },
   // {
   //   path: '/products',

@@ -58,14 +58,19 @@ const whyChooseItems: WhyChooseItem[] = [
 
       <!-- Lớp 2: Nội dung chữ ở khoảng trống bầu trời phía trên -->
       <div class="hero-content">
-        <span class="hero-kicker">SINCE 1990</span>
-        <h1>Chau Giang Food Processing Trade</h1>
-        <p>
-          Established in 1990, Chau Giang Food Processing Trade Company, with more than 35 years
-          of experience, is currently expanding its cutting-edge production line system and fostering
-          its growth into international markets, while continuously delivering the highest level of
-          customer service to meet product quality and global demand.
-        </p>
+        <span class="hero-kicker">Our family</span>
+        <h1>COur family
+          Chau Giang Food Processing Trade Company was established in 1990, is an enterprise with over 30 years of
+          experience in the industry of producing all kinds of domestic and international branded beverage products. .
+          Currently, Chau Giang has been expanding production lines, continuing to improve production processes to meet
+          international standards to promote exports to markets around the world, ensuring standards. in terms of
+          design, product quality and price.</h1>
+          <p>
+            Established in111, Chau Giang Food Processing Trade Company, with more than 35 years
+            of experience, is currently expanding its cutting-edge production line system and fostering
+            its growth into international markets, while continuously delivering the highest level of
+            customer service to meet product quality and global demand.
+          </p>
       </div>
 
       <!-- Lớp 3: Số 35th nằm đè lên mặt biển & bãi cát -->

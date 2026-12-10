@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import CGlogo from '../../assets/logo.png'
@@ -10,6 +10,10 @@ const route = useRoute()
 const { t } = useI18n()
 const searchOpen = ref(false)
 const searchText = ref('')
+const categories = ref<{ id: number; name: string }[]>([])
+const categoryError = ref('')
+const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '')
+let categoryController: AbortController | null = null
 
 watch(
   () => route.query.search,
@@ -26,6 +30,32 @@ function submitSearch() {
     ? { path: '/products', query: { search: keyword } }
     : { path: '/products' })
 }
+
+async function loadCategories() {
+  const controller = new AbortController()
+  categoryController = controller
+
+  try {
+    const response = await fetch(`${apiBaseUrl}/api/categories`, { signal: controller.signal })
+    if (!response.ok) {
+      throw new Error(`Không thể tải danh mục (HTTP ${response.status}).`)
+    }
+    categories.value = (await response.json()) as { id: number; name: string }[]
+  } catch (requestError) {
+    if (requestError instanceof DOMException && requestError.name === 'AbortError') return
+    categoryError.value = requestError instanceof Error
+      ? requestError.message
+      : 'Đã xảy ra lỗi khi tải danh mục sản phẩm.'
+  }
+}
+
+onMounted(() => {
+  void loadCategories()
+})
+
+onUnmounted(() => {
+  categoryController?.abort()
+})
 </script>
 
 <template>
@@ -72,46 +102,45 @@ function submitSearch() {
 
             <ul class="dropdown-menu cg-dropdown-menu">
               <li>
-                <router-link class="dropdown-item cg-dropdown-item" to="/about#our-story">
+                <router-link class="dropdown-item cg-dropdown-item" to="/our-story">
                   OUR STORY
                 </router-link>
               </li>
               <li>
-                <router-link class="dropdown-item cg-dropdown-item" to="/about#our-factory">
+                <router-link class="dropdown-item cg-dropdown-item" to="/our-factory">
                   OUR FACTORY
                 </router-link>
               </li>
               <li>
-                <router-link class="dropdown-item cg-dropdown-item" to="/about#company-profile">
+                <router-link class="dropdown-item cg-dropdown-item" to="/company-profile">
                   COMPANY PROFILE
                 </router-link>
               </li>
             </ul>
           </li>
 
-          <li class="nav-item">
+          <li class="nav-item dropdown cg-products-dropdown">
             <div class="d-flex align-items-center">
-              <router-link class="nav-link text-nowrap py-2" active-class="active" to="/products">
+              <router-link class="nav-link text-nowrap py-2" :class="{ active: route.path.startsWith('/products') }"
+                to="/products">
                 {{ t('nav.products') }}
-              </router-link><button type="button"
+              </router-link>
+              <button type="button"
                 class="nav-link dropdown-toggle dropdown-toggle-split py-2 px-1 cg-dropdown-arrow"
-                data-bs-toggle="dropdown" aria-expanded="false" aria-label="Toggle About menu"></button>
+                data-bs-toggle="dropdown" aria-expanded="false" aria-label="Toggle product categories"></button>
             </div>
             <ul class="dropdown-menu cg-dropdown-menu">
-              <li>
-                <router-link class="dropdown-item cg-dropdown-item" to="/about#our-story">
-                  OUR STORY
+              <li v-for="category in categories" :key="category.id">
+                <router-link class="dropdown-item cg-dropdown-item"
+                  :to="{ path: '/products', query: { categoryId: String(category.id) } }">
+                  {{ category.name }}
                 </router-link>
               </li>
-              <li>
-                <router-link class="dropdown-item cg-dropdown-item" to="/about#our-factory">
-                  OUR FACTORY
-                </router-link>
+              <li v-if="categoryError">
+                <span class="dropdown-item-text cg-category-error" role="status">{{ categoryError }}</span>
               </li>
-              <li>
-                <router-link class="dropdown-item cg-dropdown-item" to="/about#company-profile">
-                  COMPANY PROFILE
-                </router-link>
+              <li v-else-if="!categories.length">
+                <span class="dropdown-item-text">Chưa có danh mục sản phẩm.</span>
               </li>
             </ul>
           </li>
@@ -119,6 +148,13 @@ function submitSearch() {
           <li class="nav-item">
             <router-link class="nav-link text-nowrap py-2" active-class="active" to="/certificate">
               {{ t('nav.certificate') }}
+            </router-link>
+          </li>
+
+          <li class="nav-item">
+            <router-link class="nav-link text-nowrap py-2" active-class="active" to="/services">
+
+              {{ t('nav.services') }}
             </router-link>
           </li>
 
@@ -281,10 +317,16 @@ function submitSearch() {
 }
 
 @media (min-width: 992px) {
-  .cg-about-dropdown:hover .cg-dropdown-menu {
+  .cg-about-dropdown:hover .cg-dropdown-menu,
+  .cg-products-dropdown:hover .cg-dropdown-menu {
     display: block;
     margin-top: 0;
   }
+}
+
+.cg-category-error {
+  color: #a5342b;
+  white-space: normal;
 }
 
 .cg-header-actions {

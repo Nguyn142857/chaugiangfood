@@ -12,7 +12,7 @@ const embedUrl = 'https://www.youtube.com/embed/lYsEiGUrlJY?autoplay=1&mute=1&re
 
           <p class="company-paragraph">
             Established in 1990, Chau Giang Food Processing Trade Co Ltd., has grown into a trusted beverage
-            manufacturer in Vietnam. We carefully select premium-quality ingredients and apply modern production
+            manufacturer in Vietnam.<br/> We carefully select premium-quality ingredients and apply modern production
             processes to ensure the highest standards in every product. Our portfolio includes pure coconut water,
             coconut water with pulp, fruit-infused coconut beverages, coconut milk, and a wide range of refreshing
             drinks.
@@ -27,7 +27,8 @@ const embedUrl = 'https://www.youtube.com/embed/lYsEiGUrlJY?autoplay=1&mute=1&re
           <br />
             Beyond the domestic market, Chau Giang Beverage has expanded globally, supplying to various countries and
             regions. We offer flexible solutions for both bulk purchasing and wholesale distribution through a strong
-            international network. More than a reliable OEM &amp; ODM partner, Chau Giang Beverage is ready to support
+            international network.
+            <br/>More than a reliable OEM &amp; ODM partner, Chau Giang Beverage is ready to support
             you in building and growing your own beverage brand.
           </p>
         </div>
@@ -91,11 +92,9 @@ const embedUrl = 'https://www.youtube.com/embed/lYsEiGUrlJY?autoplay=1&mute=1&re
   margin: 0 0 1.25rem;
   color: #000;
   font-family: var(--font-sans);
-  font-size: 1.25rem;
+  font-size: 16px;
   font-weight: 400;
-  letter-spacing: 0.03em;
-  word-spacing: 0.12em;
-  line-height: 1.9;
+  line-height: 40px;
   transform: scale(1, 1.25);
 }
 
