@@ -58,7 +58,6 @@ const whyChooseItems: WhyChooseItem[] = [
 
       <!-- Lớp 2: Nội dung chữ ở khoảng trống bầu trời phía trên -->
       <div class="hero-content">
-        <span class="hero-kicker">SINCE 1990</span>
         <h1>Chau Giang Food Processing Trade</h1>
         <p>
           Established in 1990, Chau Giang Food Processing Trade Company, with more than 35 years
@@ -78,11 +77,7 @@ const whyChooseItems: WhyChooseItem[] = [
     <section class="content-section py-5">
       <div class="container py-2 py-lg-4">
         <div class="text-center mb-5">
-          <span class="section-kicker">OUR ADVANTAGES</span>
           <h2 class="section-title mb-2">Why choose us ?</h2>
-          <p class="section-subtitle mx-auto mb-0">
-            End-to-end beverage manufacturing support built for global partners and private labels.
-          </p>
         </div>
 
         <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-5 g-4">
@@ -92,7 +87,6 @@ const whyChooseItems: WhyChooseItem[] = [
                 <img :src="item.icon" :alt="item.alt" class="why-icon-img" />
               </div>
               <h3 class="why-card-title mb-2">{{ item.title }}</h3>
-              <p class="why-card-desc mb-0">{{ item.subtitle }}</p>
             </div>
           </div>
         </div>
@@ -106,75 +100,60 @@ const whyChooseItems: WhyChooseItem[] = [
 
 <style scoped>
 .cg-about-overview {
-  background-color: #fbfcf8;
   color: #19332a;
 }
 
 /* 1. Hero Banner */
 .hero-banner {
   position: relative;
+  height: 1620px;
   width: 100%;
   overflow: hidden;
-  background-color: #eef6ea;
 }
 
 .hero-bg {
   width: 100%;
-  min-height: 440px;
-  max-height: 780px;
+  max-height: 1920px;
   object-fit: cover;
   display: block;
 }
 
 .hero-content {
   position: absolute;
-  top: 9%;
-  left: 50%;
+  top: clamp(10%, 17vw, 20%);
+  left: 55%;
   transform: translateX(-50%);
-  width: min(92%, 720px);
-  padding: 20px 26px;
-  border-radius: 18px;
-  background: rgba(255, 255, 255, 0.8);
-  backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, 0.9);
-  box-shadow: 0 12px 30px rgba(17, 62, 34, 0.12);
-  text-align: center;
+  width: min(90%, 920px);
+  padding: 16px 24px;
+  text-align: justify;
   z-index: 2;
 }
 
-.hero-kicker {
-  display: inline-block;
-  margin-bottom: 6px;
-  padding: 3px 12px;
-  border-radius: 999px;
-  background: rgba(140, 197, 64, 0.22);
-  color: #05733b;
-  font-size: 0.72rem;
-  font-weight: 800;
-  letter-spacing: 0.14em;
-}
+
 
 .hero-content h1 {
   color: #05733b;
-  font-size: clamp(1.35rem, 2.5vw, 2.15rem);
-  font-weight: 800;
+  font-size: clamp(1.35rem, 2.4vw, 2.25rem);
+  font-weight: 400;
   line-height: 1.25;
-  margin-bottom: 10px;
+  margin-bottom: 50px;
+  text-align: center;
 }
 
 .hero-content p {
-  color: #244232;
-  font-size: clamp(0.85rem, 1.05vw, 0.98rem);
-  line-height: 1.6;
+  color: #8CC540;
+  font-size: 28px;
+  line-height: 40px;
   margin-bottom: 0;
 }
 
 .hero-35th {
   position: absolute;
-  bottom: 5%;
-  left: 50%;
+  bottom:-6%;
+  left: 52%;
   transform: translateX(-50%);
-  width: clamp(150px, 28%, 420px);
+  width: 1460px;
+  min-width: 1100px;
   z-index: 3;
   pointer-events: none;
   filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.16));
@@ -186,15 +165,8 @@ const whyChooseItems: WhyChooseItem[] = [
   display: block;
 }
 
-/* 2. Why Choose Us */
-.content-section {
-  background: linear-gradient(180deg, #f5faef 0%, #fbfcf8 100%);
-  border-bottom: 1px solid #e2ede0;
-}
-
 .section-kicker {
   display: inline-block;
-  color: #6e9a38;
   font-size: 0.75rem;
   font-weight: 800;
   letter-spacing: 0.15em;
@@ -209,30 +181,21 @@ const whyChooseItems: WhyChooseItem[] = [
 
 .section-subtitle {
   max-width: 580px;
-  color: #5c6f64;
   font-size: 0.95rem;
 }
 
 .why-card {
-  background: #ffffff;
-  border: 1px solid #dcead6;
-  border-radius: 16px;
-  box-shadow: 0 6px 18px rgba(5, 115, 59, 0.05);
-  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+  height: 400px;
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
 }
 
 .why-card:hover {
   transform: translateY(-5px);
-  border-color: #8cc540;
-  box-shadow: 0 14px 28px rgba(5, 115, 59, 0.12);
 }
 
 .why-icon-wrap {
-  width: 72px;
-  height: 72px;
-  border-radius: 18px;
-  background: #f3f9ee;
-  border: 1px solid #d7e8cf;
+  width: 300px;
+  height:300px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -247,7 +210,6 @@ const whyChooseItems: WhyChooseItem[] = [
 }
 
 .why-card-title {
-  color: #05733b;
   font-size: 0.95rem;
   font-weight: 800;
   letter-spacing: 0.04em;
@@ -267,7 +229,6 @@ const whyChooseItems: WhyChooseItem[] = [
   .hero-content {
     top: 5%;
     padding: 14px 16px;
-    border-radius: 14px;
   }
 
   .hero-35th {

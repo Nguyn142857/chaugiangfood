@@ -314,7 +314,6 @@ onUnmounted(() => articlesController?.abort())
   max-width: 1440px;
   margin: 0 auto;
   overflow: hidden;
-  background-color: #f6faf4;
 }
 
 .cg-carousel-img {
@@ -324,7 +323,6 @@ onUnmounted(() => articlesController?.abort())
 }
 
 .cg-carousel-caption {
-  background: rgba(5, 115, 59, 0.72);
   backdrop-filter: blur(4px);
   border-radius: 12px;
   padding: 14px 24px;
@@ -352,7 +350,6 @@ onUnmounted(() => articlesController?.abort())
   --news-ink: #19332a;
   --news-muted: #68786f;
   color: var(--news-ink);
-  background: #fbfcf8;
 }
 
 .news-shell {
@@ -365,7 +362,6 @@ onUnmounted(() => articlesController?.abort())
   display: flex;
   align-items: end;
   justify-content: center;
-  background: #fff;
 }
 
 .news-hero-content {
@@ -450,7 +446,6 @@ onUnmounted(() => articlesController?.abort())
   aspect-ratio: 16 / 9;
   overflow: hidden;
   border-radius: 12px;
-  background: #e8eee6;
 }
 
 .news-card-image img {
@@ -587,7 +582,6 @@ onUnmounted(() => articlesController?.abort())
 }
 
 .news-pagination button:disabled {
-  color: #aab4aa;
   cursor: not-allowed;
 }
 

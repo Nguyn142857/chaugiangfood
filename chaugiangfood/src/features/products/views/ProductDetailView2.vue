@@ -3,6 +3,7 @@ import { computed, onUnmounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import footerproduct from '../components/FooterProduct.vue'
 import footerproductAPV from '../components/FooterProductAPV.vue'
+import Steps6make from '../components/6StepsMake.vue'
 
 interface Product {
   id: number
@@ -277,14 +278,14 @@ onUnmounted(() => {
       </section>
     </div>
 
-    <footerproduct />
-    <!-- <footerproductAPV /> -->
+    <!-- <footerproduct /> -->
+    <footerproductAPV />
+     <steps6make />
   </section>
 </template>
 <style scoped>
 .product-detail-page {
   min-height: 65vh;
-  padding: 1.5rem 0 4rem;
 }
 
 .detail-container {

@@ -3,36 +3,90 @@ import credentialbook from '../../../assets/social image - square/cer book copy.
 import Appoved from '../../../assets/social image - square/approved by costo walmart.gif'
 import CoconutPlam from '../../../assets/social image - square/coconut-palm-trees-tropical-background.jpg'
 import GlobalABrand from '../../../assets/social image - square/globalbrands.png'
+import banner1 from '../../../assets/social image - square/signature mail 1.jpg'
+import banner2 from '../../../assets/social image - square/signature mail 2.jpg'
+import banner3 from '../../../assets/social image - square/signature mail 3.jpg'
+import SlideCertificate from '../components/SlideCertificate.vue'
+import CatalogCG from '../../about/components/CatalogCG.vue'
+interface BannerSlide {
+  image: string
+  alt: string
+  title: string
+  description: string
+}
+
+const slides: BannerSlide[] = [
+  {
+    image: banner1,
+    alt: 'Chau Giang Food Banner 1',
+    title: 'Chau Giang Food Processing Trade Co., Ltd.',
+    description: 'Trusted beverage manufacturer & OEM/ODM private label partner in Vietnam.'
+  },
+  {
+    image: banner2,
+    alt: 'Chau Giang Food Banner 2',
+    title: 'Tropical Vibes in Every Sip',
+    description: 'Delivering quality coconut water, fruit juices, and specialty drinks to global markets.'
+  },
+  {
+    image: banner3,
+    alt: 'Chau Giang Food Banner 3',
+    title: 'News & Events',
+    description: 'Latest updates, exhibitions, and milestones from Chau Giang Beverage.'
+  }
+]
 </script>
 
 <template>
   <section class="credentials-section" aria-label="Certifications and Global Reach">
+    <div id="cgNewsBannerCarousel" class="carousel slide cg-news-carousel" data-bs-ride="carousel"
+      data-bs-interval="4500">
+      <!-- Dấu chấm chuyển slide -->
+      <div class="carousel-indicators">
+        <button v-for="(_, index) in slides" :key="index" type="button" data-bs-target="#cgNewsBannerCarousel"
+          :data-bs-slide-to="index" :class="{ active: index === 0 }" :aria-current="index === 0 ? 'true' : undefined"
+          :aria-label="`Slide ${index + 1}`"></button>
+      </div>
+
+      <!-- Danh sách ảnh -->
+      <div class="carousel-inner">
+        <div v-for="(slide, index) in slides" :key="index" class="carousel-item" :class="{ active: index === 0 }">
+          <img :src="slide.image" class="d-block w-100 cg-carousel-img" :alt="slide.alt" />
+          <div class="carousel-caption d-none d-md-block cg-carousel-caption">
+            <h5>{{ slide.title }}</h5>
+            <p>{{ slide.description }}</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Nút điều hướng Trái / Phải -->
+      <!-- <button class="carousel-control-prev" type="button" data-bs-target="#cgNewsBannerCarousel" data-bs-slide="prev">
+        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+        <span class="visually-hidden">Previous</span>
+      </button>
+      <button class="carousel-control-next" type="button" data-bs-target="#cgNewsBannerCarousel" data-bs-slide="next">
+        <span class="carousel-control-next-icon" aria-hidden="true"></span>
+        <span class="visually-hidden">Next</span>
+      </button> -->
+    </div>
+
     <div class="credentials-container">
       <p class="credentials-intro">
         Chau Giang Food Processing Trade Co Ltd., is proud to hold internationally recognized certifications,
-        demonstrating our commitment to food safety,<br/> production processes, and quality management standards. These
-        certifications reflect our continuous efforts to deliver<br/> high-quality products that meet the strict requirements
+        demonstrating our commitment to food safety,<br /> production processes, and quality management standards. These
+        certifications reflect our continuous efforts to deliver<br /> high-quality products that meet the strict
+        requirements
         of both domestic and international markets.
       </p>
 
       <!-- Hàng 1: Credential Book -->
       <div class="media-row">
-        <img
-          :src="credentialbook"
-          alt="Credential Book"
-          class="credential-book-img"
-          loading="lazy"
-        />
+        <img :src="credentialbook" alt="Credential Book" class="credential-book-img" loading="lazy" />
       </div>
 
       <!-- Hàng 2: Approved by Costco Walmart -->
       <div class="media-row">
-        <img
-          :src="Appoved"
-          alt="Approved by Costco Walmart"
-          class="approved-badge-img"
-          loading="lazy"
-        />
+        <img :src="Appoved" alt="Approved by Costco Walmart" class="approved-badge-img" loading="lazy" />
       </div>
 
       <p class="global-subtitle">
@@ -41,12 +95,7 @@ import GlobalABrand from '../../../assets/social image - square/globalbrands.png
 
       <!-- Hàng 3: Global Brands + Stats Row ngay bên dưới -->
       <div class="global-showcase">
-        <img
-          :src="GlobalABrand"
-          alt="Global Brands"
-          class="global-brands-img"
-          loading="lazy"
-        />
+        <img :src="GlobalABrand" alt="Global Brands" class="global-brands-img" loading="lazy" />
 
         <div class="stats-row">
           <div class="stat-item">
@@ -63,17 +112,11 @@ import GlobalABrand from '../../../assets/social image - square/globalbrands.png
           </div>
         </div>
       </div>
-
+      <SlideCertificate />
+      
       <!-- Hàng 4: Ảnh Coconut Palm riêng phía dưới -->
       <div class="stats-stack">
-        <div class="stats-media">
-          <img
-            :src="CoconutPlam"
-            alt="Coconut Palm Trees Tropical Background"
-            class="coconut-bg-img"
-            loading="lazy"
-          />
-        </div>
+        <CatalogCG/>
       </div>
     </div>
   </section>
@@ -81,7 +124,7 @@ import GlobalABrand from '../../../assets/social image - square/globalbrands.png
 
 <style scoped>
 .credentials-section {
-  padding: 2.5rem 0 3.5rem;
+  padding: 2  .5rem 0 3.5rem;
   color: #23332a;
 }
 
