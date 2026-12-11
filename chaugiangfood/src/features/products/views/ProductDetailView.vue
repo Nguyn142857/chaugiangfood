@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, onUnmounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
+import footerproductAPV from '../components/FooterProductAPV.vue'
+import Steps6make from '../components/6StepsMake.vue'
 
 interface Product {
   id: number
@@ -41,13 +43,31 @@ interface ProductCategory {
 
 const route = useRoute()
 const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '')
+
+function resolveThumbnailUrl(url: string | null) {
+  if (!url) return null
+  if (/^https?:\/\//i.test(url)) return url
+
+  const normalizedUrl = url.startsWith('uploads/') ? `/${url}` : url
+  return normalizedUrl.startsWith('/uploads/')
+    ? `${apiBaseUrl}${normalizedUrl}`
+    : normalizedUrl
+}
+
 const product = ref<Product | null>(null)
 const loading = ref(true)
 const error = ref('')
 const notFound = ref(false)
+const mainImageFailed = ref(false)
+const failedRelatedImageIds = ref<number[]>([])
+const relatedProducts = ref<Product[]>([])
+const relatedLoading = ref(false)
+const relatedError = ref('')
 let controller: AbortController | null = null
+let relatedController: AbortController | null = null
 
 const slug = computed(() => String(route.params.slug ?? ''))
+
 function categoryLabels(categories?: ProductCategory[]) {
   return (categories || [])
     .map((category) => [category.categoryName, category.categoryNameEn].filter(Boolean).join(' / '))
@@ -71,17 +91,67 @@ const detailRows = computed(() => {
   ].filter((item): item is { label: string; value: string } => Boolean(item.value))
 })
 
-const formatPrice = (price: number | null) => {
-  if (price === null) return 'Liên hệ để biết giá'
-  return new Intl.NumberFormat('vi-VN', {
-    style: 'currency',
-    currency: 'VND',
-    maximumFractionDigits: 0
-  }).format(price)
+function handleMainImageError(event: Event) {
+  const image = event.currentTarget as HTMLImageElement
+  image.removeAttribute('src')
+  mainImageFailed.value = true
+}
+
+function handleRelatedImageError(event: Event, itemId: number) {
+  const image = event.currentTarget as HTMLImageElement
+  image.removeAttribute('src')
+  if (!failedRelatedImageIds.value.includes(itemId)) {
+    failedRelatedImageIds.value.push(itemId)
+  }
+}
+
+async function loadRelatedProducts(currentProduct: Product) {
+  relatedController?.abort()
+  const requestController = new AbortController()
+  relatedController = requestController
+  relatedProducts.value = []
+  failedRelatedImageIds.value = []
+  relatedLoading.value = true
+  relatedError.value = ''
+
+  try {
+    const params = new URLSearchParams({ page: '0', size: '8' })
+    const category =
+      currentProduct.categories?.find((item) => item.isPrimary) || currentProduct.categories?.[0]
+    if (category) params.set('categoryId', String(category.categoryId))
+
+    const response = await fetch(`${apiBaseUrl}/api/products?${params}`, {
+      signal: requestController.signal
+    })
+    if (!response.ok) {
+      throw new Error(`Không thể tải sản phẩm liên quan (HTTP ${response.status}).`)
+    }
+
+    const result = (await response.json()) as { content: Product[] }
+    relatedProducts.value = result.content
+      .filter((item) => item.id !== currentProduct.id)
+      .slice(0, 4)
+      .map((item) => ({
+        ...item,
+        thumbnailUrl: resolveThumbnailUrl(item.thumbnailUrl)
+      }))
+  } catch (requestError) {
+    if (requestError instanceof DOMException && requestError.name === 'AbortError') return
+    relatedError.value =
+      requestError instanceof Error
+        ? requestError.message
+        : 'Đã xảy ra lỗi khi tải sản phẩm liên quan.'
+  } finally {
+    if (relatedController === requestController) relatedLoading.value = false
+  }
 }
 
 async function loadProduct(currentSlug: string) {
   controller?.abort()
+  relatedController?.abort()
+  relatedProducts.value = []
+  relatedError.value = ''
+  mainImageFailed.value = false
   const requestController = new AbortController()
   controller = requestController
   product.value = null
@@ -101,12 +171,20 @@ async function loadProduct(currentSlug: string) {
     if (!response.ok) {
       throw new Error(`Không thể tải thông tin sản phẩm (HTTP ${response.status}).`)
     }
-    product.value = (await response.json()) as Product
+
+    const data = (await response.json()) as Product
+    const resolvedProduct: Product = {
+      ...data,
+      thumbnailUrl: resolveThumbnailUrl(data.thumbnailUrl)
+    }
+    product.value = resolvedProduct
+    void loadRelatedProducts(resolvedProduct)
   } catch (requestError) {
     if (requestError instanceof DOMException && requestError.name === 'AbortError') return
-    error.value = requestError instanceof Error
-      ? requestError.message
-      : 'Đã xảy ra lỗi khi tải thông tin sản phẩm.'
+    error.value =
+      requestError instanceof Error
+        ? requestError.message
+        : 'Đã xảy ra lỗi khi tải thông tin sản phẩm.'
   } finally {
     if (controller === requestController) loading.value = false
   }
@@ -116,18 +194,25 @@ function retry() {
   void loadProduct(slug.value)
 }
 
-watch(slug, (value) => {
-  if (value) void loadProduct(value)
-}, { immediate: true })
+watch(
+  slug,
+  (value) => {
+    if (value) void loadProduct(value)
+  },
+  { immediate: true }
+)
 
-onUnmounted(() => controller?.abort())
+onUnmounted(() => {
+  controller?.abort()
+  relatedController?.abort()
+})
 </script>
 
 <template>
   <section class="product-detail-page">
     <div class="detail-container">
       <nav class="breadcrumbs" aria-label="Điều hướng">
-        <router-link :to="{ name: 'products2' }">Sản phẩm</router-link>
+        <router-link :to="{ name: 'products' }">Sản phẩm</router-link>
         <span v-if="product" aria-hidden="true">/</span>
         <span v-if="product" aria-current="page">{{ product.name }}</span>
       </nav>
@@ -150,29 +235,37 @@ onUnmounted(() => controller?.abort())
       <article v-else class="product-detail">
         <section class="product-overview">
           <div class="detail-image">
-            <img v-if="product.thumbnailUrl" :src="product.thumbnailUrl" :alt="product.name">
+            <img
+              v-if="product.thumbnailUrl && !mainImageFailed"
+              :src="product.thumbnailUrl"
+              :alt="product.name"
+              @error="handleMainImageError"
+            />
             <div v-else class="image-placeholder" aria-hidden="true">Châu Giang</div>
             <span v-if="product.isFeatured" class="featured-badge">Sản phẩm nổi bật</span>
           </div>
 
-          <div class="overview-copy">
-            <p class="product-sku">Mã sản phẩm: {{ product.sku }}</p>
-            <h1>{{ product.name }}</h1>
-            <p v-if="product.nameEn" class="english-name">{{ product.nameEn }}</p>
-            <p v-if="categoryLabels(product.categories)" class="product-categories">
-              {{ categoryLabels(product.categories) }}
-            </p>
-            <p v-if="product.shortDescription" class="short-description">
-              {{ product.shortDescription }}
-            </p>
-            <p v-else-if="product.shortDescriptionEn" class="short-description">
-              {{ product.shortDescriptionEn }}
-            </p>
-            <p class="price">{{ formatPrice(product.price) }}</p>
-            <p class="availability">
-              {{ product.stockQuantity > 0 ? 'Sẵn sàng cung ứng' : 'Vui lòng liên hệ để kiểm tra hàng' }}
-            </p>
-            <router-link class="primary-button" to="/contact">Liên hệ tư vấn</router-link>
+          <div class="overview-specs-container">
+            <div class="overview-specs">
+              <h1>{{ product.name }}</h1>
+              <p v-if="categoryLabels(product.categories)" class="product-categories">
+                {{ categoryLabels(product.categories) }}
+              </p>
+
+              <div v-if="detailRows.length" class="specs-panel">
+                <h2>Thông số chi tiết</h2>
+                <dl class="specification-list">
+                  <div v-for="row in detailRows" :key="row.label" class="specification-row">
+                    <dt class="detail-label">{{ row.label }}</dt>
+                    <dd>{{ row.value }}</dd>
+                  </div>
+                </dl>
+              </div>
+
+              <div class="overview-actions">
+                <router-link class="primary-button" to="/contact">Liên hệ tư vấn</router-link>
+              </div>
+            </div>
           </div>
         </section>
 
@@ -181,35 +274,78 @@ onUnmounted(() => controller?.abort())
           <p class="long-copy">{{ product.description || product.descriptionEn }}</p>
         </section>
 
-        <section v-if="detailRows.length" class="detail-section">
-          <h2>Thông số chi tiết</h2>
-          <dl class="specification-list">
-            <div v-for="row in detailRows" :key="row.label" class="specification-row">
-              <dt>{{ row.label }}</dt>
-              <dd>{{ row.value }}</dd>
-            </div>
-          </dl>
-        </section>
-
         <section v-if="product.sellingPoints || product.sellingPointsEn" class="detail-section">
           <h2>Điểm nổi bật</h2>
           <p class="long-copy">{{ product.sellingPoints || product.sellingPointsEn }}</p>
         </section>
       </article>
+
+      <section v-if="product" class="related-section" aria-labelledby="related-products-heading">
+        <div class="related-heading">
+          <div>
+            <p class="related-eyebrow">KHÁM PHÁ THÊM</p>
+            <h2 id="related-products-heading">Related products</h2>
+          </div>
+          <router-link class="view-all-link" :to="{ name: 'products2' }">
+            Xem tất cả sản phẩm
+          </router-link>
+        </div>
+
+        <p v-if="relatedLoading" class="related-state" role="status">
+          Đang tải sản phẩm liên quan...
+        </p>
+        <p v-else-if="relatedError" class="related-state related-error" role="alert">
+          {{ relatedError }}
+        </p>
+        <p v-else-if="relatedProducts.length === 0" class="related-state">
+          Chưa có sản phẩm liên quan.
+        </p>
+
+        <div v-else class="related-grid">
+          <article v-for="item in relatedProducts" :key="item.id" class="related-item">
+            <router-link
+              class="related-thumb"
+              :to="{ name: 'product-detail2', params: { slug: item.slug || String(item.id) } }"
+            >
+              <img
+                v-if="item.thumbnailUrl && !failedRelatedImageIds.includes(item.id)"
+                :src="item.thumbnailUrl"
+                :alt="item.name"
+                class="related-thumb-img"
+                loading="lazy"
+                @error="handleRelatedImageError($event, item.id)"
+              />
+              <span v-else class="image-placeholder" aria-hidden="true">Châu Giang</span>
+            </router-link>
+
+            <div class="related-info">
+              <h3 class="related-name">
+                <router-link
+                  class="related-title"
+                  :to="{ name: 'product-detail2', params: { slug: item.slug || String(item.id) } }"
+                >
+                  {{ item.name }}
+                </router-link>
+              </h3>
+              <p v-if="item.volume" class="related-volume">{{ item.volume }}</p>
+            </div>
+          </article>
+        </div>
+      </section>
     </div>
+
+    <footerproductAPV />
+    <Steps6make />
   </section>
 </template>
 
 <style scoped>
 .product-detail-page {
   min-height: 65vh;
-  padding: 1.5rem 0 4rem;
-  color: #23332a;
-  background: #f8faf7;
 }
 
 .detail-container {
-  width: min(1120px, calc(100% - 40px));
+  width: min(1600px, calc(100% - 40px));
   margin: 0 auto;
 }
 
@@ -232,18 +368,12 @@ onUnmounted(() => controller?.abort())
   text-decoration: underline;
 }
 
-.product-categories {
-  margin: 0.35rem 0 0.75rem;
-  color: #64746a;
-  font-size: 0.9rem;
-}
-
 .product-overview {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
-  gap: clamp(1.5rem, 5vw, 4rem);
-  align-items: center;
-  padding: clamp(1.25rem, 4vw, 3rem);
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: clamp(1.5rem, 4vw, 3rem);
+  align-items: start;
+  padding: clamp(1.25rem, 3.5vw, 2.5rem);
   border: 1px solid #e4eae3;
   border-radius: 16px;
   background: #fff;
@@ -251,19 +381,27 @@ onUnmounted(() => controller?.abort())
 }
 
 .detail-image {
-  position: relative;
-  display: grid;
+  position: sticky;
+  top: 1.5rem;
+  align-self: start;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
   aspect-ratio: 1 / 1;
-  place-items: center;
+  padding: 1rem;
   overflow: hidden;
   border-radius: 12px;
-  background: #edf4e9;
 }
 
 .detail-image img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  object-position: center center;
 }
 
 .image-placeholder {
@@ -284,38 +422,80 @@ onUnmounted(() => controller?.abort())
   font-weight: 700;
 }
 
-.overview-copy h1 {
-  margin: 0.35rem 0 0.5rem;
+.overview-specs-container {
+  min-width: 0;
+}
+
+.overview-specs {
+  padding: clamp(1.25rem, 3vw, 2rem);
+  border: 1px solid #d8e7d3;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #f8fbf6 0%, #f1f7ed 100%);
+  box-shadow: 0 8px 24px rgba(5, 115, 59, 0.06);
+}
+
+.overview-specs h1 {
+  margin: 0.35rem 0 0.4rem;
   color: #1e3928;
-  font-size: clamp(1.8rem, 4vw, 2.7rem);
+  font-size: clamp(1.7rem, 3.4vw, 2.4rem);
   font-weight: 700;
   letter-spacing: normal;
+}
+
+.product-categories {
+  margin: 0.35rem 0 1rem;
+  color: #64746a;
+  font-size: 0.9rem;
   line-height: 1.2;
 }
 
-.product-sku,
-.english-name {
-  color: #718077;
-  font-size: 0.9rem;
+.specs-panel {
+  padding-top: 1rem;
+  border-top: 1px solid #e4eae3;
 }
 
-.short-description {
-  margin-top: 1.25rem;
-  color: #53645a;
-  line-height: 1.7;
-}
-
-.price {
-  margin-top: 1.5rem;
-  color: #08733c;
-  font-size: 1.4rem;
+.specs-panel h2 {
+  margin: 0 0 0.65rem;
+  color: #1e3928;
+  font-size: 1.2rem;
   font-weight: 700;
 }
 
-.availability {
-  margin: 0.35rem 0 1.25rem;
+.specification-list {
+  margin: 0;
+}
+
+.detail-label {
+  text-align: left;
+}
+
+.specification-row {
+  display: grid;
+  grid-template-columns: minmax(150px, 0.42fr) 1fr;
+  gap: 0.85rem;
+  padding: 0.7rem 0;
+  border-bottom: 1px solid #edf1ed;
+}
+
+.specification-row:last-child {
+  border-bottom: 0;
+}
+
+.specification-row dt {
   color: #718077;
   font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.specification-row dd {
+  margin: 0;
+  color: #293d30;
+  font-size: 0.94rem;
+  white-space: pre-line;
+}
+
+.overview-actions {
+  margin-top: 1.35rem;
 }
 
 .primary-button {
@@ -323,7 +503,7 @@ onUnmounted(() => controller?.abort())
   min-height: 44px;
   align-items: center;
   justify-content: center;
-  padding: 0.65rem 1rem;
+  padding: 0.65rem 1.15rem;
   border: 0;
   border-radius: 8px;
   color: #fff;
@@ -347,43 +527,143 @@ onUnmounted(() => controller?.abort())
   background: #fff;
 }
 
-.detail-section h2 {
-  margin: 0 0 1rem;
+.related-section {
+  margin-top: clamp(2rem, 5vw, 3.5rem);
+}
+
+.related-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.related-eyebrow {
+  margin: 0 0 0.35rem;
+  color: #718077;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.related-heading h2 {
+  margin: 0;
   color: #1e3928;
-  font-size: 1.35rem;
+  font-size: clamp(1.4rem, 3vw, 2rem);
+  font-weight: 700;
+}
+
+.view-all-link {
+  color: #08733c;
+  font-size: 0.92rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.view-all-link:hover,
+.related-title:hover {
+  color: #075b36;
+  text-decoration: underline;
+}
+
+.related-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.5rem 1rem;
+  align-items: start;
+}
+
+.related-item {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.related-thumb {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  padding: 0.5rem;
+  overflow: hidden;
+  background: transparent;
+  text-decoration: none;
+}
+
+.related-thumb-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  object-position: center;
+  transition: transform 0.25s ease;
+}
+
+.related-item:hover .related-thumb-img {
+  transform: scale(1.03);
+}
+
+.related-info {
+  padding: 0.65rem 0.25rem 0;
+  text-align: center;
+}
+
+.related-name {
+  margin: 0 0 0.2rem;
+  color: #1e3928;
+  font-size: 0.98rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.related-title {
+  color: inherit;
+  text-decoration: none;
+}
+
+.related-title:hover {
+  color: #08733c;
+}
+
+.related-volume {
+  margin: 0;
+  color: #627268;
+  font-size: 0.86rem;
+  font-weight: 500;
+}
+
+.related-state {
+  padding: 1.5rem;
+  border-radius: 10px;
+  color: #627268;
+  background: #fff;
+  text-align: center;
+}
+
+.related-error {
+  color: #a5342b;
+}
+
+.detail-section h2 {
+  margin: 0 0 0.85rem;
+  color: #1e3928;
+  font-size: 1.3rem;
   font-weight: 700;
 }
 
 .long-copy {
+  margin: 0;
   color: #53645a;
   line-height: 1.8;
-  white-space: pre-line;
-}
-
-.specification-list {
-  margin: 0;
-}
-
-.specification-row {
-  display: grid;
-  grid-template-columns: minmax(170px, 0.4fr) 1fr;
-  gap: 1rem;
-  padding: 0.85rem 0;
-  border-bottom: 1px solid #edf1ed;
-}
-
-.specification-row:last-child {
-  border-bottom: 0;
-}
-
-.specification-row dt {
-  color: #718077;
-  font-weight: 500;
-}
-
-.specification-row dd {
-  margin: 0;
-  color: #293d30;
   white-space: pre-line;
 }
 
@@ -412,13 +692,31 @@ onUnmounted(() => controller?.abort())
   color: #a5342b;
 }
 
-@media (max-width: 760px) {
+@media (max-width: 1100px) {
+  .related-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 820px) {
   .product-overview {
     grid-template-columns: 1fr;
   }
 
   .detail-image {
-    max-height: 440px;
+    position: static;
+    max-height: 420px;
+  }
+}
+
+@media (max-width: 760px) {
+  .related-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem 0.75rem;
+  }
+
+  .related-info {
+    padding: 0.55rem 0.15rem 0;
   }
 }
 
@@ -430,6 +728,15 @@ onUnmounted(() => controller?.abort())
   .specification-row {
     grid-template-columns: 1fr;
     gap: 0.25rem;
+  }
+
+  .related-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .related-grid {
+    grid-template-columns: 1fr;
   }
 }
 </style>

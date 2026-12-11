@@ -1,3 +1,7 @@
+<script setup lang="ts">
+import ContactBackground from '../../home/components/ContactBackground.vue';
+</script>
+
 <template>
   <section id="contact-section" class="py-4 pb-5">
     <div class="container">

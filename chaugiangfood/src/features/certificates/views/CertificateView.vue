@@ -8,6 +8,9 @@ import banner2 from '../../../assets/social image - square/signature mail 2.jpg'
 import banner3 from '../../../assets/social image - square/signature mail 3.jpg'
 import SlideCertificate from '../components/SlideCertificate.vue'
 import CatalogCG from '../../about/components/CatalogCG.vue'
+import ContactBackground from '../../home/components/ContactBackground.vue'
+import FeaturedProducts from '../../home/components/FeaturedProducts.vue'
+
 interface BannerSlide {
   image: string
   alt: string
@@ -70,7 +73,7 @@ const slides: BannerSlide[] = [
       </button> -->
     </div>
 
-    <div class="credentials-container">
+    <div class="credentials-container p-5">
       <p class="credentials-intro">
         Chau Giang Food Processing Trade Co Ltd., is proud to hold internationally recognized certifications,
         demonstrating our commitment to food safety,<br /> production processes, and quality management standards. These
@@ -113,18 +116,22 @@ const slides: BannerSlide[] = [
         </div>
       </div>
       <SlideCertificate />
-      
+      <div style="width: 1250px;">
+        <span style="color: #8CC540; font-size: 3REM;">"We don't just manufacture for our customers.
+          We help build their brands with them."</span>
+      </div>
+      <FeaturedProducts />
       <!-- Hàng 4: Ảnh Coconut Palm riêng phía dưới -->
       <div class="stats-stack">
-        <CatalogCG/>
+        <CatalogCG />
       </div>
-    </div>
+    </div><ContactBackground/>
   </section>
 </template>
 
 <style scoped>
 .credentials-section {
-  padding: 2  .5rem 0 3.5rem;
+  padding: 2 .5rem 0 3.5rem;
   color: #23332a;
 }
 
