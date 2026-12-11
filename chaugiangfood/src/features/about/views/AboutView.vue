@@ -8,6 +8,8 @@ import freedesign from '../../../assets/social image - square/freedesign.png'
 import oemodm from '../../../assets/social image - square/oemodm.png'
 import CredentialBook from '../../certificates/components/Certificate.vue'
 
+import ContactViewHome from '../../home/components/ContactBackground.vue'
+
 interface WhyChooseItem {
   title: string
   subtitle: string
@@ -57,6 +59,7 @@ const whyChooseItems: WhyChooseItem[] = [
       <img :src="bgImage" alt="Chau Giang Background" class="hero-bg" />
 
       <!-- Lớp 2: Nội dung chữ ở khoảng trống bầu trời phía trên -->
+       
       <div class="hero-content">
         <h1>Chau Giang Food Processing Trade</h1>
         <p>
@@ -95,6 +98,7 @@ const whyChooseItems: WhyChooseItem[] = [
 
     <!-- Chứng nhận / Sổ chứng chỉ -->
     <CredentialBook />
+      <ContactViewHome/>
   </div>
 </template>
 

@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, onUnmounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import footerproduct from '../components/FooterProduct.vue'
 import footerproductAPV from '../components/FooterProductAPV.vue'
 import Steps6make from '../components/6StepsMake.vue'
 
@@ -44,10 +43,23 @@ interface ProductCategory {
 
 const route = useRoute()
 const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '')
+
+function resolveThumbnailUrl(url: string | null) {
+  if (!url) return null
+  if (/^https?:\/\//i.test(url)) return url
+
+  const normalizedUrl = url.startsWith('uploads/') ? `/${url}` : url
+  return normalizedUrl.startsWith('/uploads/')
+    ? `${apiBaseUrl}${normalizedUrl}`
+    : normalizedUrl
+}
+
 const product = ref<Product | null>(null)
 const loading = ref(true)
 const error = ref('')
 const notFound = ref(false)
+const mainImageFailed = ref(false)
+const failedRelatedImageIds = ref<number[]>([])
 const relatedProducts = ref<Product[]>([])
 const relatedLoading = ref(false)
 const relatedError = ref('')
@@ -55,6 +67,7 @@ let controller: AbortController | null = null
 let relatedController: AbortController | null = null
 
 const slug = computed(() => String(route.params.slug ?? ''))
+
 function categoryLabels(categories?: ProductCategory[]) {
   return (categories || [])
     .map((category) => [category.categoryName, category.categoryNameEn].filter(Boolean).join(' / '))
@@ -78,19 +91,33 @@ const detailRows = computed(() => {
   ].filter((item): item is { label: string; value: string } => Boolean(item.value))
 })
 
-async function loadRelatedProducts(currentProductId: number) {
+function handleMainImageError(event: Event) {
+  const image = event.currentTarget as HTMLImageElement
+  image.removeAttribute('src')
+  mainImageFailed.value = true
+}
+
+function handleRelatedImageError(event: Event, itemId: number) {
+  const image = event.currentTarget as HTMLImageElement
+  image.removeAttribute('src')
+  if (!failedRelatedImageIds.value.includes(itemId)) {
+    failedRelatedImageIds.value.push(itemId)
+  }
+}
+
+async function loadRelatedProducts(currentProduct: Product) {
   relatedController?.abort()
   const requestController = new AbortController()
   relatedController = requestController
   relatedProducts.value = []
+  failedRelatedImageIds.value = []
   relatedLoading.value = true
   relatedError.value = ''
 
   try {
     const params = new URLSearchParams({ page: '0', size: '8' })
-    const currentProduct = product.value
-    const category = currentProduct?.categories?.find((item) => item.isPrimary)
-      || currentProduct?.categories?.[0]
+    const category =
+      currentProduct.categories?.find((item) => item.isPrimary) || currentProduct.categories?.[0]
     if (category) params.set('categoryId', String(category.categoryId))
 
     const response = await fetch(`${apiBaseUrl}/api/products?${params}`, {
@@ -102,13 +129,18 @@ async function loadRelatedProducts(currentProductId: number) {
 
     const result = (await response.json()) as { content: Product[] }
     relatedProducts.value = result.content
-      .filter((item) => item.id !== currentProductId)
+      .filter((item) => item.id !== currentProduct.id)
       .slice(0, 4)
+      .map((item) => ({
+        ...item,
+        thumbnailUrl: resolveThumbnailUrl(item.thumbnailUrl)
+      }))
   } catch (requestError) {
     if (requestError instanceof DOMException && requestError.name === 'AbortError') return
-    relatedError.value = requestError instanceof Error
-      ? requestError.message
-      : 'Đã xảy ra lỗi khi tải sản phẩm liên quan.'
+    relatedError.value =
+      requestError instanceof Error
+        ? requestError.message
+        : 'Đã xảy ra lỗi khi tải sản phẩm liên quan.'
   } finally {
     if (relatedController === requestController) relatedLoading.value = false
   }
@@ -119,6 +151,7 @@ async function loadProduct(currentSlug: string) {
   relatedController?.abort()
   relatedProducts.value = []
   relatedError.value = ''
+  mainImageFailed.value = false
   const requestController = new AbortController()
   controller = requestController
   product.value = null
@@ -138,13 +171,20 @@ async function loadProduct(currentSlug: string) {
     if (!response.ok) {
       throw new Error(`Không thể tải thông tin sản phẩm (HTTP ${response.status}).`)
     }
-    product.value = (await response.json()) as Product
-    void loadRelatedProducts(product.value.id)
+
+    const data = (await response.json()) as Product
+    const resolvedProduct: Product = {
+      ...data,
+      thumbnailUrl: resolveThumbnailUrl(data.thumbnailUrl)
+    }
+    product.value = resolvedProduct
+    void loadRelatedProducts(resolvedProduct)
   } catch (requestError) {
     if (requestError instanceof DOMException && requestError.name === 'AbortError') return
-    error.value = requestError instanceof Error
-      ? requestError.message
-      : 'Đã xảy ra lỗi khi tải thông tin sản phẩm.'
+    error.value =
+      requestError instanceof Error
+        ? requestError.message
+        : 'Đã xảy ra lỗi khi tải thông tin sản phẩm.'
   } finally {
     if (controller === requestController) loading.value = false
   }
@@ -154,9 +194,13 @@ function retry() {
   void loadProduct(slug.value)
 }
 
-watch(slug, (value) => {
-  if (value) void loadProduct(value)
-}, { immediate: true })
+watch(
+  slug,
+  (value) => {
+    if (value) void loadProduct(value)
+  },
+  { immediate: true }
+)
 
 onUnmounted(() => {
   controller?.abort()
@@ -168,10 +212,8 @@ onUnmounted(() => {
   <section class="product-detail-page">
     <div class="detail-container">
       <nav class="breadcrumbs" aria-label="Điều hướng">
-        <router-link :to="{ name: 'products' }">Sản phẩm</router-link>
+        <router-link :to="{ name: 'products2' }">Sản phẩm</router-link>
         <span v-if="product" aria-hidden="true">/</span>
-        <!-- <router-link :to="{ name: 'products' }">Sản phẩm</router-link>
-        <span v-if="product" aria-hidden="true">/</span> -->
         <span v-if="product" aria-current="page">{{ product.name }}</span>
       </nav>
 
@@ -185,19 +227,24 @@ onUnmounted(() => {
       <div v-else-if="notFound || !product" class="detail-state">
         <h1>Không tìm thấy sản phẩm</h1>
         <p>Sản phẩm có thể đã bị gỡ hoặc đường dẫn không còn hợp lệ.</p>
-        <router-link class="primary-button" :to="{ name: 'products' }">
+        <router-link class="primary-button" :to="{ name: 'products2' }">
           Quay lại danh sách sản phẩm
         </router-link>
       </div>
 
       <article v-else class="product-detail">
-        <!-- Khung ngang hàng: Cột trái là ảnh chi tiết, Cột phải là thông số chi tiết -->
         <section class="product-overview">
           <div class="detail-image">
-            <img v-if="product.thumbnailUrl" :src="product.thumbnailUrl" :alt="product.name">
+            <img
+              v-if="product.thumbnailUrl && !mainImageFailed"
+              :src="product.thumbnailUrl"
+              :alt="product.name"
+              @error="handleMainImageError"
+            />
             <div v-else class="image-placeholder" aria-hidden="true">Châu Giang</div>
             <span v-if="product.isFeatured" class="featured-badge">Sản phẩm nổi bật</span>
           </div>
+
           <div class="overview-specs-container">
             <div class="overview-specs">
               <h1>{{ product.name }}</h1>
@@ -222,7 +269,6 @@ onUnmounted(() => {
           </div>
         </section>
 
-        <!-- Nội dung mô tả & điểm nổi bật nằm dưới khung ảnh và thông số -->
         <section v-if="product.description || product.descriptionEn" class="detail-section">
           <h2>Thông tin sản phẩm</h2>
           <p class="long-copy">{{ product.description || product.descriptionEn }}</p>
@@ -257,17 +303,27 @@ onUnmounted(() => {
 
         <div v-else class="related-grid">
           <article v-for="item in relatedProducts" :key="item.id" class="related-item">
-            <router-link class="related-thumb"
-              :to="{ name: 'product-detail2', params: { slug: item.slug || String(item.id) } }">
-              <img v-if="item.thumbnailUrl" :src="item.thumbnailUrl" :alt="item.name" class="related-thumb-img"
-                loading="lazy">
+            <router-link
+              class="related-thumb"
+              :to="{ name: 'product-detail2', params: { slug: item.slug || String(item.id) } }"
+            >
+              <img
+                v-if="item.thumbnailUrl && !failedRelatedImageIds.includes(item.id)"
+                :src="item.thumbnailUrl"
+                :alt="item.name"
+                class="related-thumb-img"
+                loading="lazy"
+                @error="handleRelatedImageError($event, item.id)"
+              />
               <span v-else class="image-placeholder" aria-hidden="true">Châu Giang</span>
             </router-link>
 
             <div class="related-info">
               <h3 class="related-name">
-                <router-link class="related-title"
-                  :to="{ name: 'product-detail2', params: { slug: item.slug || String(item.id) } }">
+                <router-link
+                  class="related-title"
+                  :to="{ name: 'product-detail2', params: { slug: item.slug || String(item.id) } }"
+                >
                   {{ item.name }}
                 </router-link>
               </h3>
@@ -278,11 +334,11 @@ onUnmounted(() => {
       </section>
     </div>
 
-    <!-- <footerproduct /> -->
     <footerproductAPV />
-     <steps6make />
+    <Steps6make />
   </section>
 </template>
+
 <style scoped>
 .product-detail-page {
   min-height: 65vh;
@@ -316,7 +372,7 @@ onUnmounted(() => {
   display: grid;
   grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
   gap: clamp(1.5rem, 4vw, 3rem);
-  align-items: center;
+  align-items: start;
   padding: clamp(1.25rem, 3.5vw, 2.5rem);
   border: 1px solid #e4eae3;
   border-radius: 16px;
@@ -327,6 +383,7 @@ onUnmounted(() => {
 .detail-image {
   position: sticky;
   top: 1.5rem;
+  align-self: start;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -390,26 +447,6 @@ onUnmounted(() => {
   color: #64746a;
   font-size: 0.9rem;
   line-height: 1.2;
-}
-
-.product-sku,
-.english-name {
-  margin: 0;
-  color: #718077;
-  font-size: 0.9rem;
-}
-
-.short-description {
-  margin: 1rem 0 0.5rem;
-  color: #53645a;
-  line-height: 1.65;
-}
-
-.availability {
-  margin: 0 0 1.25rem;
-  color: #08733c;
-  font-size: 0.92rem;
-  font-weight: 600;
 }
 
 .specs-panel {

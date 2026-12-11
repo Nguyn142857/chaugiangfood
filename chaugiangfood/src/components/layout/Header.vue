@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted, ref, watch } from 'vue'
+import { onMounted, onUnmounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import CGlogo from '../../assets/logo.png'
@@ -8,27 +8,75 @@ import LanguageDropdown from './LanguageDropdown.vue'
 const router = useRouter()
 const route = useRoute()
 const { t } = useI18n()
-const searchOpen = ref(false)
-const searchText = ref('')
+
+const openDropdown = ref<'about' | 'products' | 'services' | null>(null)
 const categories = ref<{ id: number; name: string }[]>([])
 const categoryError = ref('')
 const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '')
 let categoryController: AbortController | null = null
 
+const packagingOptions = [
+  'Aluminum Can',
+  'Slim Can',
+  'Sleek Can',
+  'PET Bottle',
+  'Glass Bottle',
+  'PP Bottle'
+]
+
+const volumeOptions = [
+  '180ml',
+  '240ml',
+  '250ml',
+  '320ml',
+  '330ml',
+  '500ml',
+  '1000ml'
+]
+
+const searchFilters = reactive({
+  packaging: '',
+  volume: '',
+  keyword: ''
+})
+
 watch(
-  () => route.query.search,
-  (value) => {
-    searchText.value = typeof value === 'string' ? value : ''
+  () => route.query,
+  (query) => {
+    searchFilters.keyword = typeof query.search === 'string' ? query.search : ''
+    searchFilters.packaging = typeof query.packaging === 'string' ? query.packaging : ''
+    searchFilters.volume = typeof query.volume === 'string' ? query.volume : ''
   },
   { immediate: true }
 )
 
+watch(
+  () => route.fullPath,
+  () => {
+    openDropdown.value = null
+  }
+)
+
+function toggleDropdown(menu: 'about' | 'products' | 'services') {
+  openDropdown.value = openDropdown.value === menu ? null : menu
+}
+
+function handleOutsideClick(event: MouseEvent) {
+  const target = event.target as HTMLElement | null
+  if (!target?.closest('.dropdown')) {
+    openDropdown.value = null
+  }
+}
+
 function submitSearch() {
-  const keyword = searchText.value.trim()
-  searchOpen.value = false
-  router.push(keyword
-    ? { path: '/products', query: { search: keyword } }
-    : { path: '/products' })
+  const query: Record<string, string> = {}
+  const keyword = searchFilters.keyword.trim()
+
+  if (keyword) query.search = keyword
+  if (searchFilters.packaging) query.packaging = searchFilters.packaging
+  if (searchFilters.volume) query.volume = searchFilters.volume
+
+  router.push({ path: '/products', query })
 }
 
 async function loadCategories() {
@@ -51,10 +99,12 @@ async function loadCategories() {
 
 onMounted(() => {
   void loadCategories()
+  document.addEventListener('click', handleOutsideClick)
 })
 
 onUnmounted(() => {
   categoryController?.abort()
+  document.removeEventListener('click', handleOutsideClick)
 })
 </script>
 
@@ -69,11 +119,54 @@ onUnmounted(() => {
         <img :src="CGlogo" class="cg-brand-mobile" alt="Chau Giang Food Logo">
       </router-link>
 
+      <!-- Mobile actions: Language + Hover Search Filter -->
       <div class="cg-header-actions d-lg-none">
         <language-dropdown />
-        <button type="button" class="cg-search-button" aria-label="Search" @click="searchOpen = !searchOpen">
-          <i class="bi bi-search"></i>
-        </button>
+        <div class="cg-search-wrapper">
+          <button type="button" class="cg-search-button" aria-label="Search">
+            <i class="bi bi-search"></i>
+          </button>
+
+          <div class="cg-search-popover">
+            <form @submit.prevent="submitSearch">
+              <!-- <div class="row g-2 mb-2">
+                <div class="col-12 col-sm-6">
+                  <div class="cg-select-wrap">
+                    <select v-model="searchFilters.packaging" class="cg-filter-control cg-filter-select"
+                      aria-label="Choose packaging" @change="submitSearch">
+                      <option value="">Choose packaging</option>
+                      <option v-for="item in packagingOptions" :key="item" :value="item">
+                        {{ item }}
+                      </option>
+                    </select>
+                    <i class="bi bi-chevron-down cg-select-icon" aria-hidden="true"></i>
+                  </div>
+                </div>
+
+                <div class="col-12 col-sm-6">
+                  <div class="cg-select-wrap">
+                    <select v-model="searchFilters.volume" class="cg-filter-control cg-filter-select"
+                      aria-label="Choose volume" @change="submitSearch">
+                      <option value="">Choose volume</option>
+                      <option v-for="item in volumeOptions" :key="item" :value="item">
+                        {{ item }}
+                      </option>
+                    </select>
+                    <i class="bi bi-chevron-down cg-select-icon" aria-hidden="true"></i>
+                  </div>
+                </div>
+              </div> -->
+
+              <div class="cg-search-bar">
+                <input v-model="searchFilters.keyword" type="search" class="cg-filter-control cg-search-input"
+                  placeholder="Search for products" :aria-label="t('search.label')">
+                <button type="submit" class="cg-search-submit" :aria-label="t('search.submit')">
+                  <i class="bi bi-search"></i>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
       </div>
 
       <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent"
@@ -90,71 +183,105 @@ onUnmounted(() => {
           </li>
 
           <!-- Dropdown About -->
-          <li class="nav-item dropdown cg-about-dropdown">
+          <li class="nav-item dropdown cg-nav-dropdown">
             <div class="d-flex align-items-center">
               <router-link class="nav-link text-nowrap py-2" :class="{ active: route.path.startsWith('/about') }"
                 to="/about">
                 {{ t('nav.about') }}
               </router-link>
               <button type="button" class="nav-link dropdown-toggle dropdown-toggle-split py-2 px-1 cg-dropdown-arrow"
-                data-bs-toggle="dropdown" aria-expanded="false" aria-label="Toggle About menu"></button>
+                :aria-expanded="openDropdown === 'about'" aria-label="Toggle About menu"
+                @click.stop="toggleDropdown('about')"></button>
             </div>
 
-            <ul class="dropdown-menu cg-dropdown-menu">
-              <li>
-                <router-link class="dropdown-item cg-dropdown-item" to="/our-story">
-                  OUR STORY
-                </router-link>
-              </li>
-              <li>
-                <router-link class="dropdown-item cg-dropdown-item" to="/our-factory">
-                  OUR FACTORY
-                </router-link>
-              </li>
-              <li>
-                <router-link class="dropdown-item cg-dropdown-item" to="/company-profile">
-                  COMPANY PROFILE
-                </router-link>
-              </li>
-            </ul>
+            <div class="dropdown-menu cg-fit-dropdown" :class="{ show: openDropdown === 'about' }">
+              <ul class="cg-fit-grid cg-cols-1">
+                <li>
+                  <router-link class="cg-fit-link" to="/who-we-are">
+                    WHO WE ARE?
+                  </router-link>
+                </li>
+                <li>
+                  <router-link class="cg-fit-link" to="/company-profile">
+                    COMPANY PROFILE
+                  </router-link>
+                </li>
+                <li>
+                  <router-link class="cg-fit-link" to="/catalog">
+                    CATALOG
+                  </router-link>
+                </li>
+              </ul>
+            </div>
           </li>
 
-          <li class="nav-item dropdown cg-products-dropdown">
+          <!-- Dropdown Products -->
+          <li class="nav-item dropdown cg-nav-dropdown">
             <div class="d-flex align-items-center">
               <router-link class="nav-link text-nowrap py-2" :class="{ active: route.path.startsWith('/products') }"
                 to="/products">
                 {{ t('nav.products') }}
               </router-link>
-              <button type="button"
-                class="nav-link dropdown-toggle dropdown-toggle-split py-2 px-1 cg-dropdown-arrow"
-                data-bs-toggle="dropdown" aria-expanded="false" aria-label="Toggle product categories"></button>
+              <button type="button" class="nav-link dropdown-toggle dropdown-toggle-split py-2 px-1 cg-dropdown-arrow"
+                :aria-expanded="openDropdown === 'products'" aria-label="Toggle product categories"
+                @click.stop="toggleDropdown('products')"></button>
             </div>
-            <ul class="dropdown-menu cg-dropdown-menu">
-              <li v-for="category in categories" :key="category.id">
-                <router-link class="dropdown-item cg-dropdown-item"
-                  :to="{ path: '/products', query: { categoryId: String(category.id) } }">
-                  {{ category.name }}
-                </router-link>
-              </li>
-              <li v-if="categoryError">
-                <span class="dropdown-item-text cg-category-error" role="status">{{ categoryError }}</span>
-              </li>
-              <li v-else-if="!categories.length">
-                <span class="dropdown-item-text">Chưa có danh mục sản phẩm.</span>
-              </li>
-            </ul>
+
+            <div class="dropdown-menu cg-fit-dropdown cg-products-panel" :class="{ show: openDropdown === 'products' }">
+              <ul v-if="categories.length" class="cg-fit-grid cg-cols-3">
+                <li v-for="category in categories" :key="category.id">
+                  <router-link class="cg-fit-link"
+                    :to="{ path: '/products', query: { categoryId: String(category.id) } }">
+                    {{ category.name }}
+                  </router-link>
+                </li>
+              </ul>
+              <p v-else-if="categoryError" class="cg-category-error mb-0" role="status">
+                {{ categoryError }}
+              </p>
+              <p v-else class="mb-0 text-muted small text-nowrap">
+                Chưa có danh mục sản phẩm.
+              </p>
+            </div>
+          </li>
+
+          <!-- Dropdown Services -->
+          <li class="nav-item dropdown cg-nav-dropdown">
+            <div class="d-flex align-items-center">
+              <router-link class="nav-link text-nowrap py-2"
+                :class="{ active: route.path.startsWith('/services') || route.path.startsWith('/service/') }"
+                to="/service/beverage-products-development">
+                {{ t('nav.services') }}
+              </router-link>
+              <button type="button" class="nav-link dropdown-toggle dropdown-toggle-split py-2 px-1 cg-dropdown-arrow"
+                :aria-expanded="openDropdown === 'services'" aria-label="Toggle Services menu"
+                @click.stop="toggleDropdown('services')"></button>
+            </div>
+
+            <div class="dropdown-menu cg-fit-dropdown" :class="{ show: openDropdown === 'services' }">
+              <ul class="cg-fit-grid cg-cols-1">
+                <li>
+                  <router-link class="cg-fit-link" to="/service/beverage-products-development">
+                    BEVERAGE PRODUCTS DEVELOPMENT
+                  </router-link>
+                </li>
+                <li>
+                  <router-link class="cg-fit-link" to="/service/beverage-packaging-design">
+                    BEVERAGE PACKAGING DESIGN
+                  </router-link>
+                </li>
+                <li>
+                  <router-link class="cg-fit-link" to="/service/beverage-private-label">
+                    BEVERAGE PRIVATE LABEL
+                  </router-link>
+                </li>
+              </ul>
+            </div>
           </li>
 
           <li class="nav-item">
             <router-link class="nav-link text-nowrap py-2" active-class="active" to="/certificate">
               {{ t('nav.certificate') }}
-            </router-link>
-          </li>
-
-          <li class="nav-item">
-            <router-link class="nav-link text-nowrap py-2" active-class="active" to="/services">
-
-              {{ t('nav.services') }}
             </router-link>
           </li>
 
@@ -176,37 +303,69 @@ onUnmounted(() => {
             </router-link>
           </li>
 
+          <!-- Desktop actions: Hover Search Filter + Language -->
           <li class="nav-item">
             <div class="cg-header-actions d-none d-lg-flex">
-              <button type="button" class="cg-search-button" aria-label="Search" @click="searchOpen = !searchOpen">
-                <i class="bi bi-search"></i>
-              </button>
+              <div class="cg-search-wrapper">
+                <button type="button" class="cg-search-button" aria-label="Search">
+                  <i class="bi bi-search"></i>
+                </button>
+
+                <div class="cg-search-popover">
+                  <form @submit.prevent="submitSearch">
+                    <!-- <div class="row g-2 mb-2">
+                      <div class="col-6">
+                        <div class="cg-select-wrap">
+                          <select v-model="searchFilters.packaging" class="cg-filter-control cg-filter-select"
+                            aria-label="Choose packaging" @change="submitSearch">
+                            <option value="">Choose packaging</option>
+                            <option v-for="item in packagingOptions" :key="item" :value="item">
+                              {{ item }}
+                            </option>
+                          </select>
+                          <i class="bi bi-chevron-down cg-select-icon" aria-hidden="true"></i>
+                        </div>
+                      </div>
+
+                      <div class="col-6">
+                        <div class="cg-select-wrap">
+                          <select v-model="searchFilters.volume" class="cg-filter-control cg-filter-select"
+                            aria-label="Choose volume" @change="submitSearch">
+                            <option value="">Choose volume</option>
+                            <option v-for="item in volumeOptions" :key="item" :value="item">
+                              {{ item }}
+                            </option>
+                          </select>
+                          <i class="bi bi-chevron-down cg-select-icon" aria-hidden="true"></i>
+                        </div>
+                      </div>
+                    </div> -->
+
+                    <div class="cg-search-bar">
+                      <input v-model="searchFilters.keyword" type="search" class="cg-filter-control cg-search-input"
+                        placeholder="Search for products" :aria-label="t('search.label')">
+                      <button type="submit" class="cg-search-submit" :aria-label="t('search.submit')">
+                        <i class="bi bi-search"></i>
+                      </button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+
               <language-dropdown />
             </div>
           </li>
         </ul>
       </div>
-
-      <div v-if="searchOpen" class="cg-search-popover">
-        <form @submit.prevent="submitSearch">
-          <input v-model="searchText" type="search" :placeholder="t('search.placeholder')"
-            :aria-label="t('search.label')">
-          <button type="submit" class="cg-search-submit" :aria-label="t('search.submit')">
-            <i class="bi bi-arrow-right"></i>
-          </button>
-        </form>
-      </div>
     </div>
   </nav>
 </template>
-
 <style scoped>
 .custom-navbar {
   position: relative;
   z-index: 1030;
   min-height: 96px;
   background: #ffffff;
-  border-bottom: 1px solid #e7eee4;
   box-shadow: 0 5px 20px rgba(21, 67, 38, 0.06);
 }
 
@@ -273,7 +432,6 @@ onUnmounted(() => {
   transform: scaleX(1);
 }
 
-/* Dropdown About */
 .cg-dropdown-arrow {
   background: transparent;
   border: 0;
@@ -289,38 +447,89 @@ onUnmounted(() => {
   vertical-align: 0.15em;
 }
 
-.cg-dropdown-menu {
-  min-width: 210px;
-  margin-top: 0.35rem;
-  padding: 0.45rem;
-  border: 1px solid #dcead6;
-  border-radius: 12px;
+/* Dropdown co vừa khít nội dung cho tất cả menu */
+.cg-nav-dropdown {
+  position: relative;
+}
+
+.cg-fit-dropdown {
+  left: 0;
+  top: 100%;
+  width: max-content;
+  min-width: unset;
+  max-width: calc(100vw - 32px);
+  margin-top: 0;
+  padding: 20px 26px;
+  border: 0;
+  border-top: 2px solid #8cc540;
+  border-radius: 0 0 8px 8px;
   background: #ffffff;
-  box-shadow: 0 12px 28px rgba(21, 67, 38, 0.12);
+  box-shadow: 0 14px 28px rgba(0, 0, 0, 0.09);
+  opacity: 0;
+  transform: translateY(-6px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
 }
 
-.cg-dropdown-item {
-  padding: 0.55rem 0.85rem;
-  border-radius: 8px;
-  color: #405149;
-  font-size: 0.8rem;
-  font-weight: 600;
+.cg-products-panel {
+  left: 50%;
+  transform: translate(-50%, -6px);
+}
+
+.cg-fit-dropdown.show {
+  display: block;
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.cg-products-panel.show {
+  transform: translate(-50%, 0);
+}
+
+.cg-fit-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  row-gap: 14px;
+}
+
+.cg-cols-1 {
+  grid-template-columns: max-content;
+}
+
+.cg-cols-3 {
+  grid-template-columns: repeat(3, max-content);
+  column-gap: 40px;
+}
+
+.cg-fit-link {
+  display: inline-block;
+  color: #555a57;
+  font-size: 0.84rem;
+  font-weight: 500;
   letter-spacing: 0.04em;
-  transition: background-color 0.18s ease, color 0.18s ease;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 0.18s ease, transform 0.18s ease;
 }
 
-.cg-dropdown-item:hover,
-.cg-dropdown-item:focus,
-.cg-dropdown-item.router-link-exact-active {
-  background-color: rgba(140, 197, 64, 0.16);
+.cg-fit-link:hover,
+.cg-fit-link:focus,
+.cg-fit-link.router-link-exact-active {
   color: #05733b;
+  transform: translateX(4px);
 }
 
 @media (min-width: 992px) {
-  .cg-about-dropdown:hover .cg-dropdown-menu,
-  .cg-products-dropdown:hover .cg-dropdown-menu {
+  .cg-nav-dropdown:hover .cg-fit-dropdown {
     display: block;
-    margin-top: 0;
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .cg-nav-dropdown:hover .cg-products-panel {
+    transform: translate(-50%, 0);
   }
 }
 
@@ -336,59 +545,150 @@ onUnmounted(() => {
   flex: 0 0 auto;
 }
 
+/* Search hover wrapper & popover */
+.cg-search-wrapper {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.cg-search-wrapper::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 14px;
+}
+
 .cg-search-button {
   width: 38px;
   height: 38px;
   border: 0;
   border-radius: 50%;
-  background: linear-gradient(135deg, #05733b, #8cc540);
-  color: #ffffff;
+  background: transparent;
+  color: #05733b;
+  font-size: 1.15rem;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 4px 12px rgba(5, 115, 59, 0.18);
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.cg-search-button:hover {
+  color: #8cc540;
+  transform: scale(1.08);
 }
 
 .cg-search-popover {
   position: absolute;
   right: 0;
-  top: calc(100% + 0.75rem);
-  width: min(360px, calc(100vw - 32px));
-  padding: 0.55rem;
-  border: 1px solid #dfe8dc;
-  border-radius: 12px;
-  background: #ffffff;
-  box-shadow: 0 12px 30px rgba(21, 67, 38, 0.16);
+  top: calc(100% + 12px);
+  width: min(560px, calc(100vw - 32px));
+  padding: 6px;
+  border: none;
+  border-radius: 20px;
+  background: transparent;
+  box-shadow: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-6px);
+  pointer-events: none;
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease,
+    visibility 0.2s ease;
+  z-index: 1050;
 }
 
-.cg-search-popover form {
+.cg-search-wrapper:hover .cg-search-popover,
+.cg-search-wrapper:focus-within .cg-search-popover {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.cg-select-wrap {
+  position: relative;
+  width: 100%;
+}
+
+.cg-filter-control {
+  width: 100%;
+  height: 44px;
+  padding: 0 18px;
+  border: 1px solid #d4d7d5;
+  border-radius: 999px;
+  background-color: #ffffff;
+  color: #3f4a44;
+  font-size: 0.9rem;
+  outline: none;
+  box-shadow: 0 6px 18px rgba(21, 67, 38, 0.08);
+  transition: border-color 0.2s ease;
+}
+
+.cg-filter-control:focus {
+  border-color: #05733b;
+}
+
+.cg-filter-select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 36px;
+  cursor: pointer;
+}
+
+.cg-filter-select:has(option[value=""]:checked) {
+  color: #9aa09d;
+}
+
+.cg-select-icon {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #2f3532;
+  font-size: 0.8rem;
+  pointer-events: none;
+}
+
+.cg-search-bar {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 0.45rem;
+  width: 100%;
 }
 
-.cg-search-popover input {
-  min-width: 0;
-  flex: 1;
-  height: 42px;
-  border: 1px solid #d7e2d4;
-  border-radius: 9px;
-  padding: 0 0.75rem;
-  outline: none;
+.cg-search-input {
+  padding-right: 48px;
 }
 
-.cg-search-popover input:focus {
-  border-color: #8cc540;
-  box-shadow: 0 0 0 3px rgba(140, 197, 64, 0.16);
+.cg-search-input::placeholder {
+  color: #9aa09d;
 }
 
 .cg-search-submit {
-  width: 42px;
-  height: 42px;
+  position: absolute;
+  right: 6px;
+  top: 4px;
+  bottom: 4px;
+  width: 36px;
   border: 0;
-  border-radius: 9px;
-  background: #05733b;
-  color: #ffffff;
+  border-radius: 50%;
+  background: transparent;
+  color: #05733b;
+  font-size: 1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.cg-search-submit:hover {
+  color: #8cc540;
+  transform: scale(1.08);
 }
 
 .navbar-toggler {
@@ -449,11 +749,26 @@ onUnmounted(() => {
     display: none;
   }
 
-  .cg-dropdown-menu {
-    border: 0;
+  .cg-fit-dropdown,
+  .cg-products-panel {
+    position: static;
+    width: 100%;
+    transform: none !important;
     box-shadow: none;
-    padding-left: 1.25rem;
+    border-top: 0;
+    border-radius: 0;
+    padding: 10px 18px;
     background: #f8fbf6;
+    opacity: 1;
+  }
+
+  .cg-cols-3 {
+    grid-template-columns: 1fr;
+    row-gap: 10px;
+  }
+
+  .cg-fit-link {
+    white-space: normal;
   }
 }
 </style>

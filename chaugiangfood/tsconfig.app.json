@@ -17,5 +17,5 @@
     "src/**/*.tsx",
     "src/**/*.vue",
     "src/vite-env.d.ts"
-  ]
+, "src/features/Services/vIews"  ]
 }

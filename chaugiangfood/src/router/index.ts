@@ -1,5 +1,5 @@
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
-import HomeView from '../features/home/views/HomeView.vue'
+import HomeView from '../features/home/views/HomeView2.vue'
 
 const routes: RouteRecordRaw[] = [
   {
@@ -7,20 +7,25 @@ const routes: RouteRecordRaw[] = [
     name: 'home',
     component: HomeView
   },
+  // {
+  //   path: '/home2',
+  //   name: 'home2',
+  //   component: () => import('../features/home/views/HomeView2.vue')
+  // },
+  {
+    path: '/catalog',
+    name: 'catalog',
+    component: () => import('../features/about/views/CatalogCG.vue')
+  },
   {
     path: '/about',
     name: 'about',
     component: () => import('../features/about/views/AboutView.vue')
-  }, 
+  },
   {
-    path: '/footer',
-    name: 'footer',
-    component: () => import('../components/layout/Footer.vue')
-  }, 
-  {
-    path: '/our-story',
-    name: 'our-story',
-    component: () => import('../features/about/views/OurStoryView.vue')
+    path: '/who-we-are',
+    name: 'who-we-are',
+    component: () => import('../features/about/views/WhoWeAreView.vue')
   },
   {
     path: '/our-factory',
@@ -32,14 +37,14 @@ const routes: RouteRecordRaw[] = [
     name: 'company-profile',
     component: () => import('../features/about/views/CompanyProfileView.vue')
   },
-  // {
-  //   path: '/products',
-  //   name: 'products',
-  //   component: () => import('../features/products/views/ProductsView.vue')
-  // },
   {
     path: '/products',
     name: 'products',
+    component: () => import('../features/products/views/ProductsView2.vue')
+  },
+  {
+    path: '/products2',
+    name: 'products2',
     component: () => import('../features/products/views/ProductsView2.vue')
   },
   {
@@ -56,6 +61,26 @@ const routes: RouteRecordRaw[] = [
     path: '/certificate',
     name: 'certificate',
     component: () => import('../features/certificates/views/CertificateView.vue')
+  },
+  // Redirect /services về trang dịch vụ chính để breadcrumb không bị văng về Home
+  {
+    path: '/services',
+    redirect: '/service/beverage-products-development'
+  },
+  {
+    path: '/service/beverage-products-development',
+    name: 'beverage-products-development',
+    component: () => import('../features/Services/views/ServiceBeverageProducts.vue')
+  },
+  {
+    path: '/service/beverage-packaging-design',
+    name: 'beverage-packaging-design',
+    component: () => import('../features/Services/views/ServicepPackingDesigner.vue')
+  },
+  {
+    path: '/service/beverage-private-label',
+    name: 'beverage-private-label',
+    component: () => import('../features/Services/views/ServicePrivateLabel.vue')
   },
   {
     path: '/home/blog/:category/:slug',
@@ -94,11 +119,6 @@ const routes: RouteRecordRaw[] = [
     path: '/admin',
     name: 'admin',
     component: () => import('../features/admin/views/AdminView.vue')
-  },
-  {
-    path: '/aaaa',
-    name: 'aaaa',
-    component: () => import('../features/news/views/aaaaaaaa.vue')
   },
   {
     path: '/:pathMatch(.*)*',

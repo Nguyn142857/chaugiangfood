@@ -14,14 +14,6 @@ import SlideBanner from '../components/Slidesbanner.vue'
 
 
 
-interface ProductItem {
-  id: number
-  name: string
-  category: string
-  badge?: string
-  image: string
-}
-
 const categories = [
   'All Products',
   'Coconut Juice',

@@ -281,7 +281,10 @@ onUnmounted(() => {
 
           <div class="product-info">
             <h2 class="product-name">
-              <router-link class="product-title" :to="{ name: 'product-detail', params: { slug: product.slug } }">
+              <router-link
+                class="product-title"
+                :to="{ name: 'product-detail2', params: { slug: product.slug || String(product.id) } }"
+              >
                 {{ product.name }}
               </router-link>
             </h2>
@@ -469,6 +472,7 @@ onUnmounted(() => {
 
 /* Lưới 5 sản phẩm / hàng, không khung viền */
 .product-grid {
+  border: 12px #000;
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 1.5rem 1rem;
@@ -479,9 +483,10 @@ onUnmounted(() => {
   display: flex;
   flex-direction: column;
   min-width: 0;
-  border: 0;
+  border: 1px #000 transparent;
   background: transparent;
   box-shadow: none;
+
 }
 
 .product-thumb {

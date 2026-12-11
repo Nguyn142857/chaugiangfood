@@ -68,6 +68,25 @@ function goToSlide(index: number) {
 
     <div class="cg-hero-overlay d-flex align-items-center">
       <div class="container text-start text-white">
+        <!-- <span class="cg-hero-badge text-uppercase">Chau Giang Food Processing Trade</span>
+        <h1 class="TVIES mt-2 mb-3">{{ slides[activeIndex].title }}</h1> -->
+        <p class="cg-hero-sub mb-4">
+          <!-- {{ slides[activeIndex].description }} -->
+        </p>
+        <!-- <div class="d-flex flex-wrap gap-2">
+          <a href="#featured-products" class="btn cg-btn-lime fw-semibold px-4 py-2">
+            Explore Products
+          </a>
+          <a href="#contact-section" class="btn btn-outline-light fw-semibold px-4 py-2">
+            OEM / ODM Inquiry
+          </a>
+        </div> -->
+      </div>
+    </div>
+
+
+    <!-- <div class="cg-hero-overlay d-flex align-items-center">
+      <div class="container text-start text-white">
         <span class="cg-hero-badge text-uppercase">Chau Giang Food Processing Trade</span>
         <h1 class="TVIES mt-2 mb-3">{{ slides[activeIndex].title }}</h1>
         <p class="cg-hero-sub mb-4">
@@ -82,7 +101,7 @@ function goToSlide(index: number) {
           </a>
         </div>
       </div>
-    </div>
+    </div> -->
 
     <!-- Dots chuyển slide -->
     <div class="cg-hero-dots" role="tablist" aria-label="Banner slides">
@@ -128,6 +147,18 @@ function goToSlide(index: number) {
 .cg-hero-overlay {
   position: absolute;
   inset: 0;
+  /* background: linear-gradient(
+    90deg,
+    rgba(12, 46, 26, 0.78) 0%,
+    rgba(12, 46, 26, 0.35) 60%,
+    rgba(12, 46, 26, 0.1) 100%
+  ); */
+  z-index: 1;
+}
+
+/* .cg-hero-overlay {
+  position: absolute;
+  inset: 0;
   background: linear-gradient(
     90deg,
     rgba(12, 46, 26, 0.78) 0%,
@@ -135,7 +166,7 @@ function goToSlide(index: number) {
     rgba(12, 46, 26, 0.1) 100%
   );
   z-index: 1;
-}
+} */
 
 .cg-hero-badge {
   display: inline-block;

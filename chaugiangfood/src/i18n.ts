@@ -20,6 +20,7 @@ export default createI18n({
         about: 'GIỚI THIỆU',
         products: 'SẢN PHẨM',
         certificate: 'CHỨNG NHẬN',
+        services: 'dịch vụ',
         news: 'TIN TỨC',
         contact: 'LIÊN HỆ',
         recruitment: 'TUYỂN DỤNG'
@@ -36,6 +37,7 @@ export default createI18n({
         about: 'ABOUT US',
         products: 'PRODUCTS',
         certificate: 'CERTIFICATES',
+        services: 'SERVICES',
         news: 'NEWS',
         contact: 'CONTACT US',
         recruitment: 'RECRUITMENT'
