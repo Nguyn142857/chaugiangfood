@@ -2,10 +2,10 @@
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import fallbackBannerImage from '../../../assets/banner-dua.jpg'
-import newsBannerBg from '../../../../public/public/images/customer_information/customer_imformation.png'
-import BanneImageNews1 from '../../../assets/social image - square/signature mail 1.jpg'
-import BanneImageNews2 from '../../../assets/social image - square/signature mail 2.jpg'
-import BanneImageNews3 from '../../../assets/social image - square/signature mail 3.jpg'
+import newsBannerBg from '../../../assets/banner-dua.jpg'
+import BanneImageNews1 from '../../../../public/1x/1x/Artboard 1-100.jpg'
+import BanneImageNews2 from '../../../../public/public/images/news/news5.jpg'
+import BanneImageNews3 from '../../../../public/public/images/news/news8.jpg'
 
 export interface ContactBannerSlide {
   image: string
