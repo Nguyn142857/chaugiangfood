@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import ContactBackground from '../../home/components/ContactBackground.vue';
 </script>
 
 <template>

@@ -1,14 +1,17 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
+import { useI18n } from 'vue-i18n'
 import bannerImage from '../../../assets/social image - square/signature mail 2.jpg'
 import steps6makeit from '../components/6StepsMake.vue'
-import footerproduct from '../components/FooterProduct.vue'
 import SearchProduct from '../../../components/common/SearchProduct.vue'
+import ContactBackground from '../../home/components/ContactBackground.vue'
+import { breadcrumbState } from '../../../utils/breadcrumbState'
 
 import footerproductAPV from '../components/FooterProductAPV.vue'
 
 const route = useRoute()
+const { locale, t } = useI18n()
 
 interface Product {
   id: number
@@ -67,16 +70,17 @@ function primaryCategory(product: Product) {
 
 function categoryName(category: ProductCategory | undefined) {
   if (!category) return ''
-  return categories.value.find((item) => item.id === category.categoryId)?.name
+  const categoryData = categories.value.find((item) => item.id === category.categoryId)
+  if (locale.value === 'en') {
+    return categoryData?.nameEn || category.categoryNameEn || category.categoryName || ''
+  }
+  return categoryData?.name
     || category.categoryName
     || ''
 }
 
-function categoryNameEn(category: ProductCategory | undefined) {
-  if (!category) return ''
-  return categories.value.find((item) => item.id === category.categoryId)?.nameEn
-    || category.categoryNameEn
-    || ''
+function productName(product: Product) {
+  return locale.value === 'en' && product.nameEn ? product.nameEn : product.name
 }
 
 function handleThumbnailError(event: Event, product: Product) {
@@ -189,9 +193,22 @@ function retry() {
   void loadProducts()
 }
 
+function updateBreadcrumb() {
+  const selectedCategory = categories.value.find(
+    (category) => category.id === selectedCategoryId.value
+  )
+  breadcrumbState.currentLabel = selectedCategory
+    ? (locale.value === 'en'
+      ? selectedCategory.nameEn || selectedCategory.name
+      : selectedCategory.name)
+    : t('common.all')
+}
+
 watch([keyword, selectedCategoryId, page], () => {
   void loadProducts()
 })
+
+watch([selectedCategoryId, categories], updateBreadcrumb, { immediate: true })
 
 watch(
   () => route.query.search,
@@ -226,6 +243,7 @@ onMounted(() => {
 onUnmounted(() => {
   productController?.abort()
   categoryController?.abort()
+  breadcrumbState.currentLabel = ''
 })
 </script>
 
@@ -238,12 +256,14 @@ onUnmounted(() => {
     <div class="products-container products-content">
       <SearchProduct class="product-search" @search="submitSearch" />
 
-      <nav class="drink-category-nav" aria-label="Danh mục sản phẩm">
+      <nav class="drink-category-nav" :aria-label="t('products.categories')">
         <ul class="drink-nav-list">
           <li v-for="category in categories" :key="category.id" class="drink-nav-item">
             <button type="button" class="drink-nav-btn" :class="{ 'is-active': selectedCategoryId === category.id }"
               :aria-pressed="selectedCategoryId === category.id" @click="selectCategory(category.id)">
-              <span class="drink-nav-label">{{ category.name }}</span>
+              <span class="drink-nav-label">
+                {{ locale === 'en' && category.nameEn ? category.nameEn : category.name }}
+              </span>
               <svg class="brush-stroke" viewBox="0 0 180 18" preserveAspectRatio="none" aria-hidden="true">
                 <path d="M4 11.5C45 5.5 130 4.5 176 9.5C155 13.5 55 15.5 2 14.5C1 13.5 2 12 4 11.5Z"
                   fill="currentColor" />
@@ -254,19 +274,19 @@ onUnmounted(() => {
       </nav>
 
       <p v-if="categoryError" class="inline-error" role="status">{{ categoryError }}</p>
-      <p v-else class="result-count">{{ totalElements }} sản phẩm</p>
+      <p v-else class="result-count">{{ t('products.count', { count: totalElements }) }}</p>
 
       <div v-if="loading" class="state-message" role="status">
-        Đang tải sản phẩm...
+        {{ t('products.loading') }}
       </div>
 
       <div v-else-if="error" class="state-message error-message" role="alert">
         <p>{{ error }}</p>
-        <button class="retry-button" type="button" @click="retry">Thử lại</button>
+        <button class="retry-button" type="button" @click="retry">{{ t('common.retry') }}</button>
       </div>
 
       <div v-else-if="products.length === 0" class="state-message">
-        Chưa có sản phẩm phù hợp.
+        {{ t('products.empty') }}
       </div>
 
       <div v-else class="product-grid">
@@ -274,7 +294,7 @@ onUnmounted(() => {
           <router-link class="product-thumb"
             :to="{ name: 'product-detail2', params: { slug: product.slug || String(product.id) } }">
             <img v-if="product.thumbnailUrl && !failedImageIds.includes(product.id)" :src="product.thumbnailUrl"
-              :alt="product.name" class="product-thumb-img" loading="lazy"
+              :alt="productName(product)" class="product-thumb-img" loading="lazy"
               @error="handleThumbnailError($event, product)">
             <span v-else class="image-placeholder" aria-hidden="true">Châu Giang</span>
           </router-link>
@@ -285,14 +305,11 @@ onUnmounted(() => {
                 class="product-title"
                 :to="{ name: 'product-detail2', params: { slug: product.slug || String(product.id) } }"
               >
-                {{ product.name }}
+                {{ productName(product) }}
               </router-link>
             </h2>
             <p v-if="primaryCategory(product)" class="product-category-label">
               {{ categoryName(primaryCategory(product)) }}
-              <span v-if="categoryNameEn(primaryCategory(product))">
-                / {{ categoryNameEn(primaryCategory(product)) }}
-              </span>
             </p>
             <p v-if="product.volume" class="product-volume">
               {{ product.volume }}
@@ -301,13 +318,13 @@ onUnmounted(() => {
         </article>
       </div>
 
-      <nav v-if="totalPages > 1 && !loading && !error" class="pagination" aria-label="Phân trang sản phẩm">
+      <nav v-if="totalPages > 1 && !loading && !error" class="pagination" :aria-label="t('products.pagination')">
         <button type="button" :disabled="page === 0" @click="page -= 1">
-          Trang trước
+          {{ t('common.previous') }}
         </button>
-        <span>Trang {{ page + 1 }} / {{ totalPages }}</span>
+        <span>{{ t('common.page') }} {{ page + 1 }} / {{ totalPages }}</span>
         <button type="button" :disabled="page + 1 >= totalPages" @click="page += 1">
-          Trang sau
+          {{ t('common.next') }}
         </button>
       </nav>
     </div>
@@ -315,6 +332,7 @@ onUnmounted(() => {
     <!-- <footerproduct /> -->
     <footerproductAPV />
     <steps6makeit/>
+    <ContactBackground/>
   </section>
 </template>
 

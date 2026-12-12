@@ -10,6 +10,9 @@ import oemodm from '../../../assets/social image - square/oemodm.png'
 import ourProducts from '../../../assets/services/service4.png'
 import SlideCertificate from '../../certificates/components/SlideCertificate.vue'
 import ContactViewHome from '../../home/components/ContactBackground.vue'
+import { useI18n } from 'vue-i18n'
+
+const { t } = useI18n()
 
 
 interface WhyChooseItem {
@@ -87,36 +90,15 @@ const whyChooseItems: WhyChooseItem[] = [
 <template>
   <div class="cg-about-overview">
     <!-- Hero Banner 3 lớp -->
-    <div class="cg-breadcrumb-bar py-3 mb-4 mb-lg-5">
-      <div class="container">
-        <nav aria-label="breadcrumb">
-          <ol class="breadcrumb mb-0 small fw-medium">
-            <li class="breadcrumb-item">
-              <router-link to="/" class="cg-crumb-link">Home</router-link>
-            </li>
-            <li class="breadcrumb-item">
-              <router-link to="/about" class="cg-crumb-link">About Us</router-link>
-            </li>
-            <li class="breadcrumb-item active text-success fw-semibold" aria-current="page">Who We Are
-
-            </li>
-          </ol>
-        </nav>
-      </div>
-    </div>
     <section class="hero-banner">
       <!-- Lớp 1: Ảnh nền biển, đồi và 2 cây dừa hai bên -->
       <img :src="bgImage" alt="Chau Giang Background" class="hero-bg" />
 
       <!-- Lớp 2: Nội dung chữ ở khoảng trống bầu trời phía trên -->
       <div class="hero-content">
-        <h1>Our family</h1>
+        <h1>{{ t('about.family') }}</h1>
         <p>
-          Chau Giang Food Processing Trade Company was established in 1990, is an enterprise with over
-          35 years of experience in the industry of producing all kinds of domestic and international
-          branded beverage products. Currently, Chau Giang has been expanding production lines,
-          continuing to improve production processes to meet international standards to promote exports
-          to markets around the world, ensuring standards in terms of design, product quality and price.
+          {{ t('about.familyIntro') }}
         </p>
       </div>
 
@@ -129,11 +111,9 @@ const whyChooseItems: WhyChooseItem[] = [
     <section class="story-section">
       <div class="container pt-5 pb-4">
         <div class="products-text-block text-center mx-auto">
-          <h2 class="section-title mb-3">Our Products</h2>
+          <h2 class="section-title mb-3">{{ t('about.products') }}</h2>
           <p class="mb-0">
-            With more than 35 years of leading in the Food and Beverage industry, COCONUT WATER,
-            BROWN RICE MILK, SOYA MILK, GREEN BEAN MILK, OAT MILK, NATURAL FRUIT JUICE, ALOE VERA,
-            and ENERGY DRINK are our best selling products in both domestic and international markets.
+            {{ t('about.productsIntro') }}
           </p>
         </div>
       </div>
@@ -145,7 +125,7 @@ const whyChooseItems: WhyChooseItem[] = [
 
     <section class="story-section certifications-section">
       <div class="container py-5">
-        <h2 class="section-title text-center">Certifications</h2>
+        <h2 class="section-title text-center">{{ t('about.certifications') }}</h2>
         <p class="certifications-copy">
         </p>
         <SlideCertificate />
@@ -168,25 +148,15 @@ const whyChooseItems: WhyChooseItem[] = [
             </div>
           </div>
           <div>
-            <h2 class="section-title">Our Factory</h2>
+            <h2 class="section-title">{{ t('about.factory') }}</h2>
             <p>
-              In order to meet international standards and the needs of the market, Chau Giang Co.,
-              always prioritizes improving modern equipment and machines. Currently, Chau Giang's
-              factory is producing with full of automatically can filling lines and PET plastic bottles,
-              which can meet all types of products from hot to cold filling.
+              {{ t('about.factoryIntro1') }}
             </p>
             <p>
-              Besides, Chau Giang also invests in a chain of labeling and packaging systems for the purpose
-              of committing to delivery and output for customers on time. In addition, Chau Giang Company
-              has full departments from the R&D department, Accountant offices, warehouse systems, and
-              other departments.
+              {{ t('about.factoryIntro2') }}
             </p>
             <p>
-              In addition to expanding and developing production lines according to international standards,
-              Chau Giang Co., always focuses on the enhancement and training of high-quality human resources
-              through careful selection, creating chances to experience the best environment, being guided in
-              working specifically and clearly to maximize personal capacity, thereby optimizing collective
-              strength.
+              {{ t('about.factoryIntro3') }}
             </p>
           </div>
         </div>
@@ -197,7 +167,7 @@ const whyChooseItems: WhyChooseItem[] = [
     <section class="content-section py-5">
       <div class="container py-2 py-lg-4">
         <div class="text-center mb-5">
-          <h2 class="section-title mb-2">Why choose us ?</h2>
+          <h2 class="section-title mb-2">{{ t('about.why') }}</h2>
         </div>
 
         <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-5 g-4">
@@ -206,7 +176,13 @@ const whyChooseItems: WhyChooseItem[] = [
               <div class="why-icon-wrap mx-auto mb-3">
                 <img :src="item.icon" :alt="item.alt" class="why-icon-img" />
               </div>
-              <h3 class="why-card-title mb-2">{{ item.title }}</h3>
+              <h3 class="why-card-title mb-2">
+                {{ item.title === 'HIGH QUALITY' ? t('about.quality')
+                  : item.title === 'FAST DELIVERY' ? t('about.delivery')
+                  : item.title === 'FLEXIBLE PACKAGING' ? t('about.packaging')
+                  : item.title === 'FREE SAMPLE' ? t('about.sample')
+                  : t('about.oem') }}
+              </h3>
               <!-- <p class="why-card-desc">{{ item.subtitle }}</p> -->
             </div>
           </div>

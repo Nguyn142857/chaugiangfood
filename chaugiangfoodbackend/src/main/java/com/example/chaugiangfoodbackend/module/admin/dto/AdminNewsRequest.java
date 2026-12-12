@@ -16,6 +16,7 @@ public record AdminNewsRequest(
         String contentEn,
         @Size(max = 500) String imageUrl,
         @Size(max = 500) String videoUrl,
+        Long newsCategoryId,
         @NotNull NewsEventType eventType,
         @NotNull NewsStatus status,
         boolean featured

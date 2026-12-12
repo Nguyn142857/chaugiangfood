@@ -1,10 +1,9 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted, nextTick } from 'vue'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import FlagVi from './FlagVi.vue'
 import FlagEn from './FlagEn.vue'
 import FlagCn from './FlagCn.vue'
-import { translateDocument, translationError, type GoogleTranslateLanguage } from '../../utils/googleTranslate'
 
 type LangCode = 'vi' | 'en' | 'cn'
 
@@ -19,8 +18,8 @@ const isOpen = ref(false)
 const wrapperRef = ref<HTMLElement | null>(null)
 
 const languages: LangItem[] = [
-  { code: 'vi', label: 'Tiếng Việt', short: 'VI' },
   { code: 'en', label: 'English', short: 'EN' },
+  { code: 'vi', label: 'Tiếng Việt', short: 'VI' },
   { code: 'cn', label: '中文', short: 'CN' }
 ]
 
@@ -28,18 +27,10 @@ const currentLang = computed<LangItem>(() => {
   return languages.find((item) => item.code === locale.value) || languages[0]
 })
 
-const googleLanguage: Record<LangCode, GoogleTranslateLanguage> = {
-  vi: 'vi',
-  en: 'en',
-  cn: 'zh-CN'
-}
-
-const selectLang = async (code: LangCode) => {
+const selectLang = (code: LangCode) => {
   locale.value = code
   localStorage.setItem('lang', code)
   isOpen.value = false
-  await nextTick()
-  await translateDocument(googleLanguage[code])
 }
 
 const handleClickOutside = (event: MouseEvent) => {
@@ -50,7 +41,6 @@ const handleClickOutside = (event: MouseEvent) => {
 
 onMounted(() => {
   document.addEventListener('click', handleClickOutside)
-  void nextTick(() => translateDocument(googleLanguage[currentLang.value.code]))
 })
 onUnmounted(() => document.removeEventListener('click', handleClickOutside))
 </script>
@@ -74,9 +64,6 @@ onUnmounted(() => document.removeEventListener('click', handleClickOutside))
 
     <!-- Danh sách cờ xổ xuống -->
     <ul class="cg-lang-menu shadow-sm" :class="{ 'is-open': isOpen }">
-      <li v-if="translationError" class="cg-translation-error" role="status">
-        {{ translationError }}
-      </li>
       <li v-for="lang in languages" :key="lang.code" class="cg-lang-item">
         <button
           type="button"
@@ -149,14 +136,6 @@ onUnmounted(() => document.removeEventListener('click', handleClickOutside))
 
 .cg-lang-item {
   list-style: none;
-}
-
-.cg-translation-error {
-  max-width: 260px;
-  padding: 8px 10px;
-  color: #a4262c;
-  font-size: 0.8rem;
-  line-height: 1.4;
 }
 
 .cg-lang-option {

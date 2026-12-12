@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
 import bgImage from '../../../assets/social image - square/caydua.png'
 import _35th from '../../../assets/social image - square/35thanni.png'
 import chainuoc from '../../../assets/social image - square/chainuoc.png'
@@ -9,6 +10,8 @@ import oemodm from '../../../assets/social image - square/oemodm.png'
 import CredentialBook from '../../certificates/components/Certificate.vue'
 
 import ContactViewHome from '../../home/components/ContactBackground.vue'
+
+const { t } = useI18n()
 
 interface WhyChooseItem {
   title: string
@@ -61,12 +64,9 @@ const whyChooseItems: WhyChooseItem[] = [
       <!-- Lớp 2: Nội dung chữ ở khoảng trống bầu trời phía trên -->
        
       <div class="hero-content">
-        <h1>Chau Giang Food Processing Trade</h1>
+        <h1>{{ t('about.title') }}</h1>
         <p>
-          Established in 1990, Chau Giang Food Processing Trade Company, with more than 35 years
-          of experience, is currently expanding its cutting-edge production line system and fostering
-          its growth into international markets, while continuously delivering the highest level of
-          customer service to meet product quality and global demand.
+          {{ t('about.intro') }}
         </p>
       </div>
 
@@ -80,7 +80,7 @@ const whyChooseItems: WhyChooseItem[] = [
     <section class="content-section py-5">
       <div class="container py-2 py-lg-4">
         <div class="text-center mb-5">
-          <h2 class="section-title mb-2">Why choose us ?</h2>
+          <h2 class="section-title mb-2">{{ t('about.why') }}</h2>
         </div>
 
         <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-5 g-4">
@@ -89,7 +89,13 @@ const whyChooseItems: WhyChooseItem[] = [
               <div class="why-icon-wrap mx-auto mb-3">
                 <img :src="item.icon" :alt="item.alt" class="why-icon-img" />
               </div>
-              <h3 class="why-card-title mb-2">{{ item.title }}</h3>
+              <h3 class="why-card-title mb-2">
+                {{ item.title === 'FREE SAMPLE' ? t('about.sample')
+                  : item.title === 'OEM - ODM' ? t('about.oem')
+                  : item.title === 'FREE LABEL DESIGN' ? t('about.design')
+                  : item.title === 'HIGH QUALITY' ? t('about.quality')
+                  : t('about.delivery') }}
+              </h3>
             </div>
           </div>
         </div>

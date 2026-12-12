@@ -52,6 +52,18 @@ public class News {
     @Column(name = "video_url", length = 500)
     private String videoUrl;
 
+    @Column(name = "seo_title", length = 255)
+    private String seoTitle;
+
+    @Column(name = "seo_title_en", length = 255)
+    private String seoTitleEn;
+
+    @Column(name = "seo_description", length = 500)
+    private String seoDescription;
+
+    @Column(name = "seo_description_en", length = 500)
+    private String seoDescriptionEn;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "event_type", nullable = false, length = 10)
     private NewsEventType eventType = NewsEventType.NEWS;

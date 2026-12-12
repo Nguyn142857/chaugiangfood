@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, reactive, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import product1 from '../../../assets/1.jpg'
 import product2 from '../../../assets/2.jpg'
 import product3 from '../../../assets/3.jpg'
@@ -21,6 +22,7 @@ import directorImage from '../../../assets/social image - square/cô Tứ.jpg'
 import SlideBanner from '../components/Slidesbanner.vue'
 
 const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '')
+const { t } = useI18n()
 
 const categories = [
   'All Products',
@@ -70,12 +72,12 @@ const filteredProducts = computed(() =>
     : featuredProducts.filter((product) => product.category === selectedCategory.value)
 )
 
-const stats = [
-  { value: '35+', label: 'Years of experience' },
-  { value: '4+', label: 'Modern factories' },
-  { value: '50+', label: 'Export markets' },
-  { value: '100+', label: 'Global brands' }
-]
+const stats = computed(() => [
+  { value: '35+', label: t('home.experience') },
+  { value: '4+', label: t('home.factories') },
+  { value: '50+', label: t('home.markets') },
+  { value: '100+', label: t('home.brands') }
+])
 
 interface ContactForm {
   fullName: string
@@ -191,15 +193,14 @@ async function handleSubmit() {
   <main class="home-page">
     <SlideBanner />
 
-    <section class="intro-strip" aria-label="Company highlights">
+    <section class="intro-strip" :aria-label="t('home.highlights')">
       <div class="container">
         <div class="intro-grid">
           <div class="intro-copy">
-            <span class="eyebrow">Vietnamese beverage manufacturing</span>
-            <h1>From tropical ingredients to trusted global products.</h1>
+            <span class="eyebrow">{{ t('home.eyebrow') }}</span>
+            <h1>{{ t('home.title') }}</h1>
             <p>
-              Chau Giang delivers flexible OEM and ODM solutions with reliable production,
-              modern facilities and a strong commitment to quality.
+              {{ t('home.intro') }}
             </p>
 
             <div class="stats-grid">
@@ -210,8 +211,8 @@ async function handleSubmit() {
             </div>
 
             <div class="intro-actions">
-              <a href="#featured-products" class="primary-button">Explore products</a>
-              <a href="#contact-section" class="text-link">Start an inquiry <span>→</span></a>
+              <a href="#featured-products" class="primary-button">{{ t('home.explore') }}</a>
+              <a href="#contact-section" class="text-link">{{ t('home.inquiry') }} <span>→</span></a>
             </div>
           </div>
         </div>
@@ -222,8 +223,8 @@ async function handleSubmit() {
       <div class="container">
         <div class="section-heading">
           <div>
-            <span class="eyebrow">Our products</span>
-            <h2>Flavors made for every market</h2>
+            <span class="eyebrow">{{ t('home.ourProducts') }}</span>
+            <h2>{{ t('home.flavors') }}</h2>
           </div>
         </div>
 
@@ -257,24 +258,22 @@ async function handleSubmit() {
           </div>
 
           <div class="about-copy">
-            <span class="eyebrow light">About Chau Giang</span>
-            <h2>Built on experience. Designed for global growth.</h2>
+            <span class="eyebrow light">{{ t('home.about') }}</span>
+            <h2>{{ t('home.aboutTitle') }}</h2>
             <p>
-              Established in 1990, Chau Giang Food Processing Trade Company continues to invest in
-              modern production lines, international standards and long-term partnerships.
+              {{ t('home.aboutP1') }}
             </p>
             <p>
-              Our team combines practical manufacturing expertise with flexible R&amp;D, packaging and
-              private-label services to help customers launch products with confidence.
+              {{ t('home.aboutP2') }}
             </p>
 
             <div class="feature-list">
-              <span>Modern filling lines</span>
-              <span>Flexible packaging</span>
-              <span>International quality standards</span>
+              <span>{{ t('home.filling') }}</span>
+              <span>{{ t('home.packaging') }}</span>
+              <span>{{ t('home.standards') }}</span>
             </div>
 
-            <a href="/company-profile" class="text-link light-link">Discover our company <span>→</span></a>
+            <a href="/company-profile" class="text-link light-link">{{ t('home.discover') }} <span>→</span></a>
           </div>
         </div>
       </div>
@@ -282,23 +281,13 @@ async function handleSubmit() {
       <div class="container">
         <div class="director-card">
           <div class="director-copy">
-            <span class="eyebrow light">Founder and Director</span>
+            <span class="eyebrow light">{{ t('home.founder') }}</span>
             <h2>Mrs. Le Thi Tu</h2>
-            <p>
-              Born in 1955, Ms. Le Thi Tu built her career in manufacturing. Drawing on the experience she gained over
-              the years, she founded the Chau Giang factory in 1990, and it has been in continuous operation ever since.
-            </p>
-            <p>
-              Under her leadership, Chau Giang has grown into an OEM and ODM beverage manufacturing partner with 4+
-              factories, serving customers in 50+ countries and working with 100+ global brands.
-            </p>
-            <p>
-              Her guiding goal is a life of "prosperity and happiness" (Ấm no - Hạnh phúc) for every employee and
-              worker, which she regards as the foundation of the company's success today. She firmly believes that trust
-              comes first in this business.
-            </p>
+            <p>{{ t('about.founderP1') }}</p>
+            <p>{{ t('about.founderP2') }}</p>
+            <p>{{ t('about.founderP3') }}</p>
             <blockquote>
-              “Trust is built on reliability, transparency and responsibility to every partner.”
+              “{{ t('home.founderQuote') }}”
             </blockquote>
           </div>
 
@@ -321,24 +310,23 @@ async function handleSubmit() {
       <div class="contact-background" :style="{ backgroundImage: `url(${contactBackground})` }"></div>
       <div class="container contact-container">
         <div class="contact-copy">
-          <span class="eyebrow light">Let’s work together</span>
-          <h2>Have a beverage idea?</h2>
+          <span class="eyebrow light">{{ t('home.work') }}</span>
+          <h2>{{ t('home.idea') }}</h2>
           <p>
-            Tell us what you need and our team will help you explore the right formula,
-            packaging and production solution.
+            {{ t('home.ideaText') }}
           </p>
         </div>
 
         <form class="contact-form" @submit.prevent="handleSubmit" novalidate>
           <div class="form-row">
             <label for="home-contact-fullname">
-              <span>Full Name <strong class="required">*</strong></span>
+              <span>{{ t('contact.fullName') }} <strong class="required">*</strong></span>
               <input id="home-contact-fullname" v-model="form.fullName" type="text" placeholder="Enter your name"
                 maxlength="255" autocomplete="name" required />
             </label>
 
             <label for="home-contact-company">
-              <span>Company / Brand Name</span>
+              <span>{{ t('contact.companyName') }}</span>
               <input id="home-contact-company" v-model="form.companyName" type="text"
                 placeholder="Enter your company name" />
             </label>
@@ -346,20 +334,20 @@ async function handleSubmit() {
 
           <div class="form-row">
             <label for="home-contact-email">
-              <span>Email Address <strong class="required">*</strong></span>
+              <span>{{ t('contact.email') }} <strong class="required">*</strong></span>
               <input id="home-contact-email" v-model="form.email" type="email" placeholder="name@company.com"
                 maxlength="190" autocomplete="email" required />
             </label>
 
             <label for="home-contact-phone">
-              <span>Phone / WhatsApp <strong class="required">*</strong></span>
+              <span>{{ t('contact.phone') }} <strong class="required">*</strong></span>
               <input id="home-contact-phone" v-model="form.phone" type="tel" placeholder="+1 234 567 890" maxlength="25"
                 autocomplete="tel" required />
             </label>
           </div>
 
           <label for="home-contact-inquiry">
-            <span>Inquiry Type</span>
+            <span>{{ t('contact.inquiryType') }}</span>
             <select id="home-contact-inquiry" v-model="form.inquiryType">
               <option value="OEM / ODM Private Label">OEM / ODM Private Label</option>
               <option value="Wholesale & Bulk Distribution">Wholesale &amp; Bulk Distribution</option>
@@ -369,7 +357,7 @@ async function handleSubmit() {
           </label>
 
           <label for="home-contact-message">
-            <span>Message <strong class="required">*</strong></span>
+            <span>{{ t('contact.message') }} <strong class="required">*</strong></span>
             <textarea id="home-contact-message" v-model="form.message" rows="5" placeholder="Tell us about your project"
               required></textarea>
           </label>
@@ -378,11 +366,11 @@ async function handleSubmit() {
             {{ errorMessage }}
           </p>
           <p v-if="submitted" class="form-feedback success-feedback" role="status">
-            Đã gửi thành công. Mã liên hệ của bạn là #{{ submissionId }}. Bộ phận kinh doanh sẽ sớm liên hệ.
+            {{ t('contact.success', { id: submissionId }) }}
           </p>
 
           <button type="submit" :disabled="submitting">
-            {{ submitting ? 'Sending...' : 'Send Inquiry' }}
+            {{ submitting ? t('contact.sending') : t('contact.send') }}
           </button>
         </form>
       </div>
@@ -399,7 +387,7 @@ async function handleSubmit() {
   --ink: #173225;
   --body-copy: #354c40;
   --muted: #587063;
-  --paper: #f6f8f3;
+  --paper: #fff;
   color: var(--body-copy);
   background: #ffffff;
 }
@@ -679,7 +667,6 @@ async function handleSubmit() {
   aspect-ratio: 4 / 3;
 }
 
-/* Khung 1: About Chau Giang (nền xanh nhạt dịu) */
 .about-copy {
   height: 100%;
   display: flex;
@@ -700,11 +687,23 @@ async function handleSubmit() {
   color: var(--lime-dark);
 }
 
-.about-copy h2,
-.director-copy h2 {
+.director-copy .eyebrow.light {
+  font-size: 1.4rem;
+}
+
+.about-copy h2 {
   margin: 12px 0 20px;
   color: var(--green);
   font-size: clamp(2.2rem, 4vw, 3.8rem);
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+}
+
+.director-copy h2 {
+  margin: 14px 0 24px;
+  color: var(--green);
+  font-size: clamp(2.6rem, 4.6vw, 4.4rem);
   font-weight: 800;
   line-height: 1.12;
   letter-spacing: -0.035em;
@@ -752,7 +751,6 @@ async function handleSubmit() {
   border: 0;
 }
 
-/* Khung 2: Founder & Director (2 khung tách rời bằng nhau) */
 .director-card {
   margin-top: 72px;
   display: grid;
@@ -769,7 +767,7 @@ async function handleSubmit() {
   justify-content: center;
   align-items: center;
   text-align: center;
-  padding: clamp(36px, 6vw, 72px);
+  padding: clamp(40px, 6vw, 78px);
   border-radius: 28px;
   background: rgba(140, 197, 64, 0.3);
   border: 1px solid #cce3d3;
@@ -794,20 +792,21 @@ async function handleSubmit() {
 
 .director-copy p {
   width: 100%;
-  max-width: 700px;
-  margin: 0 auto 16px;
+  max-width: 740px;
+  margin: 0 auto 18px;
   color: var(--body-copy);
-  font-size: 1.08rem;
-  line-height: 1.75;
+  font-size: clamp(1.15rem, 1.35vw, 1.32rem);
+  line-height: 1.82;
 }
 
 .director-copy blockquote {
-  max-width: 700px;
-  margin: 24px auto 0;
+  max-width: 740px;
+  margin: 26px auto 0;
   padding: 0;
   border-left: 0;
   color: var(--green);
-  font-size: 1.15rem;
+  font-size: clamp(1.25rem, 1.5vw, 1.45rem);
+  line-height: 1.65;
   font-weight: 700;
   font-style: italic;
 }

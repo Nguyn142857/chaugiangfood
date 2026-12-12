@@ -2,11 +2,13 @@
 import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 import AdminApplicationDetailModal from '../components/AdminApplicationDetailModal.vue'
 import AdminArticleEditorModal from '../components/AdminArticleEditorModal.vue'
+import AdminCategoryEditorModal from '../components/AdminCategoryEditorModal.vue'
 import AdminContactDetailModal from '../components/AdminContactDetailModal.vue'
 import AdminCvPreviewModal from '../components/AdminCvPreviewModal.vue'
 import AdminProductEditorModal from '../components/AdminProductEditorModal.vue'
 import AdminRecruitmentEditorModal from '../components/AdminRecruitmentEditorModal.vue'
 import AdminApplicationsPage from '../pages/AdminApplicationsPage.vue'
+import AdminCategoriesPage from '../pages/AdminCategoriesPage.vue'
 import AdminContactsPage from '../pages/AdminContactsPage.vue'
 import AdminNewsPage from '../pages/AdminNewsPage.vue'
 import AdminOverviewPage from '../pages/AdminOverviewPage.vue'
@@ -14,6 +16,7 @@ import AdminProductsPage from '../pages/AdminProductsPage.vue'
 import AdminRecruitmentsPage from '../pages/AdminRecruitmentsPage.vue'
 import type {
   Applicant,
+  AdminCategory,
   Article,
   ApplicationStatus,
   Contact,
@@ -30,6 +33,7 @@ import type {
 import type {
   ApplicationReviewForm,
   ArticleEditorForm,
+  CategoryEditorForm,
   ContactReviewForm,
   ProductEditorForm,
   ProductCategoryEditorForm,
@@ -63,6 +67,8 @@ const products = ref<Product[]>([])
 const productCategoryOptions = ref<ProductCategoryOption[]>([])
 const productCategoryFilter = ref<number | null>(null)
 const articles = ref<Article[]>([])
+const productCategories = ref<AdminCategory[]>([])
+const newsCategories = ref<AdminCategory[]>([])
 const recruitments = ref<Recruitment[]>([])
 const applicants = ref<Applicant[]>([])
 const contacts = ref<Contact[]>([])
@@ -70,13 +76,16 @@ const contacts = ref<Contact[]>([])
 const sectionLabels: Record<Section, string> = {
   overview: 'Tổng quan',
   products: 'Sản phẩm',
+  'product-categories': 'Danh mục sản phẩm',
   news: 'Bài viết',
+  'news-categories': 'Danh mục bài viết',
   recruitments: 'Tuyển dụng',
   applications: 'Hồ sơ ứng tuyển',
   contacts: 'Phản hồi khách hàng'
 }
 const sections: Section[] = [
-  'overview', 'products', 'news', 'recruitments', 'applications', 'contacts'
+  'overview', 'products', 'product-categories', 'news', 'news-categories',
+  'recruitments', 'applications', 'contacts'
 ]
 
 const productForm = reactive<ProductEditorForm>({
@@ -121,9 +130,22 @@ const articleForm = reactive<ArticleEditorForm>({
   contentEn: '',
   imageUrl: '',
   videoUrl: '',
+  newsCategoryId: '',
   eventType: 'NEWS' as 'NEWS' | 'EVENT',
   status: 'DRAFT' as NewsStatus,
   featured: false
+})
+
+const categoryForm = reactive<CategoryEditorForm>({
+  id: 0,
+  name: '',
+  nameEn: '',
+  slug: '',
+  description: '',
+  descriptionEn: '',
+  imageUrl: '',
+  sortOrder: '0',
+  active: true
 })
 
 const recruitmentForm = reactive<RecruitmentEditorForm>({
@@ -157,7 +179,8 @@ const contactForm = reactive<ContactReviewForm>({
   responseNote: ''
 })
 
-const editor = ref<'product' | 'article' | 'recruitment' | null>(null)
+const editor = ref<'product' | 'article' | 'category' | 'recruitment' | null>(null)
+const categoryEditorKind = ref<'product' | 'news'>('product')
 const selectedApplicant = ref<Applicant | null>(null)
 const selectedRecruitment = computed(() =>
   recruitments.value.find((item) => item.id === selectedApplicant.value?.recruitmentId) || null
@@ -187,6 +210,9 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   if (response.status === 401) {
     logout()
     throw new Error('Phiên đăng nhập không hợp lệ hoặc đã hết hạn. Vui lòng đăng nhập lại.')
+  }
+  if (response.status === 403) {
+    throw new Error('Tài khoản đã đăng nhập nhưng chưa được cấp quyền quản trị. Hãy đăng xuất và dùng tài khoản có role ADMIN hoặc SUPER_ADMIN.')
   }
   if (!response.ok) {
     const body = await response.text()
@@ -251,11 +277,18 @@ async function loadSection(section: Section, page = 0) {
       products.value = result.content
       totalPages.value = result.totalPages
       totalElements.value = result.totalElements
+    } else if (section === 'product-categories') {
+      productCategories.value = await request<AdminCategory[]>('/api/admin/product-categories')
+      totalElements.value = productCategories.value.length
     } else if (section === 'news') {
+      newsCategories.value = await request<AdminCategory[]>('/api/admin/news-categories')
       const result = await request<PageResult<Article>>(`/api/admin/news?page=${page}&size=${PAGE_SIZE}`)
       articles.value = result.content
       totalPages.value = result.totalPages
       totalElements.value = result.totalElements
+    } else if (section === 'news-categories') {
+      newsCategories.value = await request<AdminCategory[]>('/api/admin/news-categories')
+      totalElements.value = newsCategories.value.length
     } else if (section === 'recruitments') {
       const result = await request<PageResult<Recruitment>>(`/api/admin/recruitments?page=${page}&size=${PAGE_SIZE}`)
       recruitments.value = result.content
@@ -415,10 +448,94 @@ async function deleteProduct(item: Product) {
   }
 }
 
+function resetCategoryForm() {
+    Object.assign(categoryForm, {
+      id: 0,
+      name: '',
+      nameEn: '',
+      slug: '',
+      description: '',
+      descriptionEn: '',
+      imageUrl: '',
+      sortOrder: '0',
+      active: true
+    })
+}
+
+function openNewCategory(kind: 'product' | 'news') {
+    categoryEditorKind.value = kind
+    resetCategoryForm()
+    editor.value = 'category'
+}
+
+function editCategory(kind: 'product' | 'news', item: AdminCategory) {
+    categoryEditorKind.value = kind
+    Object.assign(categoryForm, {
+      id: item.id,
+      name: item.name,
+      nameEn: item.nameEn || '',
+      slug: item.slug,
+      description: item.description || '',
+      descriptionEn: item.descriptionEn || '',
+      imageUrl: item.imageUrl || '',
+      sortOrder: String(item.sortOrder),
+      active: item.active
+    })
+    editor.value = 'category'
+}
+
+async function saveCategory() {
+    errorMessage.value = ''
+    try {
+      const basePath = categoryEditorKind.value === 'product'
+        ? '/api/admin/product-categories'
+        : '/api/admin/news-categories'
+      const body = {
+        name: categoryForm.name.trim(),
+        nameEn: categoryForm.nameEn.trim() || null,
+        slug: categoryForm.slug.trim(),
+        description: categoryForm.description.trim() || null,
+        descriptionEn: categoryForm.descriptionEn.trim() || null,
+        imageUrl: categoryEditorKind.value === 'product'
+          ? categoryForm.imageUrl.trim() || null
+          : null,
+        sortOrder: Number(categoryForm.sortOrder),
+        active: categoryForm.active
+      }
+      const path = categoryForm.id ? `${basePath}/${categoryForm.id}` : basePath
+      await request(path, {
+        method: categoryForm.id ? 'PUT' : 'POST',
+        body: JSON.stringify(body)
+      })
+      editor.value = null
+      successMessage.value = 'Đã lưu danh mục.'
+      await loadSection(categoryEditorKind.value === 'product'
+        ? 'product-categories'
+        : 'news-categories')
+    } catch (error) {
+      errorMessage.value = error instanceof Error ? error.message : 'Không thể lưu danh mục.'
+    }
+}
+
+async function deleteCategory(kind: 'product' | 'news', item: AdminCategory) {
+    if (!window.confirm(`Xóa danh mục "${item.name}"?`)) return
+    try {
+      const basePath = kind === 'product'
+        ? '/api/admin/product-categories'
+        : '/api/admin/news-categories'
+      await request(`${basePath}/${item.id}`, { method: 'DELETE' })
+      successMessage.value = 'Đã xóa danh mục.'
+      await loadSection(kind === 'product' ? 'product-categories' : 'news-categories')
+    } catch (error) {
+      errorMessage.value = error instanceof Error ? error.message : 'Không thể xóa danh mục.'
+  }
+}
+
 function resetArticleForm() {
   Object.assign(articleForm, {
     id: 0, title: '', titleEn: '', slug: '', summary: '', summaryEn: '', content: '',
-    contentEn: '', imageUrl: '', videoUrl: '', eventType: 'NEWS', status: 'DRAFT', featured: false
+    contentEn: '', imageUrl: '', videoUrl: '', newsCategoryId: '',
+    eventType: 'NEWS', status: 'DRAFT', featured: false
   })
 }
 
@@ -432,6 +549,7 @@ function editArticle(item: Article) {
     id: item.id, title: item.title, titleEn: item.titleEn || '', slug: item.slug,
     summary: item.summary || '', summaryEn: item.summaryEn || '', content: item.content,
     contentEn: item.contentEn || '', imageUrl: item.imageUrl || '', videoUrl: item.videoUrl || '',
+    newsCategoryId: item.newsCategoryId == null ? '' : String(item.newsCategoryId),
     eventType: item.eventType, status: item.status, featured: item.featured
   })
   editor.value = 'article'
@@ -455,6 +573,7 @@ async function saveArticle() {
       contentEn: articleForm.contentEn.trim() || null,
       imageUrl: articleForm.imageUrl.trim() || null,
       videoUrl: articleForm.videoUrl.trim() || null,
+      newsCategoryId: articleForm.newsCategoryId ? Number(articleForm.newsCategoryId) : null,
       eventType: articleForm.eventType,
       status: articleForm.status,
       featured: articleForm.featured
@@ -759,10 +878,18 @@ onBeforeUnmount(closeCvPreview)
         :total-elements="totalElements" :current-page="currentPage" :total-pages="totalPages" @add="openNewProduct"
         @edit="editProduct" @delete="deleteProduct" @refresh="loadSection('products')"
         @page-change="loadSection('products', $event)" @category-change="filterProductsByCategory" />
+      <AdminCategoriesPage v-else-if="activeSection === 'product-categories'"
+        :items="productCategories" kind="product" :loading="loading"
+        @add="openNewCategory('product')" @edit="editCategory('product', $event)"
+        @delete="deleteCategory('product', $event)" @refresh="loadSection('product-categories')" />
       <AdminNewsPage v-else-if="activeSection === 'news'" :items="articles" :loading="loading"
         :total-elements="totalElements" :current-page="currentPage" :total-pages="totalPages" @add="openNewArticle"
         @edit="editArticle" @archive="deleteArticle" @refresh="loadSection('news')"
         @page-change="loadSection('news', $event)" />
+      <AdminCategoriesPage v-else-if="activeSection === 'news-categories'"
+        :items="newsCategories" kind="news" :loading="loading"
+        @add="openNewCategory('news')" @edit="editCategory('news', $event)"
+        @delete="deleteCategory('news', $event)" @refresh="loadSection('news-categories')" />
       <AdminRecruitmentsPage v-else-if="activeSection === 'recruitments'" :items="recruitments" :loading="loading"
         :total-elements="totalElements" :current-page="currentPage" :total-pages="totalPages" @add="openNewRecruitment"
         @edit="editRecruitment" @close="closeRecruitment" @refresh="loadSection('recruitments')"
@@ -777,8 +904,10 @@ onBeforeUnmount(closeCvPreview)
 
     <AdminProductEditorModal v-if="editor === 'product'" v-model:form="productForm"
       :category-options="productCategoryOptions" @close="editor = null" @save="saveProduct" />
-    <AdminArticleEditorModal v-else-if="editor === 'article'" v-model:form="articleForm" @close="editor = null"
-      @save="saveArticle" />
+    <AdminArticleEditorModal v-else-if="editor === 'article'" v-model:form="articleForm"
+      :category-options="newsCategories" @close="editor = null" @save="saveArticle" />
+    <AdminCategoryEditorModal v-else-if="editor === 'category'" :form="categoryForm"
+      :kind="categoryEditorKind" @close="editor = null" @save="saveCategory" />
     <AdminRecruitmentEditorModal v-else-if="editor === 'recruitment'" v-model:form="recruitmentForm"
       @close="editor = null" @save="saveRecruitment" />
 

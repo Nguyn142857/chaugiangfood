@@ -1,8 +1,11 @@
 <script setup lang="ts">
-import { computed, onUnmounted, ref, watch } from 'vue'
+import { computed, nextTick, onUnmounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
+import { useI18n } from 'vue-i18n'
 import footerproductAPV from '../components/FooterProductAPV.vue'
 import Steps6make from '../components/6StepsMake.vue'
+import { breadcrumbState } from '../../../utils/breadcrumbState'
+import { useStickyMedia } from '../../../utils/stickyMedia'
 
 interface Product {
   id: number
@@ -42,6 +45,7 @@ interface ProductCategory {
 }
 
 const route = useRoute()
+const { locale, t } = useI18n()
 const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '')
 
 function resolveThumbnailUrl(url: string | null) {
@@ -63,10 +67,31 @@ const failedRelatedImageIds = ref<number[]>([])
 const relatedProducts = ref<Product[]>([])
 const relatedLoading = ref(false)
 const relatedError = ref('')
+const detailMediaColumnRef = ref<HTMLElement | null>(null)
+const detailImageRef = ref<HTMLElement | null>(null)
+const { mediaStyle: detailImageStyle, updatePosition: updateStickyMedia } =
+  useStickyMedia(detailMediaColumnRef, detailImageRef)
 let controller: AbortController | null = null
 let relatedController: AbortController | null = null
 
 const slug = computed(() => String(route.params.slug ?? ''))
+
+function updateBreadcrumb(productItem: Product) {
+  const category = productItem.categories?.find((item) => item.isPrimary)
+    || productItem.categories?.[0]
+
+  breadcrumbState.currentLabel = locale.value === 'en' && productItem.nameEn
+    ? productItem.nameEn
+    : productItem.name
+  breadcrumbState.categoryLabel = category
+    ? (locale.value === 'en'
+      ? category.categoryNameEn || category.categoryName || ''
+      : category.categoryName || category.categoryNameEn || '')
+    : ''
+  breadcrumbState.categoryTo = category
+    ? `/products?categoryId=${category.categoryId}`
+    : ''
+}
 
 function categoryLabels(categories?: ProductCategory[]) {
   return (categories || [])
@@ -78,16 +103,16 @@ function categoryLabels(categories?: ProductCategory[]) {
 const detailRows = computed(() => {
   if (!product.value) return []
   return [
-    { label: 'Nhà sản xuất', value: product.value.manufacturer },
-    { label: 'Nguyên liệu', value: product.value.rawMaterials },
-    { label: 'Dung tích / khối lượng', value: product.value.volume },
-    { label: 'Quy cách đóng gói', value: product.value.packingSpecification },
-    { label: 'Chứng nhận an toàn', value: product.value.safetyCertificate },
-    { label: 'Xuất xứ', value: product.value.placeOfOrigin },
-    { label: 'Hạn sử dụng', value: product.value.shelfLife },
-    { label: 'Địa điểm bán', value: product.value.salesLocations },
-    { label: 'Số lượng đặt hàng tối thiểu', value: product.value.moq },
-    { label: 'Điều khoản thanh toán', value: product.value.paymentTerms }
+    { label: t('products.manufacturer'), value: product.value.manufacturer },
+    { label: t('products.rawMaterials'), value: product.value.rawMaterials },
+    { label: t('products.volume'), value: product.value.volume },
+    { label: t('products.packing'), value: product.value.packingSpecification },
+    { label: t('products.safety'), value: product.value.safetyCertificate },
+    { label: t('products.origin'), value: product.value.placeOfOrigin },
+    { label: t('products.shelfLife'), value: product.value.shelfLife },
+    { label: t('products.sales'), value: product.value.salesLocations },
+    { label: t('products.moq'), value: product.value.moq },
+    { label: t('products.payment'), value: product.value.paymentTerms }
   ].filter((item): item is { label: string; value: string } => Boolean(item.value))
 })
 
@@ -155,6 +180,9 @@ async function loadProduct(currentSlug: string) {
   const requestController = new AbortController()
   controller = requestController
   product.value = null
+  breadcrumbState.currentLabel = ''
+  breadcrumbState.categoryLabel = ''
+  breadcrumbState.categoryTo = ''
   loading.value = true
   error.value = ''
   notFound.value = false
@@ -178,6 +206,7 @@ async function loadProduct(currentSlug: string) {
       thumbnailUrl: resolveThumbnailUrl(data.thumbnailUrl)
     }
     product.value = resolvedProduct
+    updateBreadcrumb(resolvedProduct)
     void loadRelatedProducts(resolvedProduct)
   } catch (requestError) {
     if (requestError instanceof DOMException && requestError.name === 'AbortError') return
@@ -202,58 +231,61 @@ watch(
   { immediate: true }
 )
 
+watch(product, () => {
+  void nextTick(updateStickyMedia)
+})
+
 onUnmounted(() => {
   controller?.abort()
   relatedController?.abort()
+  breadcrumbState.currentLabel = ''
+  breadcrumbState.categoryLabel = ''
+  breadcrumbState.categoryTo = ''
 })
 </script>
 
 <template>
   <section class="product-detail-page">
     <div class="detail-container">
-      <nav class="breadcrumbs" aria-label="Điều hướng">
-        <router-link :to="{ name: 'products' }">Sản phẩm</router-link>
-        <span v-if="product" aria-hidden="true">/</span>
-        <span v-if="product" aria-current="page">{{ product.name }}</span>
-      </nav>
-
-      <div v-if="loading" class="detail-state" role="status">Đang tải thông tin sản phẩm...</div>
+      <div v-if="loading" class="detail-state" role="status">{{ t('products.loadingDetail') }}</div>
 
       <div v-else-if="error" class="detail-state error-state" role="alert">
         <p>{{ error }}</p>
-        <button type="button" class="primary-button" @click="retry">Thử lại</button>
+        <button type="button" class="primary-button" @click="retry">{{ t('common.retry') }}</button>
       </div>
 
       <div v-else-if="notFound || !product" class="detail-state">
-        <h1>Không tìm thấy sản phẩm</h1>
-        <p>Sản phẩm có thể đã bị gỡ hoặc đường dẫn không còn hợp lệ.</p>
+        <h1>{{ t('products.notFound') }}</h1>
+        <p>{{ t('products.notFoundText') }}</p>
         <router-link class="primary-button" :to="{ name: 'products' }">
-          Quay lại danh sách sản phẩm
+          {{ t('products.backToProducts') }}
         </router-link>
       </div>
 
       <article v-else class="product-detail">
         <section class="product-overview">
-          <div class="detail-image">
-            <img
-              v-if="product.thumbnailUrl && !mainImageFailed"
-              :src="product.thumbnailUrl"
-              :alt="product.name"
-              @error="handleMainImageError"
-            />
-            <div v-else class="image-placeholder" aria-hidden="true">Châu Giang</div>
-            <span v-if="product.isFeatured" class="featured-badge">Sản phẩm nổi bật</span>
+          <div ref="detailMediaColumnRef" class="detail-media-column">
+            <div ref="detailImageRef" class="detail-image" :style="detailImageStyle">
+              <img
+                v-if="product.thumbnailUrl && !mainImageFailed"
+                :src="product.thumbnailUrl"
+                :alt="locale === 'en' && product.nameEn ? product.nameEn : product.name"
+                @error="handleMainImageError"
+              />
+              <div v-else class="image-placeholder" aria-hidden="true">Châu Giang</div>
+              <span v-if="product.isFeatured" class="featured-badge">{{ t('products.featured') }}</span>
+            </div>
           </div>
 
           <div class="overview-specs-container">
             <div class="overview-specs">
-              <h1>{{ product.name }}</h1>
+              <h1>{{ locale === 'en' && product.nameEn ? product.nameEn : product.name }}</h1>
               <p v-if="categoryLabels(product.categories)" class="product-categories">
                 {{ categoryLabels(product.categories) }}
               </p>
 
               <div v-if="detailRows.length" class="specs-panel">
-                <h2>Thông số chi tiết</h2>
+                <h2>{{ t('products.specs') }}</h2>
                 <dl class="specification-list">
                   <div v-for="row in detailRows" :key="row.label" class="specification-row">
                     <dt class="detail-label">{{ row.label }}</dt>
@@ -263,42 +295,46 @@ onUnmounted(() => {
               </div>
 
               <div class="overview-actions">
-                <router-link class="primary-button" to="/contact">Liên hệ tư vấn</router-link>
+                <router-link class="primary-button" to="/contact">{{ t('common.contactUs') }}</router-link>
               </div>
             </div>
           </div>
         </section>
 
         <section v-if="product.description || product.descriptionEn" class="detail-section">
-          <h2>Thông tin sản phẩm</h2>
-          <p class="long-copy">{{ product.description || product.descriptionEn }}</p>
+          <h2>{{ t('products.info') }}</h2>
+          <p class="long-copy">
+            {{ locale === 'en' && product.descriptionEn ? product.descriptionEn : product.description }}
+          </p>
         </section>
 
         <section v-if="product.sellingPoints || product.sellingPointsEn" class="detail-section">
-          <h2>Điểm nổi bật</h2>
-          <p class="long-copy">{{ product.sellingPoints || product.sellingPointsEn }}</p>
+          <h2>{{ t('products.highlights') }}</h2>
+          <p class="long-copy">
+            {{ locale === 'en' && product.sellingPointsEn ? product.sellingPointsEn : product.sellingPoints }}
+          </p>
         </section>
       </article>
 
       <section v-if="product" class="related-section" aria-labelledby="related-products-heading">
         <div class="related-heading">
           <div>
-            <p class="related-eyebrow">KHÁM PHÁ THÊM</p>
-            <h2 id="related-products-heading">Related products</h2>
+            <p class="related-eyebrow">{{ t('products.exploreMore') }}</p>
+            <h2 id="related-products-heading">{{ t('products.related') }}</h2>
           </div>
           <router-link class="view-all-link" :to="{ name: 'products2' }">
-            Xem tất cả sản phẩm
+            {{ t('products.viewAll') }}
           </router-link>
         </div>
 
         <p v-if="relatedLoading" class="related-state" role="status">
-          Đang tải sản phẩm liên quan...
+          {{ t('products.relatedLoading') }}
         </p>
         <p v-else-if="relatedError" class="related-state related-error" role="alert">
           {{ relatedError }}
         </p>
         <p v-else-if="relatedProducts.length === 0" class="related-state">
-          Chưa có sản phẩm liên quan.
+          {{ t('products.relatedEmpty') }}
         </p>
 
         <div v-else class="related-grid">
@@ -380,9 +416,14 @@ onUnmounted(() => {
   box-shadow: 0 8px 24px rgba(27, 66, 39, 0.06);
 }
 
+.detail-media-column {
+  position: relative;
+  align-self: stretch;
+  min-width: 0;
+}
+
 .detail-image {
-  position: sticky;
-  top: 1.5rem;
+  position: relative;
   align-self: start;
   display: flex;
   align-items: center;
@@ -392,6 +433,7 @@ onUnmounted(() => {
   padding: 1rem;
   overflow: hidden;
   border-radius: 12px;
+  z-index: 1;
 }
 
 .detail-image img {
@@ -701,6 +743,10 @@ onUnmounted(() => {
 @media (max-width: 820px) {
   .product-overview {
     grid-template-columns: 1fr;
+  }
+
+  .detail-media-column {
+    align-self: auto;
   }
 
   .detail-image {

@@ -10,17 +10,30 @@ import org.hibernate.annotations.UpdateTimestamp;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "customers")
+@Table(name = "contact_requests")
 @Getter
 @Setter
 @NoArgsConstructor
-public class Customer {
+public class ContactRequest {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(name = "company_id")
+    private Long companyId;
+
+    @Column(name = "company_contact_id")
+    private Long companyContactId;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "inquiry_type", nullable = false, length = 20)
+    private InquiryType inquiryType = InquiryType.GENERAL;
+
     @Column(name = "full_name", nullable = false)
     private String fullName;
+
+    @Column(name = "company_name")
+    private String companyName;
 
     @Column(nullable = false, length = 25)
     private String phone;
@@ -38,7 +51,7 @@ public class Customer {
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
-    private CustomerStatus status = CustomerStatus.UNANSWERED;
+    private ContactStatus status = ContactStatus.UNANSWERED;
 
     @Column(name = "response_note", columnDefinition = "TEXT")
     private String responseNote;

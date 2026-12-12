@@ -12,6 +12,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
 import java.time.YearMonth;
+import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 
@@ -21,17 +22,90 @@ public class AdminManagementService {
     private final NewsRepository newsRepository;
     private final RecruitmentRepository recruitmentRepository;
     private final RecruitmentApplicationRepository applicationRepository;
-    private final CustomerRepository customerRepository;
+    private final ContactRequestRepository contactRequestRepository;
+    private final CategoryRepository categoryRepository;
+    private final ProductCategoryMappingRepository productCategoryMappingRepository;
+    private final NewsCategoryRepository newsCategoryRepository;
 
     public AdminManagementService(ProductsRepository productsRepository, NewsRepository newsRepository,
                                   RecruitmentRepository recruitmentRepository,
                                   RecruitmentApplicationRepository applicationRepository,
-                                  CustomerRepository customerRepository) {
+                                  ContactRequestRepository contactRequestRepository,
+                                  CategoryRepository categoryRepository,
+                                  NewsCategoryRepository newsCategoryRepository,
+                                  ProductCategoryMappingRepository productCategoryMappingRepository) {
         this.productsRepository = productsRepository;
         this.newsRepository = newsRepository;
         this.recruitmentRepository = recruitmentRepository;
         this.applicationRepository = applicationRepository;
-        this.customerRepository = customerRepository;
+        this.contactRequestRepository = contactRequestRepository;
+        this.categoryRepository = categoryRepository;
+        this.newsCategoryRepository = newsCategoryRepository;
+        this.productCategoryMappingRepository = productCategoryMappingRepository;
+    }
+
+    @Transactional(readOnly = true)
+    public List<Category> getProductCategories() {
+        return categoryRepository.findAllByOrderBySortOrderAscIdAsc();
+    }
+
+    @Transactional
+    public Category createProductCategory(CategoryRequest request) {
+        ensureCategorySlugAvailable(request.slug(), null);
+        Category category = new Category();
+        applyCategory(category, request);
+        return categoryRepository.save(category);
+    }
+
+    @Transactional
+    public Category updateProductCategory(Long id, CategoryRequest request) {
+        Category category = categoryRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Category not found"));
+        ensureCategorySlugAvailable(request.slug(), id);
+        applyCategory(category, request);
+        return categoryRepository.save(category);
+    }
+
+    @Transactional
+    public void deleteProductCategory(Long id) {
+        if (!categoryRepository.existsById(id)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Category not found");
+        }
+        if (productCategoryMappingRepository.existsById_CategoryId(id)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Category is assigned to products and cannot be deleted");
+        }
+        categoryRepository.deleteById(id);
+    }
+
+    @Transactional(readOnly = true)
+    public List<NewsCategory> getNewsCategories() {
+        return newsCategoryRepository.findAllByOrderBySortOrderAscIdAsc();
+    }
+
+    @Transactional
+    public NewsCategory createNewsCategory(CategoryRequest request) {
+        ensureNewsCategorySlugAvailable(request.slug(), null);
+        NewsCategory category = new NewsCategory();
+        applyNewsCategory(category, request);
+        return newsCategoryRepository.save(category);
+    }
+
+    @Transactional
+    public NewsCategory updateNewsCategory(Long id, CategoryRequest request) {
+        NewsCategory category = newsCategoryRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "News category not found"));
+        ensureNewsCategorySlugAvailable(request.slug(), id);
+        applyNewsCategory(category, request);
+        return newsCategoryRepository.save(category);
+    }
+
+    @Transactional
+    public void deleteNewsCategory(Long id) {
+        if (!newsCategoryRepository.existsById(id)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "News category not found");
+        }
+        newsCategoryRepository.deleteById(id);
     }
 
     @Transactional(readOnly = true)
@@ -126,19 +200,19 @@ public class AdminManagementService {
     }
 
     @Transactional(readOnly = true)
-    public Page<Customer> getContacts(Pageable pageable) {
-        return customerRepository.findAllByOrderBySentAtDesc(pageable);
+    public Page<ContactRequest> getContacts(Pageable pageable) {
+        return contactRequestRepository.findAllByOrderBySentAtDesc(pageable);
     }
 
     @Transactional
-    public Customer reviewContact(Long id, ContactReviewRequest request) {
-        Customer customer = customerRepository.findById(id)
+    public ContactRequest reviewContact(Long id, ContactReviewRequest request) {
+        ContactRequest contactRequest = contactRequestRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Contact not found"));
-        customer.setStatus(request.status());
-        customer.setResponseNote(request.responseNote());
-        customer.setRespondedAt(request.status() == CustomerStatus.ANSWERED
+        contactRequest.setStatus(request.status());
+        contactRequest.setResponseNote(request.responseNote());
+        contactRequest.setRespondedAt(request.status() == ContactStatus.ANSWERED
                 ? LocalDateTime.now() : null);
-        return customerRepository.save(customer);
+        return contactRequestRepository.save(contactRequest);
     }
 
     @Transactional(readOnly = true)
@@ -154,7 +228,7 @@ public class AdminManagementService {
             activity.put(firstMonth.plusMonths(index), new long[2]);
         }
         addMonthlyCounts(applicationRepository.countMonthlyApplications(since), activity, 0);
-        addMonthlyCounts(customerRepository.countMonthlyContacts(since), activity, 1);
+        addMonthlyCounts(contactRequestRepository.countMonthlyContacts(since), activity, 1);
 
         return new AdminReportResponse(
                 productsRepository.countByDeletedAtIsNull(),
@@ -162,9 +236,9 @@ public class AdminManagementService {
                 newsRepository.countByStatusAndDeletedAtIsNull(NewsStatus.PUBLISHED),
                 recruitmentRepository.countByStatus(RecruitmentStatus.OPEN),
                 applicationRepository.countByStatus(ApplicationStatus.NEW),
-                customerRepository.countByStatus(CustomerStatus.UNANSWERED),
+                contactRequestRepository.countByStatus(ContactStatus.UNANSWERED),
                 applicationRepository.countByAppliedAtAfter(thirtyDaysAgo),
-                customerRepository.countBySentAtAfter(thirtyDaysAgo),
+                contactRequestRepository.countBySentAtAfter(thirtyDaysAgo),
                 activity.entrySet().stream()
                         .map(entry -> new AdminReportResponse.MonthlyActivity(
                                 entry.getKey().toString(), entry.getValue()[0], entry.getValue()[1]))
@@ -183,12 +257,52 @@ public class AdminManagementService {
         news.setContentEn(request.contentEn());
         news.setImageUrl(request.imageUrl());
         news.setVideoUrl(request.videoUrl());
+        if (request.newsCategoryId() != null
+                && !newsCategoryRepository.existsById(request.newsCategoryId())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "News category not found");
+        }
+        news.setNewsCategoryId(request.newsCategoryId());
         news.setEventType(request.eventType());
         news.setStatus(request.status());
         news.setFeatured(request.featured());
         if (newlyPublished && news.getPublishedAt() == null) {
             news.setPublishedAt(LocalDateTime.now());
         }
+    }
+
+    private void ensureCategorySlugAvailable(String slug, Long id) {
+        boolean exists = id == null
+                ? categoryRepository.existsBySlug(slug)
+                : categoryRepository.existsBySlugAndIdNot(slug, id);
+        if (exists) throw new ResponseStatusException(HttpStatus.CONFLICT, "Category slug already exists");
+    }
+
+    private void applyCategory(Category category, CategoryRequest request) {
+        category.setName(request.name());
+        category.setNameEn(request.nameEn());
+        category.setSlug(request.slug());
+        category.setDescription(request.description());
+        category.setDescriptionEn(request.descriptionEn());
+        category.setImageUrl(request.imageUrl());
+        category.setSortOrder(request.sortOrder());
+        category.setActive(request.active());
+    }
+
+    private void ensureNewsCategorySlugAvailable(String slug, Long id) {
+        boolean exists = id == null
+                ? newsCategoryRepository.existsBySlug(slug)
+                : newsCategoryRepository.existsBySlugAndIdNot(slug, id);
+        if (exists) throw new ResponseStatusException(HttpStatus.CONFLICT, "News category slug already exists");
+    }
+
+    private void applyNewsCategory(NewsCategory category, CategoryRequest request) {
+        category.setName(request.name());
+        category.setNameEn(request.nameEn());
+        category.setSlug(request.slug());
+        category.setDescription(request.description());
+        category.setDescriptionEn(request.descriptionEn());
+        category.setSortOrder(request.sortOrder());
+        category.setActive(request.active());
     }
 
     private void applyRecruitment(Recruitment recruitment, AdminRecruitmentRequest request) {

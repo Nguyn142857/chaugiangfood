@@ -7,6 +7,9 @@ import star from '../../../assets/social image - square/star.png'
 import freedesign from '../../../assets/social image - square/freedesign.png'
 import oemodm from '../../../assets/social image - square/oemodm.png'
 import CredentialBook from '../../certificates/components/Certificate.vue'
+import { useI18n } from 'vue-i18n'
+
+const { t } = useI18n()
 
 interface WhyChooseItem {
   title: string
@@ -59,12 +62,9 @@ const whyChooseItems: WhyChooseItem[] = [
       <!-- Lớp 2: Nội dung chữ ở khoảng trống bầu trời phía trên -->
       <div class="hero-content">
         <span class="hero-kicker">SINCE 1990</span>
-        <h1>Chau Giang Food Processing Trade</h1>
+        <h1>{{ t('about.title') }}</h1>
         <p>
-          Established in 1990, Chau Giang Food Processing Trade Company, with more than 35 years
-          of experience, is currently expanding its cutting-edge production line system and fostering
-          its growth into international markets, while continuously delivering the highest level of
-          customer service to meet product quality and global demand.
+          {{ t('about.intro') }}
         </p>
       </div>
 
@@ -78,10 +78,10 @@ const whyChooseItems: WhyChooseItem[] = [
     <section class="content-section py-5">
       <div class="container py-2 py-lg-4">
         <div class="text-center mb-5">
-          <span class="section-kicker">OUR ADVANTAGES</span>
-          <h2 class="section-title mb-2">Why choose us ?</h2>
+          <span class="section-kicker">{{ t('about.advantages') }}</span>
+          <h2 class="section-title mb-2">{{ t('about.why') }}</h2>
           <p class="section-subtitle mx-auto mb-0">
-            End-to-end beverage manufacturing support built for global partners and private labels.
+            {{ t('about.advantagesIntro') }}
           </p>
         </div>
 
@@ -91,7 +91,12 @@ const whyChooseItems: WhyChooseItem[] = [
               <div class="why-icon-wrap mx-auto mb-3">
                 <img :src="item.icon" :alt="item.alt" class="why-icon-img" />
               </div>
-              <h3 class="why-card-title mb-2">{{ item.title }}</h3>
+              <h3 class="why-card-title mb-2">
+                {{ item.title === 'HIGH QUALITY' ? t('about.quality')
+                  : item.title === 'FAST DELIVERY' ? t('about.delivery')
+                  : item.title === 'FLEXIBLE PACKAGING' ? t('about.packaging')
+                  : t('about.sample') }}
+              </h3>
               <p class="why-card-desc mb-0">{{ item.subtitle }}</p>
             </div>
           </div>

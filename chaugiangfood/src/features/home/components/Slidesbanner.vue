@@ -36,14 +36,6 @@ const slides: BannerSlide[] = [
 const activeIndex = ref(0)
 const fallbackBanner = banner1
 
-function prevSlide() {
-  activeIndex.value = (activeIndex.value - 1 + slides.length) % slides.length
-}
-
-function nextSlide() {
-  activeIndex.value = (activeIndex.value + 1) % slides.length
-}
-
 function goToSlide(index: number) {
   activeIndex.value = index
 }

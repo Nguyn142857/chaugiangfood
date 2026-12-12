@@ -1,5 +1,8 @@
 <script setup lang="ts">
 import bannerBg from '../../../assets/services/service3.png'
+import { useI18n } from 'vue-i18n'
+
+const { t } = useI18n()
 </script>
 
 <template>
@@ -18,13 +21,13 @@ import bannerBg from '../../../assets/services/service3.png'
     <div class="container cg-banner-content">
       <div class="cg-banner-inner text-start">
         <span class="cg-banner-tag text-uppercase d-inline-block mb-3">
-          OEM / ODM &amp; Private Label Solutions
+          OEM / ODM &amp; {{ t('services.privateLabel') }}
         </span>
 
         <h1 class="cg-banner-title mb-3">
-          Beverage Private Label &amp;
+          {{ t('services.privateLabel') }} &amp;
           <span class="cg-brush-wrap is-active">
-            <span class="cg-brush-text">Custom Packaging</span>
+            <span class="cg-brush-text">{{ t('services.packagingTitle') }}</span>
             <svg
               class="brush-stroke"
               viewBox="0 0 240 16"
@@ -40,16 +43,15 @@ import bannerBg from '../../../assets/services/service3.png'
         </h1>
 
         <p class="cg-banner-desc mb-4">
-          From exclusive R&amp;D beverage formulations to export-ready aluminum cans and PET bottles,
-          Chau Giang Food turns your brand vision into market-leading products.
+          {{ t('services.privateIntro') }}
         </p>
 
         <div class="d-flex flex-wrap gap-3">
           <router-link to="/contact" class="btn cg-banner-btn-primary px-4 py-2 fw-semibold">
-            Request Free Consultation
+            {{ t('services.consult') }}
           </router-link>
           <router-link to="/catalog" class="btn cg-banner-btn-outline px-4 py-2 fw-semibold">
-            View Catalog
+            {{ t('nav.catalog') }}
           </router-link>
         </div>
       </div>

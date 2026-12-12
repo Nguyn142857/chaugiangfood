@@ -61,6 +61,12 @@ public class Products {
     @Column(precision = 15, scale = 2)
     private BigDecimal price;
 
+    @Column(nullable = false, length = 3)
+    private String currency = "VND";
+
+    @Column(name = "price_visibility", nullable = false, length = 10)
+    private String priceVisibility = "HIDDEN";
+
     @Column(name = "stock_quantity", nullable = false)
     private Integer stockQuantity = 0;
 
@@ -74,23 +80,29 @@ public class Products {
     @Column(name = "raw_materials_en", columnDefinition = "TEXT")
     private String rawMaterialsEn;
 
-    @Column(length = 100)
-    private String volume;
+    @Column(name = "volume_ml")
+    private Integer volumeMl;
 
     @Column(name = "packing_specification", length = 255)
     private String packingSpecification;
 
-    @Column(name = "safety_certificate", length = 500)
-    private String safetyCertificate;
+    @Column(name = "packing_specification_en", length = 255)
+    private String packingSpecificationEn;
 
     @Column(name = "place_of_origin", length = 255)
     private String placeOfOrigin;
 
-    @Column(name = "shelf_life", length = 150)
-    private String shelfLife;
+    @Column(name = "place_of_origin_en", length = 255)
+    private String placeOfOriginEn;
 
-    @Column(name = "sales_locations", columnDefinition = "TEXT")
+    @Column(name = "shelf_life_months")
+    private Short shelfLifeMonths;
+
+    @Column(name = "sales_locations", length = 255)
     private String salesLocations;
+
+    @Column(name = "sales_locations_en", length = 255)
+    private String salesLocationsEn;
 
     @Column(name = "selling_points", columnDefinition = "TEXT")
     private String sellingPoints;
@@ -101,8 +113,11 @@ public class Products {
     @Column(name = "payment_terms", length = 500)
     private String paymentTerms;
 
-    @Column(length = 100)
-    private String moq;
+    @Column(name = "moq_quantity")
+    private Integer moqQuantity;
+
+    @Column(name = "moq_unit", length = 50)
+    private String moqUnit;
 
     @Column(name = "thumbnail_url", length = 500)
     private String thumbnailUrl;
@@ -150,6 +165,14 @@ public class Products {
 
         if (stockQuantity == null) {
             stockQuantity = 0;
+        }
+
+        if (currency == null) {
+            currency = "VND";
+        }
+
+        if (priceVisibility == null) {
+            priceVisibility = "HIDDEN";
         }
 
         if (status == null) {

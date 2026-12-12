@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import credentialbook from '../../../assets/social image - square/cer book copy.png'
-import Appoved from '../../../assets/social image - square/approved by costo walmart.gif'
-import CoconutPlam from '../../../assets/social image - square/coconut-palm-trees-tropical-background.jpg'
+import ApprovedBYCOSTCOWINMARt from './ApprovedBYCOSTCOWINMARt.vue';
 import GlobalABrand from '../../../assets/social image - square/globalbrands.png'
 </script>
 
@@ -27,12 +26,7 @@ import GlobalABrand from '../../../assets/social image - square/globalbrands.png
 
       <!-- Hàng 2: Approved by Costco Walmart -->
       <div class="media-row">
-        <img
-          :src="Appoved"
-          alt="Approved by Costco Walmart"
-          class="approved-badge-img"
-          loading="lazy"
-        />
+        <ApprovedBYCOSTCOWINMARt/>
       </div>
 
       <p class="global-subtitle">

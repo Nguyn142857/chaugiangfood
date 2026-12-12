@@ -1,5 +1,8 @@
 <script setup lang="ts">
 import ContactBackground from '../../home/components/ContactBackground.vue';
+import { useI18n } from 'vue-i18n'
+
+const { t } = useI18n()
 </script>
 
 <template>
@@ -8,7 +11,7 @@ import ContactBackground from '../../home/components/ContactBackground.vue';
       <div class="Catalog">
         <iframe
           src="https://heyzine.com/flip-book/de91f528c2.html"
-          title="Chau Giang Food Product Catalog"
+          :title="t('breadcrumb.catalog')"
           allowfullscreen
           loading="lazy"
         ></iframe>
