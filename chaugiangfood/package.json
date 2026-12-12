@@ -11,6 +11,7 @@
   "dependencies": {
     "@tinymce/tinymce-vue": "^6.3.0",
     "@vueup/vue-quill": "^1.5.5",
+    "bcryptjs": "^3.0.3",
     "bootstrap": "^6.0.0-alpha.2",
     "dompurify": "^3.5.1",
     "tinymce": "^8.11.1",

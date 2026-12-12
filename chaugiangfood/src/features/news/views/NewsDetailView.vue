@@ -2,14 +2,18 @@
 import DOMPurify from 'dompurify'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
+import { useI18n } from 'vue-i18n'
 import newsFallbackImage from '../../../assets/social image - square/Bentre template_batcheditor_fotor (1).jpg'
 
 interface NewsArticle {
   id: number
   title: string
+  titleEn?: string
   slug: string
   summary?: string
+  summaryEn?: string
   content?: string
+  contentEn?: string
   imageUrl?: string
   eventType: 'NEWS' | 'EVENT'
   publishedAt?: string
@@ -18,6 +22,7 @@ interface NewsArticle {
 interface RecentNews {
   id: number
   title: string
+  titleEn?: string
   slug: string
   eventType: 'NEWS' | 'EVENT'
   publishedAt?: string
@@ -27,24 +32,32 @@ interface PageResult<T> {
   content: T[]
 }
 
-interface ArticleHeading {
+interface TocSubItem {
   id: string
   title: string
-  number: string
-  level: 2 | 3
+}
+
+interface TocGroupItem {
+  id: string
+  title: string
   kind: 'heading' | 'note'
+  children: TocSubItem[]
 }
 
 const route = useRoute()
+const { locale, t } = useI18n()
 const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '')
 const article = ref<NewsArticle | null>(null)
 const recentPosts = ref<RecentNews[]>([])
+const recommendedPosts = ref<RecentNews[]>([])
 const loading = ref(true)
 const recentLoading = ref(true)
 const errorMessage = ref('')
 const recentErrorMessage = ref('')
+const openGroups = ref<Record<string, boolean>>({})
 let articleController: AbortController | null = null
 let recentController: AbortController | null = null
+let highlightTimeout: number | null = null
 
 function categorySlug(eventType: NewsArticle['eventType']) {
   return eventType === 'EVENT' ? 'event' : 'news'
@@ -57,15 +70,24 @@ function articleRoute(post: RecentNews) {
   }
 }
 
-const safeSummary = computed(() => DOMPurify.sanitize(article.value?.summary || ''))
+const articleTitle = computed(() =>
+  locale.value === 'en' && article.value?.titleEn ? article.value.titleEn : article.value?.title || ''
+)
+const articleSummary = computed(() =>
+  locale.value === 'en' && article.value?.summaryEn ? article.value.summaryEn : article.value?.summary || ''
+)
+const articleContent = computed(() =>
+  locale.value === 'en' && article.value?.contentEn ? article.value.contentEn : article.value?.content || articleSummary.value
+)
+const safeSummary = computed(() => DOMPurify.sanitize(articleSummary.value))
+
 const articleBody = computed(() => {
-  const cleanHtml = DOMPurify.sanitize(article.value?.content || article.value?.summary || '')
+  const cleanHtml = DOMPurify.sanitize(articleContent.value)
   const parsedContent = new DOMParser().parseFromString(cleanHtml, 'text/html')
-  const headings: ArticleHeading[] = []
+  const groups: TocGroupItem[] = []
   const idCounts = new Map<string, number>()
-  let chapterNumber = 0
-  let subsectionNumber = 0
   let noteNumber = 0
+  let currentH2Group: TocGroupItem | null = null
 
   const createId = (value: string) => {
     const baseId = value
@@ -82,24 +104,36 @@ const articleBody = computed(() => {
 
   parsedContent.querySelectorAll('h2, h3, p, blockquote, li').forEach((element) => {
     const tagName = element.tagName.toLowerCase()
-    if (tagName === 'h2' || tagName === 'h3') {
+
+    if (tagName === 'h2') {
       const title = element.textContent?.trim() || ''
       if (!title) return
-
-      const level = tagName === 'h2' ? 2 : 3
-      if (level === 2) {
-        chapterNumber += 1
-        subsectionNumber = 0
-      } else {
-        subsectionNumber += 1
-      }
-
-      const number = level === 2
-        ? String(chapterNumber).padStart(2, '0')
-        : `${String(chapterNumber || 1).padStart(2, '0')}.${String(subsectionNumber).padStart(2, '0')}`
       const id = createId(title)
       element.id = id
-      headings.push({ id, title, number, level, kind: 'heading' })
+      const group: TocGroupItem = { id, title, kind: 'heading', children: [] }
+      groups.push(group)
+      currentH2Group = group
+      return
+    }
+
+    if (tagName === 'h3') {
+      const title = element.textContent?.trim() || ''
+      if (!title) return
+      const id = createId(title)
+      element.id = id
+
+      if (!currentH2Group) {
+        const fallbackGroup: TocGroupItem = {
+          id: createId(`phan-${groups.length + 1}`),
+          title: articleTitle.value || 'Nội dung',
+          kind: 'heading',
+          children: []
+        }
+        groups.push(fallbackGroup)
+        currentH2Group = fallbackGroup
+      }
+
+      currentH2Group.children.push({ id, title })
       return
     }
 
@@ -114,17 +148,60 @@ const articleBody = computed(() => {
     const id = createId(`luu-y-${noteNumber}`)
     element.id = id
     element.classList.add('article-note-target')
-    headings.push({
+    groups.push({
       id,
       title: noteNumber === 1 ? 'Lưu ý' : `Lưu ý ${noteNumber}`,
-      number: '!',
-      level: 2,
-      kind: 'note'
+      kind: 'note',
+      children: []
     })
   })
 
-  return { html: parsedContent.body.innerHTML, headings }
+  return { html: parsedContent.body.innerHTML, groups }
 })
+
+function scrollToTarget(targetId: string) {
+  const escapedId = typeof CSS !== 'undefined' && typeof CSS.escape === 'function'
+    ? CSS.escape(targetId)
+    : targetId
+  const targetElement = document.querySelector(`.article-body #${escapedId}`) as HTMLElement | null
+  if (!targetElement) return
+
+  document.querySelectorAll('.article-body .toc-scroll-highlight').forEach((el) => {
+    el.classList.remove('toc-scroll-highlight')
+  })
+
+  targetElement.scrollIntoView({
+    behavior: 'smooth',
+    block: 'center',
+    inline: 'nearest'
+  })
+
+  targetElement.classList.add('toc-scroll-highlight')
+  if (highlightTimeout !== null) {
+    window.clearTimeout(highlightTimeout)
+  }
+  highlightTimeout = window.setTimeout(() => {
+    targetElement.classList.remove('toc-scroll-highlight')
+  }, 1200)
+}
+
+function syncRecommendedPosts(allPosts: RecentNews[]) {
+  const currentType = article.value?.eventType
+  recommendedPosts.value = allPosts
+    .filter((item) => item.slug !== route.params.slug && (!currentType || item.eventType === currentType))
+    .slice(0, 4)
+}
+
+function isGroupOpen(groupId: string) {
+  return openGroups.value[groupId] ?? true
+}
+
+function toggleGroup(groupId: string) {
+  openGroups.value = {
+    ...openGroups.value,
+    [groupId]: !isGroupOpen(groupId)
+  }
+}
 
 async function loadArticle() {
   articleController?.abort()
@@ -177,15 +254,19 @@ async function loadRecentPosts() {
       newsResponse.json() as Promise<PageResult<RecentNews>>,
       eventResponse.json() as Promise<PageResult<RecentNews>>
     ])
-    recentPosts.value = [...newsResult.content, ...eventResult.content]
+    const sorted = [...newsResult.content, ...eventResult.content].sort((left, right) =>
+      new Date(right.publishedAt || 0).getTime() - new Date(left.publishedAt || 0).getTime()
+    )
+
+    recentPosts.value = sorted
       .filter((item) => item.slug !== route.params.slug)
-      .sort((left, right) =>
-        new Date(right.publishedAt || 0).getTime() - new Date(left.publishedAt || 0).getTime()
-      )
       .slice(0, 4)
+
+    syncRecommendedPosts(sorted)
   } catch (error) {
     if (error instanceof DOMException && error.name === 'AbortError') return
     recentPosts.value = []
+    recommendedPosts.value = []
     recentErrorMessage.value = error instanceof Error
       ? error.message
       : 'Không thể tải danh sách bài viết gần đây.'
@@ -212,7 +293,10 @@ function formatDate(value?: string) {
   const date = new Date(value)
   return Number.isNaN(date.getTime())
     ? 'Châu Giang Food'
-    : new Intl.DateTimeFormat('vi-VN', { day: '2-digit', month: 'long', year: 'numeric' }).format(date)
+    : new Intl.DateTimeFormat(
+      locale.value === 'vi' ? 'vi-VN' : locale.value === 'cn' ? 'zh-CN' : 'en-US',
+      { day: '2-digit', month: 'long', year: 'numeric' }
+    ).format(date)
 }
 
 onMounted(() => {
@@ -223,74 +307,105 @@ onMounted(() => {
 watch(
   () => route.params.slug,
   () => {
+    openGroups.value = {}
     void loadArticle()
     void loadRecentPosts()
+  }
+)
+
+watch(
+  () => article.value?.eventType,
+  () => {
+    if (recentPosts.value.length) {
+      syncRecommendedPosts(recentPosts.value)
+    }
   }
 )
 
 onUnmounted(() => {
   articleController?.abort()
   recentController?.abort()
+  if (highlightTimeout !== null) {
+    window.clearTimeout(highlightTimeout)
+  }
 })
 </script>
 
 <template>
   <main class="news-article-page">
-    <div v-if="loading" class="article-message" role="status">Đang tải bài viết...</div>
+    <div v-if="loading" class="article-message" role="status">{{ t('news.loading') }}</div>
     <section v-else-if="errorMessage" class="article-message article-error" role="alert">
-      <h1>Không thể mở bài viết</h1>
+      <h1>{{ t('news.unavailable') }}</h1>
       <p>{{ errorMessage }}</p>
-      <RouterLink to="/home/blog">Quay lại blog</RouterLink>
+      <RouterLink to="/home/blog">{{ t('news.back') }}</RouterLink>
     </section>
 
     <template v-else-if="article">
-      <div class="container article-breadcrumbs">
-        <nav aria-label="Điều hướng">
-          <RouterLink to="/">Trang chủ</RouterLink>
-          <span aria-hidden="true">/</span>
-          <RouterLink to="/home/blog">Blog</RouterLink>
-          <span aria-hidden="true">/</span>
-          <RouterLink :to="`/home/blog/${categorySlug(article.eventType)}`">
-            {{ article.eventType === 'EVENT' ? 'Sự kiện' : 'Tin tức' }}
-          </RouterLink>
-          <span aria-hidden="true">/</span>
-          <span aria-current="page">{{ article.title }}</span>
-        </nav>
-      </div>
-
       <div class="hero-banner">
-        <img :src="imageUrl(article.imageUrl)" :alt="article.title" @error="useFallbackImage">
+        <img :src="imageUrl(article.imageUrl)" :alt="articleTitle" @error="useFallbackImage">
       </div>
 
       <div class="container main-layout">
         <article class="article-content">
           <div class="article-meta">
-            <span class="category-badge">{{ article.eventType === 'EVENT' ? 'SỰ KIỆN' : 'TIN TỨC' }}</span>
-            <span class="publish-date">Cập nhật ngày {{ formatDate(article.publishedAt) }}</span>
+            <span class="category-badge">{{ article.eventType === 'EVENT' ? t('news.event') : t('news.news') }}</span>
+            <span class="publish-date">{{ t('news.updated') }} {{ formatDate(article.publishedAt) }}</span>
           </div>
 
-          <h1 class="article-title">{{ article.title }}</h1>
+          <h1 class="article-title">{{ articleTitle }}</h1>
           <div v-if="article.summary" class="lead-text" v-html="safeSummary"></div>
           <div class="article-body" v-html="articleBody.html"></div>
           <footer class="article-footer">
             <span></span>
-            <RouterLink to="/home/blog">Khám phá thêm bài viết <span aria-hidden="true">↗</span></RouterLink>
+            <RouterLink to="/home/blog">{{ t('news.more') }} <span aria-hidden="true">↗</span></RouterLink>
           </footer>
         </article>
 
-        <aside class="article-sidebar" aria-label="Thông tin bài viết">
-          <section v-if="articleBody.headings.length" class="sidebar-card l-sidebar_toc">
+        <aside class="article-sidebar" :aria-label="t('news.contents')">
+          <section v-if="articleBody.groups.length" class="sidebar-card l-sidebar_toc">
             <div class="sidebar-header">
-              <h2>NỘI DUNG BÀI VIẾT</h2>
+              <h2>{{ t('news.contents') }}</h2>
             </div>
-            <nav aria-label="Mục lục bài viết">
+            <nav :aria-label="t('news.contents')">
               <ul class="toc-list">
-                <li v-for="item in articleBody.headings" :key="item.id"
-                  :class="{ 'toc-item-subheading': item.level === 3, 'toc-item-note': item.kind === 'note' }">
-                  <a :href="`#${item.id}`" :class="{ 'toc-link-note': item.kind === 'note' }">
-                    <span class="toc-number" aria-hidden="true">{{ item.number }}</span>
-                    <span>{{ item.title }}</span>
-                  </a>
+                <li
+                  v-for="group in articleBody.groups"
+                  :key="group.id"
+                  class="toc-group"
+                  :class="{ 'toc-item-note': group.kind === 'note' }"
+                >
+                  <div class="toc-h2-row">
+                    <a
+                      :href="`#${group.id}`"
+                      class="toc-h2-link"
+                      :class="{ 'toc-link-note': group.kind === 'note' }"
+                      @click.prevent="scrollToTarget(group.id)"
+                    >
+                      <span>{{ group.title }}</span>
+                    </a>
+                    <button
+                      v-if="group.children.length"
+                      type="button"
+                      class="toc-toggle-btn"
+                      :aria-expanded="isGroupOpen(group.id)"
+                      :aria-label="`Mục con của ${group.title}`"
+                      @click="toggleGroup(group.id)"
+                    >
+                      <span class="toc-chevron" :class="{ 'is-open': isGroupOpen(group.id) }">▾</span>
+                    </button>
+                  </div>
+
+                  <ul v-if="group.children.length && isGroupOpen(group.id)" class="toc-h3-list">
+                    <li v-for="sub in group.children" :key="sub.id" class="toc-h3-item">
+                      <a
+                        :href="`#${sub.id}`"
+                        class="toc-h3-link"
+                        @click.prevent="scrollToTarget(sub.id)"
+                      >
+                        <span>{{ sub.title }}</span>
+                      </a>
+                    </li>
+                  </ul>
                 </li>
               </ul>
             </nav>
@@ -298,23 +413,47 @@ onUnmounted(() => {
 
           <section class="sidebar-card">
             <div class="sidebar-header">
-              <h2>BÀI VIẾT GẦN ĐÂY</h2>
+              <h2>{{ t('news.recent') }}</h2>
             </div>
-            <p v-if="recentLoading" class="sidebar-state" role="status">Đang tải bài viết...</p>
+            <p v-if="recentLoading" class="sidebar-state" role="status">{{ t('news.loading') }}</p>
             <p v-else-if="recentErrorMessage" class="sidebar-state sidebar-error" role="alert">{{ recentErrorMessage }}
             </p>
-            <p v-else-if="!recentPosts.length" class="sidebar-state">Chưa có bài viết khác.</p>
+            <p v-else-if="!recentPosts.length" class="sidebar-state">{{ t('news.none') }}</p>
             <ul v-else class="recent-list">
               <li v-for="post in recentPosts" :key="post.id">
                 <RouterLink :to="articleRoute(post)">
-                  <span>{{ post.eventType === 'EVENT' ? 'SỰ KIỆN' : 'TIN TỨC' }}</span>
-                  {{ post.title }}
+                  <span>{{ post.eventType === 'EVENT' ? t('news.event') : t('news.news') }}</span>
+                  {{ locale === 'en' && post.titleEn ? post.titleEn : post.title }}
                 </RouterLink>
               </li>
             </ul>
           </section>
         </aside>
       </div>
+
+      <section class="container recommended-bottom-section">
+        <div class="sidebar-card recommended-by-category">
+          <div class="recommended-header">
+            <h3>{{ t('news.recommended', 'Bài viết đề xuất') }}</h3>
+            <span class="recommended-category-tag">
+              {{ article.eventType === 'EVENT' ? t('news.event') : t('news.news') }}
+            </span>
+          </div>
+
+          <p v-if="recentLoading" class="sidebar-state" role="status">{{ t('news.loading') }}</p>
+          <p v-else-if="!recommendedPosts.length" class="sidebar-state">{{ t('news.none') }}</p>
+          <ul v-else class="recommended-grid">
+            <li v-for="post in recommendedPosts" :key="`rec-${post.id}`">
+              <RouterLink :to="articleRoute(post)" class="recommended-card-link">
+                <span class="recommended-badge">
+                  {{ post.eventType === 'EVENT' ? t('news.event') : t('news.news') }}
+                </span>
+                <strong>{{ locale === 'en' && post.titleEn ? post.titleEn : post.title }}</strong>
+              </RouterLink>
+            </li>
+          </ul>
+        </div>
+      </section>
     </template>
   </main>
 </template>
@@ -325,38 +464,6 @@ onUnmounted(() => {
   background: #fff;
   color: #1e293b;
   line-height: 1.7;
-}
-
-.container.article-breadcrumbs {
-  padding-top: 18px;
-  padding-bottom: 18px;
-}
-
-.article-breadcrumbs nav {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 9px;
-  color: #79867d;
-  font-size: 12px;
-}
-
-.article-breadcrumbs a {
-  color: #08733c;
-  font-weight: 700;
-  text-decoration: none;
-}
-
-.article-breadcrumbs a:hover {
-  text-decoration: underline;
-}
-
-.article-breadcrumbs [aria-current="page"] {
-  overflow: hidden;
-  max-width: min(520px, 100%);
-  color: #53645a;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .hero-banner {
@@ -384,9 +491,9 @@ onUnmounted(() => {
   grid-template-columns: minmax(0, 1fr) 340px;
   gap: 48px;
   align-items: start;
+  padding-bottom: 32px;
 }
 
-/* Căn lề trái toàn bộ chữ của bài viết */
 .article-content {
   min-width: 0;
   text-align: left;
@@ -402,7 +509,6 @@ onUnmounted(() => {
   justify-content: flex-start;
   gap: 14px;
   margin-bottom: 16px;
-  text-align: left;
 }
 
 .category-badge {
@@ -422,7 +528,6 @@ onUnmounted(() => {
 
 .article-title {
   margin: 0 0 18px;
-  text-align: left;
   color: #19332a;
   font-size: clamp(1.8rem, 3.8vw, 2.5rem);
   font-weight: 800;
@@ -432,7 +537,6 @@ onUnmounted(() => {
 
 .lead-text {
   margin: 0 0 24px;
-  text-align: left;
   color: #526458;
   font-size: 17px;
   font-weight: 500;
@@ -440,18 +544,7 @@ onUnmounted(() => {
 }
 
 .article-body {
-  text-align: left;
   color: #394b42;
-}
-
-.article-body :deep(p),
-.article-body :deep(h2),
-.article-body :deep(h3),
-.article-body :deep(h4),
-.article-body :deep(ul),
-.article-body :deep(ol),
-.article-body :deep(blockquote) {
-  text-align: left;
 }
 
 .article-body :deep(p) {
@@ -464,7 +557,6 @@ onUnmounted(() => {
   font-size: 22px;
   font-weight: 700;
   line-height: 1.35;
-  scroll-margin-top: 100px;
 }
 
 .article-body :deep(h3) {
@@ -473,18 +565,22 @@ onUnmounted(() => {
   font-size: 18px;
   font-weight: 700;
   line-height: 1.4;
-  scroll-margin-top: 100px;
+}
+
+.article-body :deep(.toc-scroll-highlight) {
+  border-radius: 6px;
+  background: rgba(140, 197, 64, 0.2);
+  box-shadow: 0 0 0 6px rgba(140, 197, 64, 0.2);
+  transition: background-color 0.35s ease, box-shadow 0.35s ease;
 }
 
 .article-body :deep(.article-note-target) {
-  scroll-margin-top: 100px;
   margin: 20px 0;
   padding: 13px 16px;
   border-left: 3px solid #d5a342;
   border-radius: 0 8px 8px 0;
   background: #fff9eb;
   color: #665632;
-  text-align: left;
 }
 
 .article-body :deep(ul),
@@ -495,7 +591,6 @@ onUnmounted(() => {
   padding-left: 1.5em;
 }
 
-/* Ảnh và chữ chú thích dưới ảnh căn giữa */
 .article-body :deep(img) {
   display: block;
   max-width: 100%;
@@ -517,33 +612,15 @@ onUnmounted(() => {
 }
 
 .article-body :deep(figcaption),
-.article-body :deep(p:has(> img) + p em),
-.article-body :deep(p:has(> img) + p i),
-.article-body :deep(p:has(> img) + p strong),
-.article-body :deep(img + em),
-.article-body :deep(img + i),
 .article-body :deep(.image-caption) {
   display: block;
   width: 100%;
   text-align: center;
 }
 
-.article-body :deep(p:has(> img)) {
-  text-align: center;
-}
-
 .article-body :deep(a) {
   color: #08733c;
   text-decoration: underline;
-}
-
-.article-body :deep(pre) {
-  overflow-x: auto;
-  padding: 14px;
-  border-radius: 9px;
-  background: #f1f5f2;
-  font-size: .9em;
-  text-align: left;
 }
 
 .article-body :deep(blockquote) {
@@ -602,36 +679,95 @@ onUnmounted(() => {
 .recent-list {
   display: flex;
   flex-direction: column;
-  gap: 9px;
+  gap: 8px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.toc-list a {
-  display: grid;
-  grid-template-columns: 30px minmax(0, 1fr);
-  align-items: start;
-  gap: 8px;
-  color: #53645a;
-  font-size: 12px;
-  line-height: 1.55;
+.toc-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.toc-h2-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.toc-h2-link {
+  flex: 1;
+  min-width: 0;
+  color: #19332a;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.5;
   text-decoration: none;
 }
 
-.toc-item-subheading a {
-  margin-left: 12px;
+.toc-h2-link:hover {
+  color: #08733c;
 }
 
-.toc-number {
-  color: #789647;
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: .04em;
+.toc-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #53645a;
+  cursor: pointer;
+  flex-shrink: 0;
 }
 
-.toc-link-note .toc-number,
-.toc-item-note a {
+.toc-toggle-btn:hover {
+  background: #eef7ea;
+  color: #08733c;
+}
+
+.toc-chevron {
+  display: inline-block;
+  font-size: 12px;
+  line-height: 1;
+  transform: rotate(-90deg);
+  transition: transform 0.2s ease;
+}
+
+.toc-chevron.is-open {
+  transform: rotate(0deg);
+}
+
+.toc-h3-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 6px 0 4px 12px;
+  padding: 0 0 0 10px;
+  border-left: 1px solid #e2e8e2;
+  list-style: none;
+}
+
+.toc-h3-link {
+  display: block;
+  color: #53645a;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.5;
+  text-decoration: none;
+}
+
+.toc-h3-link:hover {
+  color: #08733c;
+}
+
+.toc-item-note .toc-h2-link,
+.toc-link-note {
   color: #a56d13;
 }
 
@@ -643,7 +779,6 @@ onUnmounted(() => {
   text-decoration: none;
 }
 
-.toc-list a:hover,
 .recent-list a:hover {
   color: #08733c;
 }
@@ -653,6 +788,86 @@ onUnmounted(() => {
   margin-bottom: 3px;
   color: #789647;
   font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .08em;
+}
+
+.recommended-bottom-section {
+  padding-top: 0;
+  padding-bottom: 80px;
+}
+
+.recommended-by-category {
+  margin-top: 0;
+  padding: 24px;
+}
+
+.recommended-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #e8eee8;
+}
+
+.recommended-header h3 {
+  margin: 0;
+  color: #19332a;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+.recommended-category-tag {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #eef7ea;
+  color: #08733c;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  flex-shrink: 0;
+}
+
+.recommended-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.recommended-card-link {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  height: 100%;
+  padding: 14px 16px;
+  border: 1px solid #e8eee8;
+  border-radius: 10px;
+  background: #f9fcf8;
+  color: #19332a;
+  font-size: 13.5px;
+  line-height: 1.5;
+  text-decoration: none;
+  transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.recommended-card-link:hover {
+  border-color: #8cc540;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(8, 115, 60, 0.08);
+  color: #08733c;
+}
+
+.recommended-badge {
+  color: #789647;
+  font-size: 10px;
   font-weight: 800;
   letter-spacing: .08em;
 }
@@ -703,6 +918,14 @@ onUnmounted(() => {
   .container {
     width: calc(100% - 32px);
     padding: 26px 0 56px;
+  }
+
+  .recommended-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .recommended-bottom-section {
+    padding-bottom: 56px;
   }
 
   .article-title {

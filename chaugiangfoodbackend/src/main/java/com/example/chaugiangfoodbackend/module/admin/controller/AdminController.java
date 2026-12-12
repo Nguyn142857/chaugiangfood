@@ -17,6 +17,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/api/admin")
 public class AdminController {
@@ -32,6 +34,52 @@ public class AdminController {
     @GetMapping("/reports")
     public AdminReportResponse getReport() {
         return adminService.getReport();
+    }
+
+    @GetMapping("/product-categories")
+    public List<AdminCategoryResponse> getProductCategories() {
+        return adminService.getProductCategories().stream().map(AdminCategoryResponse::from).toList();
+    }
+
+    @PostMapping("/product-categories")
+    @ResponseStatus(HttpStatus.CREATED)
+    public AdminCategoryResponse createProductCategory(@Valid @RequestBody CategoryRequest request) {
+        return AdminCategoryResponse.from(adminService.createProductCategory(request));
+    }
+
+    @PutMapping("/product-categories/{id}")
+    public AdminCategoryResponse updateProductCategory(
+            @PathVariable Long id, @Valid @RequestBody CategoryRequest request) {
+        return AdminCategoryResponse.from(adminService.updateProductCategory(id, request));
+    }
+
+    @DeleteMapping("/product-categories/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteProductCategory(@PathVariable Long id) {
+        adminService.deleteProductCategory(id);
+    }
+
+    @GetMapping("/news-categories")
+    public List<AdminCategoryResponse> getNewsCategories() {
+        return adminService.getNewsCategories().stream().map(AdminCategoryResponse::from).toList();
+    }
+
+    @PostMapping("/news-categories")
+    @ResponseStatus(HttpStatus.CREATED)
+    public AdminCategoryResponse createNewsCategory(@Valid @RequestBody CategoryRequest request) {
+        return AdminCategoryResponse.from(adminService.createNewsCategory(request));
+    }
+
+    @PutMapping("/news-categories/{id}")
+    public AdminCategoryResponse updateNewsCategory(
+            @PathVariable Long id, @Valid @RequestBody CategoryRequest request) {
+        return AdminCategoryResponse.from(adminService.updateNewsCategory(id, request));
+    }
+
+    @DeleteMapping("/news-categories/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteNewsCategory(@PathVariable Long id) {
+        adminService.deleteNewsCategory(id);
     }
 
     @GetMapping("/news")

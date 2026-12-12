@@ -1,4 +1,12 @@
-export type Section = 'overview' | 'products' | 'news' | 'recruitments' | 'applications' | 'contacts'
+export type Section =
+  | 'overview'
+  | 'products'
+  | 'product-categories'
+  | 'news'
+  | 'news-categories'
+  | 'recruitments'
+  | 'applications'
+  | 'contacts'
 export type ProductStatus = 'DRAFT' | 'ACTIVE' | 'INACTIVE' | 'OUT_OF_STOCK'
 export type NewsStatus = 'DRAFT' | 'PUBLISHED' | 'ARCHIVED'
 export type RecruitmentStatus = 'DRAFT' | 'OPEN' | 'CLOSED'
@@ -16,6 +24,18 @@ export interface ProductCategoryOption {
   id: number
   name: string
   nameEn?: string
+}
+
+export interface AdminCategory {
+  id: number
+  name: string
+  nameEn?: string
+  slug: string
+  description?: string
+  descriptionEn?: string
+  imageUrl?: string
+  sortOrder: number
+  active: boolean
 }
 
 export interface Product {
@@ -60,6 +80,7 @@ export interface Article {
   contentEn?: string
   imageUrl?: string
   videoUrl?: string
+  newsCategoryId?: number
   eventType: 'NEWS' | 'EVENT'
   status: NewsStatus
   featured: boolean

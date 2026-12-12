@@ -15,51 +15,79 @@ const routes: RouteRecordRaw[] = [
   {
     path: '/catalog',
     name: 'catalog',
+    meta: {
+      breadcrumb: 'CATALOG',
+      breadcrumbParents: [{ label: 'ABOUT US', to: '/about' }]
+    },
     component: () => import('../features/about/views/CatalogCG.vue')
   },
   {
     path: '/about',
     name: 'about',
+    meta: { breadcrumb: 'ABOUT US' },
     component: () => import('../features/about/views/AboutView.vue')
   },
   {
     path: '/who-we-are',
     name: 'who-we-are',
+    meta: {
+      breadcrumb: 'WHO WE ARE',
+      breadcrumbParents: [{ label: 'ABOUT US', to: '/about' }]
+    },
     component: () => import('../features/about/views/WhoWeAreView.vue')
   },
   {
     path: '/our-factory',
     name: 'our-factory',
+    meta: {
+      breadcrumb: 'OUR FACTORY',
+      breadcrumbParents: [{ label: 'ABOUT US', to: '/about' }]
+    },
     component: () => import('../features/about/views/OurFactoryView.vue')
   },
   {
     path: '/company-profile',
     name: 'company-profile',
+    meta: {
+      breadcrumb: 'COMPANY PROFILE',
+      breadcrumbParents: [{ label: 'ABOUT US', to: '/about' }]
+    },
     component: () => import('../features/about/views/CompanyProfileView.vue')
   },
   {
     path: '/products',
     name: 'products',
+    meta: { breadcrumb: 'PRODUCTS', breadcrumbSection: true },
     component: () => import('../features/products/views/ProductsView2.vue')
   },
   {
     path: '/products2',
     name: 'products2',
+    meta: { breadcrumb: 'PRODUCTS', breadcrumbSection: true },
     component: () => import('../features/products/views/ProductsView2.vue')
   },
   {
     path: '/products/:slug',
     name: 'product-detail',
+    meta: {
+      breadcrumb: 'PRODUCT',
+      breadcrumbParents: [{ label: 'PRODUCTS', to: '/products' }]
+    },
     component: () => import('../features/products/views/ProductDetailView.vue')
   },
   {
     path: '/products2/:slug',
     name: 'product-detail2',
+    meta: {
+      breadcrumb: 'PRODUCT',
+      breadcrumbParents: [{ label: 'PRODUCTS', to: '/products2' }]
+    },
     component: () => import('../features/products/views/ProductDetailView2.vue')
   },
   {
     path: '/certificate',
     name: 'certificate',
+    meta: { breadcrumb: 'CERTIFICATES' },
     component: () => import('../features/certificates/views/CertificateView.vue')
   },
   // Redirect /services về trang dịch vụ chính để breadcrumb không bị văng về Home
@@ -70,26 +98,43 @@ const routes: RouteRecordRaw[] = [
   {
     path: '/service/beverage-products-development',
     name: 'beverage-products-development',
+    meta: {
+      breadcrumb: 'BEVERAGE PRODUCTS DEVELOPMENT',
+      breadcrumbParents: [{ label: 'SERVICES', to: '/services' }]
+    },
     component: () => import('../features/Services/views/ServiceBeverageProducts.vue')
   },
   {
     path: '/service/beverage-packaging-design',
     name: 'beverage-packaging-design',
+    meta: {
+      breadcrumb: 'BEVERAGE PACKAGING DESIGN',
+      breadcrumbParents: [{ label: 'SERVICES', to: '/services' }]
+    },
     component: () => import('../features/Services/views/ServicepPackingDesigner.vue')
   },
   {
     path: '/service/beverage-private-label',
     name: 'beverage-private-label',
+    meta: {
+      breadcrumb: 'BEVERAGE PRIVATE LABEL',
+      breadcrumbParents: [{ label: 'SERVICES', to: '/services' }]
+    },
     component: () => import('../features/Services/views/ServicePrivateLabel.vue')
   },
   {
     path: '/home/blog/:category/:slug',
     name: 'news-detail',
+    meta: {
+      breadcrumb: 'NEWS DETAILS',
+      breadcrumbParents: [{ label: 'NEWS & EVENTS', to: '/home/blog' }]
+    },
     component: () => import('../features/news/views/NewsDetailView.vue')
   },
   {
     path: '/home/blog/:category?',
     name: 'blog',
+    meta: { breadcrumb: 'BLOG', breadcrumbSection: true },
     component: () => import('../features/news/views/NewsView.vue')
   },
   {
@@ -103,16 +148,22 @@ const routes: RouteRecordRaw[] = [
   {
     path: '/news/:slug',
     name: 'legacy-news-detail',
+    meta: {
+      breadcrumb: 'NEWS DETAILS',
+      breadcrumbParents: [{ label: 'NEWS & EVENTS', to: '/home/blog' }]
+    },
     component: () => import('../features/news/views/NewsDetailView.vue')
   },
   {
     path: '/contact',
     name: 'contact',
+    meta: { breadcrumb: 'CONTACT US' },
     component: () => import('../features/contact/views/ContactView.vue')
   },
   {
     path: '/recruitment',
     name: 'recruitment',
+    meta: { breadcrumb: 'RECRUITMENT' },
     component: () => import('../features/recruitment/views/RecruitmentView.vue')
   },
   {

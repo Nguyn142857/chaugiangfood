@@ -3,6 +3,8 @@ package com.example.chaugiangfoodbackend.module.product.dto;
 import com.example.chaugiangfoodbackend.entity.ProductStatus;
 import com.example.chaugiangfoodbackend.entity.Category;
 import com.example.chaugiangfoodbackend.entity.ProductCategoryMapping;
+import com.example.chaugiangfoodbackend.entity.ProductCertification;
+import com.example.chaugiangfoodbackend.entity.CompanyCertification;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -12,40 +14,158 @@ import java.util.Map;
 public record ProductResponse(
         Long id, String sku, String name, String nameEn, String slug,
         String shortDescription, String shortDescriptionEn, String description, String descriptionEn,
-        BigDecimal price, Integer stockQuantity, String manufacturer,
-        String rawMaterials, String rawMaterialsEn, String volume, String packingSpecification,
-        String safetyCertificate, String placeOfOrigin, String shelfLife, String salesLocations,
-        String sellingPoints, String sellingPointsEn, String paymentTerms, String moq,
-        String thumbnailUrl, Boolean isFeatured, ProductStatus status,
+        BigDecimal price, String currency, String priceVisibility, Integer stockQuantity,
+        String manufacturer, String rawMaterials, String rawMaterialsEn, Integer volumeMl,
+        String volume, String packingSpecification, String packingSpecificationEn,
+        String placeOfOrigin, String placeOfOriginEn, Integer shelfLifeMonths, String shelfLife,
+        String salesLocations, String salesLocationsEn, String sellingPoints, String sellingPointsEn,
+        String paymentTerms, Integer moqQuantity, String moqUnit, String moq,
+        String thumbnailUrl, String safetyCertificate, Boolean isFeatured, ProductStatus status,
         List<ProductCategoryResponse> categories,
         LocalDateTime createdAt, LocalDateTime updatedAt
 ) {
+    public ProductResponse(
+            Long id,
+            String sku,
+            String name,
+            String nameEn,
+            String slug,
+            String shortDescription,
+            String shortDescriptionEn,
+            String description,
+            String descriptionEn,
+            BigDecimal price,
+            String currency,
+            String priceVisibility,
+            Integer stockQuantity,
+            String manufacturer,
+            String rawMaterials,
+            String rawMaterialsEn,
+            Integer volumeMl,
+            String volume,
+            String packingSpecification,
+            String packingSpecificationEn,
+            String placeOfOrigin,
+            String placeOfOriginEn,
+            Integer shelfLifeMonths,
+            String shelfLife,
+            String salesLocations,
+            String salesLocationsEn,
+            String sellingPoints,
+            String sellingPointsEn,
+            String paymentTerms,
+            Integer moqQuantity,
+            String moqUnit,
+            String moq,
+            String thumbnailUrl,
+            String safetyCertificate,
+            Boolean isFeatured,
+            ProductStatus status,
+            List<ProductCategoryResponse> categories,
+            LocalDateTime createdAt,
+            LocalDateTime updatedAt
+    ) {
+        this.id = id;
+        this.sku = sku;
+        this.name = name;
+        this.nameEn = nameEn;
+        this.slug = slug;
+        this.shortDescription = shortDescription;
+        this.shortDescriptionEn = shortDescriptionEn;
+        this.description = description;
+        this.descriptionEn = descriptionEn;
+        this.price = price;
+        this.currency = currency;
+        this.priceVisibility = priceVisibility;
+        this.stockQuantity = stockQuantity;
+        this.manufacturer = manufacturer;
+        this.rawMaterials = rawMaterials;
+        this.rawMaterialsEn = rawMaterialsEn;
+        this.volumeMl = volumeMl;
+        this.volume = volume;
+        this.packingSpecification = packingSpecification;
+        this.packingSpecificationEn = packingSpecificationEn;
+        this.placeOfOrigin = placeOfOrigin;
+        this.placeOfOriginEn = placeOfOriginEn;
+        this.shelfLifeMonths = shelfLifeMonths;
+        this.shelfLife = shelfLife;
+        this.salesLocations = salesLocations;
+        this.salesLocationsEn = salesLocationsEn;
+        this.sellingPoints = sellingPoints;
+        this.sellingPointsEn = sellingPointsEn;
+        this.paymentTerms = paymentTerms;
+        this.moqQuantity = moqQuantity;
+        this.moqUnit = moqUnit;
+        this.moq = moq;
+        this.thumbnailUrl = thumbnailUrl;
+        this.safetyCertificate = safetyCertificate;
+        this.isFeatured = isFeatured;
+        this.status = status;
+        this.categories = categories == null ? List.of() : List.copyOf(categories);
+        this.createdAt = createdAt;
+        this.updatedAt = updatedAt;
+    }
+
     public static ProductResponse from(
             com.example.chaugiangfoodbackend.entity.Products product,
             List<ProductCategoryMapping> mappings,
-            Map<Long, Category> categoriesById
+            Map<Long, Category> categoriesById,
+            List<ProductCertification> certifications,
+            List<CompanyCertification> companyCertifications
     ) {
         return new ProductResponse(
                 product.getId(), product.getSku(), product.getName(), product.getNameEn(), product.getSlug(),
                 product.getShortDescription(), product.getShortDescriptionEn(), product.getDescription(),
-                product.getDescriptionEn(), product.getPrice(), product.getStockQuantity(), product.getManufacturer(),
-                product.getRawMaterials(), product.getRawMaterialsEn(), product.getVolume(),
-                product.getPackingSpecification(), product.getSafetyCertificate(), product.getPlaceOfOrigin(),
-                product.getShelfLife(), product.getSalesLocations(), product.getSellingPoints(),
-                product.getSellingPointsEn(), product.getPaymentTerms(), product.getMoq(), product.getThumbnailUrl(),
+                product.getDescriptionEn(), product.getPrice(), product.getCurrency(),
+                product.getPriceVisibility(), product.getStockQuantity(), product.getManufacturer(),
+                product.getRawMaterials(), product.getRawMaterialsEn(), product.getVolumeMl(),
+                formatVolume(product.getVolumeMl()), product.getPackingSpecification(),
+                product.getPackingSpecificationEn(), product.getPlaceOfOrigin(),
+                product.getPlaceOfOriginEn(), product.getShelfLifeMonths() == null
+                        ? null : product.getShelfLifeMonths().intValue(),
+                formatShelfLife(product.getShelfLifeMonths() == null
+                        ? null : product.getShelfLifeMonths().intValue()), product.getSalesLocations(),
+                product.getSalesLocationsEn(), product.getSellingPoints(), product.getSellingPointsEn(),
+                product.getPaymentTerms(), product.getMoqQuantity(), product.getMoqUnit(),
+                formatMoq(product.getMoqQuantity(), product.getMoqUnit()), product.getThumbnailUrl(),
+                formatSafetyCertificates(certifications, companyCertifications),
                 product.getIsFeatured(), product.getStatus(),
                 mappings.stream().map(mapping -> {
                     Category category = categoriesById.get(mapping.getId().getCategoryId());
                     return new ProductCategoryResponse(
                             mapping.getId().getCategoryId(),
-                            mapping.getCategoryName() == null && category != null
-                                    ? category.getName() : mapping.getCategoryName(),
-                            mapping.getCategoryNameEn() == null && category != null
-                                    ? category.getNameEn() : mapping.getCategoryNameEn(),
+                            category == null ? null : category.getName(),
+                            category == null ? null : category.getNameEn(),
                             mapping.getPrimary()
                     );
                 }).toList(),
                 product.getCreatedAt(), product.getUpdatedAt()
         );
+    }
+
+    private static String formatVolume(Integer volumeMl) {
+        return volumeMl == null ? null : volumeMl + "ml";
+    }
+
+    private static String formatShelfLife(Integer shelfLifeMonths) {
+        return shelfLifeMonths == null ? null : shelfLifeMonths + " tháng";
+    }
+
+    private static String formatMoq(Integer quantity, String unit) {
+        if (quantity == null) return null;
+        return quantity + (unit == null || unit.isBlank() ? "" : " " + unit);
+    }
+
+    private static String formatSafetyCertificates(
+            List<ProductCertification> certifications,
+            List<CompanyCertification> companyCertifications
+    ) {
+        return java.util.stream.Stream.concat(
+                        certifications.stream().map(certification -> certification.getCertName()),
+                        companyCertifications.stream().map(certification -> certification.getCertName())
+                )
+                .filter(name -> name != null && !name.isBlank())
+                .distinct()
+                .collect(java.util.stream.Collectors.joining(", "));
     }
 }

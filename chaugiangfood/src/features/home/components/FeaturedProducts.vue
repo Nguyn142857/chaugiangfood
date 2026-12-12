@@ -35,99 +35,104 @@ const featuredProducts: ProductItem[] = [
 <template>
   <section id="featured-products" class="py-4">
     <div class="container">
-      <div class="row row-cols-2 row-cols-lg-4 g-3 g-md-4">
-        <div v-for="product in featuredProducts" :key="product.id" class="col">
-          <div class="cg-product-card h-100 text-start">
-            <div class="cg-product-thumb position-relative">
-              <img
-                :src="product.image"
-                class="w-100 h-100 object-fit-cover"
-                :alt="product.name"
-              />
-              <span v-if="product.badge" class="cg-product-badge">{{ product.badge }}</span>
-
-              <!-- Lớp chữ hiện lên khi hover -->
-              <div class="cg-product-overlay d-flex flex-column justify-content-end p-3">
-                <span class="cg-overlay-cat text-uppercase">{{ product.category }}</span>
-                <h3 class="cg-overlay-title mb-0">{{ product.name }}</h3>
-              </div>
+      <div class="product-grid">
+        <article v-for="product in featuredProducts" :key="product.id" class="product-card">
+          <div class="product-image-wrap">
+            <img :src="product.image" :alt="product.name" />
+            <div class="product-overlay">
+              <span>{{ product.category }}</span>
+              <h3>{{ product.name }}</h3>
             </div>
           </div>
-        </div>
+        </article>
       </div>
     </div>
   </section>
 </template>
 
 <style scoped>
-.cg-product-card {
-  background: #ffffff;
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.product-card {
   overflow: hidden;
+  border: 1px solid #dbe8db;
+  border-radius: 20px;
+  background: #ffffff;
   transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
 
-.cg-product-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 10px 22px rgba(5, 115, 59, 0.14);
+.product-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 18px 36px rgba(5, 115, 59, 0.12);
 }
 
-.cg-product-thumb {
+.product-image-wrap {
+  position: relative;
   aspect-ratio: 1 / 1;
-  background: #f3f7f2;
   overflow: hidden;
+  background: #edf3e9;
 }
 
-.cg-product-thumb img {
+.product-image-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
   transition: transform 0.45s ease;
 }
 
-.cg-product-card:hover .cg-product-thumb img {
+.product-card:hover .product-image-wrap img {
   transform: scale(1.06);
 }
 
-.cg-product-badge {
-  position: absolute;
-  top: 10px;
-  left: 10px;
-  z-index: 2;
-  background: #8cc540;
-  color: #193322;
-  font-size: 0.72rem;
-  font-weight: 700;
-  padding: 4px 10px;
-}
-
-/* Lớp phủ chữ trượt từ dưới lên */
-.cg-product-overlay {
+.product-overlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    to top,
-    rgba(0, 0, 0, 0.92) 0%,
-    rgba(5, 115, 59, 0) 100%
-  );
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 22px;
+  color: #ffffff;
+  background: linear-gradient(to top, rgba(7, 52, 30, 0.92), rgba(7, 52, 30, 0));
   opacity: 0;
-  transform: translateY(16px);
+  transform: translateY(12px);
   transition: opacity 0.3s ease, transform 0.3s ease;
 }
 
-.cg-product-card:hover .cg-product-overlay {
+.product-card:hover .product-overlay,
+.product-card:focus-within .product-overlay {
   opacity: 1;
   transform: translateY(0);
 }
 
-.cg-overlay-cat {
-  color: #d9f3b4;
+.product-overlay span {
+  color: #b7ea6c;
   font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  margin-bottom: 4px;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
 }
 
-.cg-overlay-title {
+.product-overlay h3 {
+  margin: 7px 0 0;
   color: #ffffff;
-  font-size: 1rem;
-  font-weight: 700;
+  font-size: 1.12rem;
+  font-weight: 800;
   line-height: 1.35;
+}
+
+@media (max-width: 991.98px) {
+  .product-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 575.98px) {
+  .product-grid {
+    grid-template-columns: 1fr;
+  }
 }
 </style>

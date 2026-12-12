@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { reactive, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import contactBackground from '../../../assets/social image - square/Artboard 1-100.jpg'
 
 const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '')
-const mapSrc =
-  'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3917.4977238616325!2d106.5376515!3d10.925725199999999!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3174d54f5b284dd9%3A0x8a2b57778172399f!2zQ8O0bmcgdHkgVE5ISCBDaOG6vyBCaeG6v24gTMawxqFuZyBUaOG7sWMgVGjhu7FjIFBo4bqpbSBUaMawxqFuZyBN4bqhaSBDaMOidSBHaWFuZw!5e0!3m2!1svi!2s!4v1796633510320!5m2!1svi!2s'
+const { t } = useI18n()
 
 interface ContactForm {
   fullName: string
@@ -131,18 +131,17 @@ async function handleSubmit() {
       <div class="contact-background" :style="{ backgroundImage: `url(${contactBackground})` }"></div>
       <div class="container contact-container">
         <div class="contact-copy">
-          <span class="eyebrow light">Let’s work together</span>
-          <h1 id="contact-page-heading">Have a beverage idea?</h1>
+          <span class="eyebrow light">{{ t('home.work') }}</span>
+          <h1 id="contact-page-heading">{{ t('home.idea') }}</h1>
           <p>
-            Tell us what you need and our team will help you explore the right formula,
-            packaging and production solution.
+            {{ t('home.ideaText') }}
           </p>
         </div>
 
         <form class="contact-form" @submit.prevent="handleSubmit" novalidate>
           <div class="form-row">
             <label for="contact-fullname">
-              <span>Full Name <strong class="required">*</strong></span>
+              <span>{{ t('contact.fullName') }} <strong class="required">*</strong></span>
               <input
                 id="contact-fullname"
                 v-model="form.fullName"
@@ -155,7 +154,7 @@ async function handleSubmit() {
             </label>
 
             <label for="contact-company">
-              <span>Company / Brand Name</span>
+              <span>{{ t('contact.companyName') }}</span>
               <input
                 id="contact-company"
                 v-model="form.companyName"
@@ -167,7 +166,7 @@ async function handleSubmit() {
 
           <div class="form-row">
             <label for="contact-email">
-              <span>Email Address <strong class="required">*</strong></span>
+              <span>{{ t('contact.email') }} <strong class="required">*</strong></span>
               <input
                 id="contact-email"
                 v-model="form.email"
@@ -180,7 +179,7 @@ async function handleSubmit() {
             </label>
 
             <label for="contact-phone">
-              <span>Phone / WhatsApp <strong class="required">*</strong></span>
+              <span>{{ t('contact.phone') }} <strong class="required">*</strong></span>
               <input
                 id="contact-phone"
                 v-model="form.phone"
@@ -194,7 +193,7 @@ async function handleSubmit() {
           </div>
 
           <label for="contact-inquiry">
-            <span>Inquiry Type</span>
+            <span>{{ t('contact.inquiryType') }}</span>
             <select id="contact-inquiry" v-model="form.inquiryType">
               <option value="OEM / ODM Private Label">OEM / ODM Private Label</option>
               <option value="Wholesale & Bulk Distribution">Wholesale &amp; Bulk Distribution</option>
@@ -204,7 +203,7 @@ async function handleSubmit() {
           </label>
 
           <label for="contact-message">
-            <span>Message <strong class="required">*</strong></span>
+            <span>{{ t('contact.message') }} <strong class="required">*</strong></span>
             <textarea
               id="contact-message"
               v-model="form.message"
@@ -218,11 +217,11 @@ async function handleSubmit() {
             {{ errorMessage }}
           </p>
           <p v-if="submitted" class="form-feedback success-feedback" role="status">
-            Đã gửi thành công. Mã liên hệ của bạn là #{{ submissionId }}. Bộ phận kinh doanh sẽ sớm liên hệ.
+            {{ t('contact.success', { id: submissionId }) }}
           </p>
 
           <button type="submit" :disabled="submitting">
-            {{ submitting ? 'Sending...' : 'Send Inquiry' }}
+            {{ submitting ? t('contact.sending') : t('contact.send') }}
           </button>
         </form>
       </div>
@@ -239,7 +238,6 @@ async function handleSubmit() {
   --lime-soft: #b7ea6c;
   --ink: #173225;
   --body-copy: #354c40;
-  --paper: #f6f8f3;
   color: var(--body-copy);
   background: #ffffff;
 }

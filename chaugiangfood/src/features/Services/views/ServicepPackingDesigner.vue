@@ -3,6 +3,9 @@ import banner1 from '../../../assets/services/can.png'
 import designGuidelineImage from '../../../../public/public/images/services/service2.png'
 import BannerSlide from '../components/ServicesBanners.vue'
 import ContactBackground from '../../home/components/ContactBackground.vue'
+import { useI18n } from 'vue-i18n'
+
+const { t } = useI18n()
 
 interface DesignTip {
   step: string
@@ -13,33 +16,33 @@ interface DesignTip {
 const packagingTips: DesignTip[] = [
   {
     step: '01',
-    title: 'Choose the Right Packaging Style',
+    title: 'tip1',
     description:
-      'The starting vessel or shape makes a major difference to the final product. Starting with a distinctive container makes it much easier to create an eye-catching shelf presence.'
+      'tip1Text'
   },
   {
     step: '02',
-    title: 'Check Container Printing Capabilities',
+    title: 'tip2',
     description:
-      'Different beverage containers have limits on printable colors and textures. For example, many aluminum can manufacturing lines print up to 6 or 7 colors.'
+      'tip2Text'
   },
   {
     step: '03',
-    title: 'Design a Clear Brand Logo',
+    title: 'tip3',
     description:
-      'Define what your brand stands for, who your target consumers are, and what core emotion or message you want your new beverage to convey.'
+      'tip3Text'
   },
   {
     step: '04',
-    title: 'Put Key Claims Front & Center',
+    title: 'tip4',
     description:
-      'Decide what your packaging must communicate immediately—such as "ALL NATURAL"—and place that primary message clearly on the front panel without clutter.'
+      'tip4Text'
   },
   {
     step: '05',
-    title: 'Keep Labels Clean & Well-Organized',
+    title: 'tip5',
     description:
-      'Avoid overcrowding the front label with too much text. Keep the front simple and impactful while organizing detailed nutrition and product information on the side and back.'
+      'tip5Text'
   }
 ]
 </script>
@@ -75,7 +78,7 @@ const packagingTips: DesignTip[] = [
         <div class="col-12 col-lg-6 text-start">
           <span class="cg-service-tag text-uppercase mb-2 d-inline-block">
             <span class="cg-brush-heading is-active">
-              <span class="cg-brush-label">Packaging Designer</span>
+              <span class="cg-brush-label">{{ t('services.packagingTitle') }}</span>
               <svg
                 class="brush-stroke"
                 viewBox="0 0 240 16"
@@ -91,19 +94,19 @@ const packagingTips: DesignTip[] = [
           </span>
 
           <h1 class="cg-service-title mb-3">
-            Are you looking for beverage packaging options or a great beverage packaging designer?
+            {{ t('services.packagingTitle') }}
           </h1>
 
           <p class="cg-service-text mb-3">
-            Each member of our core design team has spent most of their professional career creating packaging, with decades of hands-on experience in the beverage industry.
+            {{ t('services.packagingIntro') }}
           </p>
 
           <p class="cg-service-text mb-4">
-            Whether you are launching a new beverage brand or refreshing an existing product line, we help you select the ideal container format, optimize print specifications, and create export-ready packaging artwork.
+            {{ t('services.packagingIntro2') }}
           </p>
 
           <router-link to="/contact" class="btn cg-cta-btn px-4 py-2 fw-semibold">
-            Discuss Your Packaging Design
+            {{ t('services.packagingDiscuss') }}
           </router-link>
         </div>
 
@@ -124,9 +127,9 @@ const packagingTips: DesignTip[] = [
           <!-- Cột trái: Design Guidelines + 5 Tips -->
           <div class="col-12 col-lg-7">
             <div class="mb-4">
-              <span class="cg-tips-subtitle text-uppercase fw-bold">Design Guidelines</span>
+              <span class="cg-tips-subtitle text-uppercase fw-bold">{{ t('services.guidelines') }}</span>
               <h2 class="cg-tips-heading mt-1 mb-0">
-                Useful Tips for Great Beverage Packaging Design
+                {{ t('services.guidelinesTitle') }}
               </h2>
             </div>
 
@@ -138,8 +141,8 @@ const packagingTips: DesignTip[] = [
               >
                 <span class="cg-pillar-num flex-shrink-0">{{ tip.step }}</span>
                 <div>
-                  <h3 class="cg-pillar-title mb-1">{{ tip.title }}</h3>
-                  <p class="cg-pillar-desc mb-0">{{ tip.description }}</p>
+                  <h3 class="cg-pillar-title mb-1">{{ t(`services.${tip.title}`) }}</h3>
+                  <p class="cg-pillar-desc mb-0">{{ t(`services.${tip.description}`) }}</p>
                 </div>
               </div>
             </div>

@@ -10,29 +10,12 @@ const route = useRoute()
 const { t } = useI18n()
 
 const openDropdown = ref<'about' | 'products' | 'services' | null>(null)
+const mobileMenuOpen = ref(false)
+const isScrolled = ref(false)
 const categories = ref<{ id: number; name: string }[]>([])
 const categoryError = ref('')
 const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '')
 let categoryController: AbortController | null = null
-
-const packagingOptions = [
-  'Aluminum Can',
-  'Slim Can',
-  'Sleek Can',
-  'PET Bottle',
-  'Glass Bottle',
-  'PP Bottle'
-]
-
-const volumeOptions = [
-  '180ml',
-  '240ml',
-  '250ml',
-  '320ml',
-  '330ml',
-  '500ml',
-  '1000ml'
-]
 
 const searchFilters = reactive({
   packaging: '',
@@ -54,8 +37,13 @@ watch(
   () => route.fullPath,
   () => {
     openDropdown.value = null
+    mobileMenuOpen.value = false
   }
 )
+
+watch(mobileMenuOpen, (isOpen) => {
+  document.body.classList.toggle('cg-mobile-menu-open', isOpen)
+})
 
 function toggleDropdown(menu: 'about' | 'products' | 'services') {
   openDropdown.value = openDropdown.value === menu ? null : menu
@@ -66,6 +54,17 @@ function handleOutsideClick(event: MouseEvent) {
   if (!target?.closest('.dropdown')) {
     openDropdown.value = null
   }
+}
+
+function handleKeydown(event: KeyboardEvent) {
+  if (event.key === 'Escape') {
+    mobileMenuOpen.value = false
+    openDropdown.value = null
+  }
+}
+
+function handleScroll() {
+  isScrolled.value = window.scrollY > 24
 }
 
 function submitSearch() {
@@ -100,16 +99,22 @@ async function loadCategories() {
 onMounted(() => {
   void loadCategories()
   document.addEventListener('click', handleOutsideClick)
+  document.addEventListener('keydown', handleKeydown)
+  window.addEventListener('scroll', handleScroll, { passive: true })
+  handleScroll()
 })
 
 onUnmounted(() => {
   categoryController?.abort()
   document.removeEventListener('click', handleOutsideClick)
+  document.removeEventListener('keydown', handleKeydown)
+  window.removeEventListener('scroll', handleScroll)
+  document.body.classList.remove('cg-mobile-menu-open')
 })
 </script>
 
 <template>
-  <nav class="navbar navbar-expand-lg py-3 custom-navbar">
+  <nav class="navbar navbar-expand-lg py-3 custom-navbar" :class="{ 'is-scrolled': isScrolled }">
     <div class="container cg-header-inner position-relative">
       <router-link class="navbar-brand d-lg-block d-none m-0 p-0" to="/">
         <img :src="CGlogo" class="cg-brand-logo" alt="Chau Giang Food Logo">
@@ -129,37 +134,9 @@ onUnmounted(() => {
 
           <div class="cg-search-popover">
             <form @submit.prevent="submitSearch">
-              <!-- <div class="row g-2 mb-2">
-                <div class="col-12 col-sm-6">
-                  <div class="cg-select-wrap">
-                    <select v-model="searchFilters.packaging" class="cg-filter-control cg-filter-select"
-                      aria-label="Choose packaging" @change="submitSearch">
-                      <option value="">Choose packaging</option>
-                      <option v-for="item in packagingOptions" :key="item" :value="item">
-                        {{ item }}
-                      </option>
-                    </select>
-                    <i class="bi bi-chevron-down cg-select-icon" aria-hidden="true"></i>
-                  </div>
-                </div>
-
-                <div class="col-12 col-sm-6">
-                  <div class="cg-select-wrap">
-                    <select v-model="searchFilters.volume" class="cg-filter-control cg-filter-select"
-                      aria-label="Choose volume" @change="submitSearch">
-                      <option value="">Choose volume</option>
-                      <option v-for="item in volumeOptions" :key="item" :value="item">
-                        {{ item }}
-                      </option>
-                    </select>
-                    <i class="bi bi-chevron-down cg-select-icon" aria-hidden="true"></i>
-                  </div>
-                </div>
-              </div> -->
-
               <div class="cg-search-bar">
                 <input v-model="searchFilters.keyword" type="search" class="cg-filter-control cg-search-input"
-                  placeholder="Search for products" :aria-label="t('search.label')">
+                  :placeholder="t('search.placeholder')" :aria-label="t('search.label')">
                 <button type="submit" class="cg-search-submit" :aria-label="t('search.submit')">
                   <i class="bi bi-search"></i>
                 </button>
@@ -169,12 +146,20 @@ onUnmounted(() => {
         </div>
       </div>
 
-      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent"
-        aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <button class="navbar-toggler" type="button" aria-controls="navbarSupportedContent"
+        :aria-expanded="mobileMenuOpen" aria-label="Toggle navigation" @click="mobileMenuOpen = !mobileMenuOpen">
         <span class="navbar-toggler-icon"></span>
       </button>
 
-      <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <div id="navbarSupportedContent" class="navbar-collapse d-lg-flex align-items-lg-center"
+        :class="{ 'mobile-menu-open': mobileMenuOpen }">
+        <div class="cg-mobile-menu-header d-lg-none">
+          <span>Menu</span>
+          <button type="button" class="cg-mobile-close" aria-label="Close navigation" @click="mobileMenuOpen = false">
+            <i class="bi bi-x-lg" aria-hidden="true"></i>
+          </button>
+        </div>
+
         <ul class="navbar-nav cg-menu">
           <li class="nav-item">
             <router-link class="nav-link text-nowrap py-2" active-class="active" to="/">
@@ -302,71 +287,66 @@ onUnmounted(() => {
               {{ t('nav.recruitment') }}
             </router-link>
           </li>
-
-          <!-- Desktop actions: Hover Search Filter + Language -->
-          <li class="nav-item">
-            <div class="cg-header-actions d-none d-lg-flex">
-              <div class="cg-search-wrapper">
-                <button type="button" class="cg-search-button" aria-label="Search">
-                  <i class="bi bi-search"></i>
-                </button>
-
-                <div class="cg-search-popover">
-                  <form @submit.prevent="submitSearch">
-                    <!-- <div class="row g-2 mb-2">
-                      <div class="col-6">
-                        <div class="cg-select-wrap">
-                          <select v-model="searchFilters.packaging" class="cg-filter-control cg-filter-select"
-                            aria-label="Choose packaging" @change="submitSearch">
-                            <option value="">Choose packaging</option>
-                            <option v-for="item in packagingOptions" :key="item" :value="item">
-                              {{ item }}
-                            </option>
-                          </select>
-                          <i class="bi bi-chevron-down cg-select-icon" aria-hidden="true"></i>
-                        </div>
-                      </div>
-
-                      <div class="col-6">
-                        <div class="cg-select-wrap">
-                          <select v-model="searchFilters.volume" class="cg-filter-control cg-filter-select"
-                            aria-label="Choose volume" @change="submitSearch">
-                            <option value="">Choose volume</option>
-                            <option v-for="item in volumeOptions" :key="item" :value="item">
-                              {{ item }}
-                            </option>
-                          </select>
-                          <i class="bi bi-chevron-down cg-select-icon" aria-hidden="true"></i>
-                        </div>
-                      </div>
-                    </div> -->
-
-                    <div class="cg-search-bar">
-                      <input v-model="searchFilters.keyword" type="search" class="cg-filter-control cg-search-input"
-                        placeholder="Search for products" :aria-label="t('search.label')">
-                      <button type="submit" class="cg-search-submit" :aria-label="t('search.submit')">
-                        <i class="bi bi-search"></i>
-                      </button>
-                    </div>
-                  </form>
-                </div>
-              </div>
-
-              <language-dropdown />
-            </div>
-          </li>
         </ul>
+
+        <!-- Desktop actions tách hẳn sang bên phải -->
+        <div class="cg-desktop-actions d-none d-lg-flex align-items-center ms-lg-auto">
+          <div class="cg-header-actions">
+            <div class="cg-search-wrapper">
+              <button type="button" class="cg-search-button" aria-label="Search">
+                <i class="bi bi-search"></i>
+              </button>
+
+              <div class="cg-search-popover">
+                <form @submit.prevent="submitSearch">
+                  <div class="cg-search-bar">
+                    <input v-model="searchFilters.keyword" type="search" class="cg-filter-control cg-search-input"
+                      :placeholder="t('search.placeholder')" :aria-label="t('search.label')">
+                    <button type="submit" class="cg-search-submit" :aria-label="t('search.submit')">
+                      <i class="bi bi-search"></i>
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+
+            <language-dropdown />
+          </div>
+        </div>
       </div>
     </div>
+    <button v-if="mobileMenuOpen" type="button" class="cg-mobile-backdrop d-lg-none" aria-label="Close navigation"
+      @click="mobileMenuOpen = false"></button>
   </nav>
 </template>
+
 <style scoped>
 .custom-navbar {
-  position: relative;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
   z-index: 1030;
   min-height: 96px;
   background: #ffffff;
   box-shadow: 0 5px 20px rgba(21, 67, 38, 0.06);
+  transition:
+    min-height 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.custom-navbar.is-scrolled {
+  min-height: 78px;
+  box-shadow: 0 8px 26px rgba(21, 67, 38, 0.12);
+}
+
+:global(#app > .custom-navbar) {
+  width: 100%;
+}
+
+.cg-mobile-menu-header,
+.cg-mobile-backdrop {
+  display: none;
 }
 
 .cg-header-inner {
@@ -376,6 +356,11 @@ onUnmounted(() => {
   display: flex;
   align-items: center;
   gap: 1.25rem;
+  transition: min-height 0.25s ease;
+}
+
+.custom-navbar.is-scrolled .cg-header-inner {
+  min-height: 78px;
 }
 
 .navbar-collapse {
@@ -387,6 +372,11 @@ onUnmounted(() => {
   height: 82px;
   width: auto;
   object-fit: contain;
+  transition: height 0.25s ease;
+}
+
+.custom-navbar.is-scrolled .cg-brand-logo {
+  height: 64px;
 }
 
 .cg-menu {
@@ -394,17 +384,25 @@ onUnmounted(() => {
   align-items: center;
   justify-content: center;
   flex: 1;
-  gap: clamp(0.25rem, 1vw, 1.1rem);
+  gap: clamp(0.25rem, 0.9vw, 1rem);
 }
 
 .custom-navbar .nav-link {
   position: relative;
   padding: 0.75rem 0.45rem !important;
   color: #405149;
-  font-size: 0.82rem;
+  font-size: 0.96rem;
   font-weight: 600;
   letter-spacing: 0.04em;
-  transition: color 0.2s ease;
+  transition:
+    color 0.2s ease,
+    font-size 0.22s ease,
+    padding 0.22s ease;
+}
+
+.custom-navbar.is-scrolled .nav-link {
+  padding: 0.6rem 0.42rem !important;
+  font-size: 0.86rem;
 }
 
 .custom-navbar .nav-link::after {
@@ -447,7 +445,6 @@ onUnmounted(() => {
   vertical-align: 0.15em;
 }
 
-/* Dropdown co vừa khít nội dung cho tất cả menu */
 .cg-nav-dropdown {
   position: relative;
 }
@@ -505,13 +502,17 @@ onUnmounted(() => {
 .cg-fit-link {
   display: inline-block;
   color: #555a57;
-  font-size: 0.84rem;
+  font-size: 0.88rem;
   font-weight: 500;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   text-decoration: none;
   white-space: nowrap;
   transition: color 0.18s ease, transform 0.18s ease;
+}
+
+.custom-navbar.is-scrolled .cg-fit-link {
+  font-size: 0.82rem;
 }
 
 .cg-fit-link:hover,
@@ -531,6 +532,19 @@ onUnmounted(() => {
   .cg-nav-dropdown:hover .cg-products-panel {
     transform: translate(-50%, 0);
   }
+
+  .cg-menu {
+    flex: 0 1 auto;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .cg-desktop-actions {
+    flex: 0 0 auto;
+    padding-left: 1rem;
+    margin-left: 0.75rem;
+    border-left: 1px solid #e4ebe3;
+  }
 }
 
 .cg-category-error {
@@ -545,7 +559,6 @@ onUnmounted(() => {
   flex: 0 0 auto;
 }
 
-/* Search hover wrapper & popover */
 .cg-search-wrapper {
   position: relative;
   display: inline-flex;
@@ -609,11 +622,6 @@ onUnmounted(() => {
   pointer-events: auto;
 }
 
-.cg-select-wrap {
-  position: relative;
-  width: 100%;
-}
-
 .cg-filter-control {
   width: 100%;
   height: 44px;
@@ -630,27 +638,6 @@ onUnmounted(() => {
 
 .cg-filter-control:focus {
   border-color: #05733b;
-}
-
-.cg-filter-select {
-  appearance: none;
-  -webkit-appearance: none;
-  padding-right: 36px;
-  cursor: pointer;
-}
-
-.cg-filter-select:has(option[value=""]:checked) {
-  color: #9aa09d;
-}
-
-.cg-select-icon {
-  position: absolute;
-  right: 14px;
-  top: 50%;
-  transform: translateY(-50%);
-  color: #2f3532;
-  font-size: 0.8rem;
-  pointer-events: none;
 }
 
 .cg-search-bar {
@@ -709,7 +696,11 @@ onUnmounted(() => {
 
 @media (min-width: 1400px) {
   .custom-navbar .nav-link {
-    font-size: 0.9rem;
+    font-size: 1.2rem;
+  }
+
+  .custom-navbar.is-scrolled .nav-link {
+    font-size: 1rem;
   }
 }
 
@@ -723,13 +714,71 @@ onUnmounted(() => {
     flex-wrap: wrap;
   }
 
+  .custom-navbar.is-scrolled,
+  .custom-navbar.is-scrolled .cg-header-inner {
+    min-height: 68px;
+  }
+
   .navbar-collapse {
-    flex: 0 0 100%;
-    order: 5;
+    position: fixed;
+    inset: 0 0 0 auto;
+    z-index: 1060;
+    width: min(86vw, 380px);
+    min-height: 100dvh;
+    padding: 0 20px 24px;
+    overflow-y: auto;
+    background: #ffffff;
+    box-shadow: -12px 0 32px rgba(20, 55, 34, 0.16);
+    transform: translateX(100%);
+    visibility: hidden;
+    transition: transform 0.28s ease, visibility 0.28s ease;
+  }
+
+  .navbar-collapse.mobile-menu-open {
+    transform: translateX(0);
+    visibility: visible;
+  }
+
+  .cg-mobile-menu-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 78px;
+    border-bottom: 1px solid #e4ebe3;
+    color: #05733b;
+    font-size: 1.1rem;
+    font-weight: 700;
+  }
+
+  .cg-mobile-close {
+    width: 42px;
+    height: 42px;
+    border: 0;
+    border-radius: 50%;
+    background: #f2f7ef;
+    color: #05733b;
+    font-size: 1.1rem;
+  }
+
+  .cg-mobile-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1055;
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: rgba(10, 31, 19, 0.42);
+    backdrop-filter: blur(2px);
   }
 
   .cg-brand-mobile {
     height: 64px;
+    transition: height 0.25s ease;
+  }
+
+  .custom-navbar.is-scrolled .cg-brand-mobile {
+    height: 54px;
   }
 
   .cg-header-actions {
@@ -743,6 +792,11 @@ onUnmounted(() => {
 
   .custom-navbar .nav-link {
     padding: 0.75rem 1rem !important;
+    font-size: 0.98rem;
+  }
+
+  .custom-navbar.is-scrolled .nav-link {
+    font-size: 0.92rem;
   }
 
   .custom-navbar .nav-link::after {
@@ -770,5 +824,9 @@ onUnmounted(() => {
   .cg-fit-link {
     white-space: normal;
   }
+}
+
+:global(body.cg-mobile-menu-open) {
+  overflow: hidden;
 }
 </style>

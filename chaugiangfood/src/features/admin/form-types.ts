@@ -56,9 +56,22 @@ export interface ArticleEditorForm {
   contentEn: string
   imageUrl: string
   videoUrl: string
+  newsCategoryId: string
   eventType: 'NEWS' | 'EVENT'
   status: NewsStatus
   featured: boolean
+}
+
+export interface CategoryEditorForm {
+  id: number
+  name: string
+  nameEn: string
+  slug: string
+  description: string
+  descriptionEn: string
+  imageUrl: string
+  sortOrder: string
+  active: boolean
 }
 
 export interface RecruitmentEditorForm {

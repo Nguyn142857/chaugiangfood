@@ -1,76 +1,54 @@
 <script setup lang="ts">
 import banner1 from '../../../assets/services/can.png'
 import danhmuc from "../../../assets/services/service4.png"
-import BannerSlide from'../components/ServicesBanners.vue'
+import BannerSlide from '../components/ServicesBanners.vue'
+import ArrowSV from '../components/ArrowSV.vue'
+import ContactBackground from '../../home/components/ContactBackground.vue'
+import { useI18n } from 'vue-i18n'
 
+const { t } = useI18n()
 </script>
 
 <template>
-  <BannerSlide/>
+  <BannerSlide />
   <section class="cg-service-page pb-5">
-    <!-- Breadcrumb Bar -->
-    <!-- <div class="cg-breadcrumb-bar py-3 mb-4 mb-lg-5">
-      <div class="container">
-        <nav aria-label="breadcrumb">
-          <ol class="breadcrumb mb-0 small fw-medium">
-            <li class="breadcrumb-item">
-              <router-link to="/" class="cg-crumb-link">Home</router-link>
-            </li>
-            <li class="breadcrumb-item">
-              <router-link to="/services" class="cg-crumb-link">Services</router-link>
-            </li>
-            <li class="breadcrumb-item active text-success fw-semibold" aria-current="page">Private Label Your
-
-            </li>
-          </ol>
-        </nav>
-      </div>
-    </div> -->
-
     <!-- Main Content -->
     <div class="container">
       <!-- Section 1: Overview + Image -->
-      <div class="row g-4 g-lg-5 align-iems-center mb-5">
-        <span>
-        </span>
+      <div class="row g-4 g-lg-5 align-items-center mb-5">
         <div class="col-12 col-lg-6 text-start">
           <h1 class="cg-service-title mb-3">
-            Private Label Your
+            {{ t('services.privateLabel') }}
           </h1>
-          <p>
-            Nam Viet F&B has been developing OEM/ODM products many years. Our dedicated Research and Development team
-            closely follows global trends of the health food markets in Europe, America and Asia to ensure we are able
-            to
-            introduce the latest products for customer needs and requirements. Nam Viet F&B has also collaborated with
-            well-known international firms using our integrated one-stop OEM/ODM services to produce and manufacture the
-            best products with excellent services. Further details to our OEM/ODM services are listed below: OEM/ODM
-            flow.
-
+          <p class="cg-service-text mb-4">
+            {{ t('services.privateIntro') }}
           </p>
 
           <router-link to="/contact" class="btn cg-cta-btn px-4 py-2 fw-semibold">
-            Request Free Consultation
+            {{ t('services.consult') }}
           </router-link>
         </div>
 
         <div class="col-12 col-lg-6">
           <div class="cg-service-img-box">
-            <img :src="banner1" alt="Beverage Products Development - Chau Giang Food"
-              class="img-fluid w-100 h-100 object-fit-cover" />
+            <img
+              :src="banner1"
+              alt="Beverage Products Development - Chau Giang Food"
+              class="img-fluid w-100 h-100 object-fit-cover"
+            />
           </div>
         </div>
       </div>
 
-      <!-- Section 2: Key Pillars (Thay cho đoạn lặp ý bên dưới) -->
+      <!-- Section 2: Key Pillars (1 - 2 - 3 ở trên, ảnh ở dưới) -->
       <div class="cg-highlight-panel p-4 p-lg-5 rounded-4">
         <div class="row g-4 text-start">
           <div class="col-12 col-md-4">
             <div class="cg-pillar-item h-100">
               <span class="cg-pillar-num">01</span>
-              <h3 class="cg-pillar-title mt-2">R&amp;D &amp; Custom Formulation</h3>
+              <h3 class="cg-pillar-title mt-2">{{ t('services.rnd') }}</h3>
               <p class="cg-pillar-desc mb-0">
-                Tailored recipes for coconut water, fruit juices, aloe vera, plant-based milk, coffee, tea, and
-                functional drinks meeting FDA, HALAL, BRC, and FSSC 22000 standards.
+                {{ t('services.rndText') }}
               </p>
             </div>
           </div>
@@ -78,27 +56,38 @@ import BannerSlide from'../components/ServicesBanners.vue'
           <div class="col-12 col-md-4">
             <div class="cg-pillar-item h-100">
               <span class="cg-pillar-num">02</span>
-              <h3 class="cg-pillar-title mt-2">Packaging Design &amp; Formats</h3>
+              <h3 class="cg-pillar-title mt-2">{{ t('services.packaging') }}</h3>
               <p class="cg-pillar-desc mb-0">
-                Complete support for aluminum cans, PET bottles, and glass bottles with custom label artwork and
-                export-ready carton specifications.
+                {{ t('services.packagingText') }}
               </p>
             </div>
           </div>
-          <img :src="danhmuc">
+
           <div class="col-12 col-md-4">
             <div class="cg-pillar-item h-100">
               <span class="cg-pillar-num">03</span>
-              <h3 class="cg-pillar-title mt-2">Production &amp; Export Logistics</h3>
+              <h3 class="cg-pillar-title mt-2">{{ t('services.production') }}</h3>
               <p class="cg-pillar-desc mb-0">
-                High-capacity automated filling lines at Tan Phu Trung Industrial Park, Ho Chi Minh City, ensuring
-                consistent quality and on-time global delivery.
+                {{ t('services.productionText') }}
               </p>
             </div>
           </div>
         </div>
+
+        <!-- Ảnh nằm dưới 3 mục 01 - 02 - 03 -->
+        <div class="mt-4 pt-2 text-center">
+          <div class="cg-service-img-box">
+            <img
+              :src="danhmuc"
+              alt="Private Label Process - Chau Giang Food"
+              class="img-fluid w-100"
+            />
+          </div>
+        </div>
       </div>
     </div>
+    <ArrowSV/>
+    <ContactBackground/>
   </section>
 </template>
 
@@ -166,11 +155,6 @@ import BannerSlide from'../components/ServicesBanners.vue'
   border: 1px solid #dcead6;
   background-color: #f7fbf5;
   box-shadow: 0 12px 28px rgba(5, 115, 59, 0.1);
-}
-
-.cg-highlight-panel {
-  background-color: #f6faf4;
-  border: 1px solid #dcead6;
 }
 
 .cg-pillar-num {

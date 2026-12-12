@@ -4,6 +4,7 @@ import com.example.chaugiangfoodbackend.entity.ProductStatus;
 import com.example.chaugiangfoodbackend.entity.Category;
 import com.example.chaugiangfoodbackend.entity.ProductCategoryMapping;
 import com.example.chaugiangfoodbackend.entity.ProductCategoryMappingId;
+import com.example.chaugiangfoodbackend.entity.ProductCertification;
 import com.example.chaugiangfoodbackend.entity.Products;
 import com.example.chaugiangfoodbackend.common.PageResponse;
 import com.example.chaugiangfoodbackend.module.product.dto.ProductCategoryRequest;
@@ -11,6 +12,8 @@ import com.example.chaugiangfoodbackend.module.product.dto.ProductResponse;
 import com.example.chaugiangfoodbackend.module.product.dto.ProductRequest;
 import com.example.chaugiangfoodbackend.repository.CategoryRepository;
 import com.example.chaugiangfoodbackend.repository.ProductCategoryMappingRepository;
+import com.example.chaugiangfoodbackend.repository.ProductCertificationRepository;
+import com.example.chaugiangfoodbackend.repository.CompanyCertificationRepository;
 import com.example.chaugiangfoodbackend.repository.ProductsRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -32,15 +35,21 @@ public class ProductService {
     private final ProductsRepository productsRepository;
     private final ProductCategoryMappingRepository productCategoryMappingRepository;
     private final CategoryRepository categoryRepository;
+    private final ProductCertificationRepository productCertificationRepository;
+    private final CompanyCertificationRepository companyCertificationRepository;
 
     public ProductService(
             ProductsRepository productsRepository,
             ProductCategoryMappingRepository productCategoryMappingRepository,
-            CategoryRepository categoryRepository
+            CategoryRepository categoryRepository,
+            ProductCertificationRepository productCertificationRepository,
+            CompanyCertificationRepository companyCertificationRepository
     ) {
         this.productsRepository = productsRepository;
         this.productCategoryMappingRepository = productCategoryMappingRepository;
         this.categoryRepository = categoryRepository;
+        this.productCertificationRepository = productCertificationRepository;
+        this.companyCertificationRepository = companyCertificationRepository;
     }
 
     @Transactional(readOnly = true)
@@ -66,23 +75,34 @@ public class ProductService {
     public ProductResponse toResponse(Products product) {
         List<ProductCategoryMapping> mappings =
                 productCategoryMappingRepository.findAllById_ProductId(product.getId());
-        return ProductResponse.from(product, mappings, findCategoriesById(mappings));
+        return ProductResponse.from(
+                product,
+                mappings,
+                findCategoriesById(mappings),
+                productCertificationRepository.findAllByProductId(product.getId()),
+                companyCertificationRepository.findAllByOrderByCertNameAsc()
+        );
     }
 
     @Transactional(readOnly = true)
     public PageResponse<ProductResponse> toResponsePage(Page<Products> products) {
-        List<Long> productIds = products.getContent().stream().map(Products::getId).toList();
+        List<Long> productIds = products.getContent().stream().map(product -> product.getId()).toList();
         List<ProductCategoryMapping> mappings = productIds.isEmpty()
                 ? List.of()
                 : productCategoryMappingRepository.findAllById_ProductIdIn(productIds);
         Map<Long, List<ProductCategoryMapping>> mappingsByProduct = mappings.stream()
                 .collect(Collectors.groupingBy(mapping -> mapping.getId().getProductId()));
         Map<Long, Category> categoriesById = findCategoriesById(mappings);
+        Map<Long, List<ProductCertification>> certificationsByProduct =
+                productCertificationRepository.findAllByProductIdIn(productIds).stream()
+                        .collect(Collectors.groupingBy(certification -> certification.getProductId()));
         return PageResponse.from(products, product ->
                 ProductResponse.from(
                         product,
                         mappingsByProduct.getOrDefault(product.getId(), List.of()),
-                        categoriesById
+                        categoriesById,
+                        certificationsByProduct.getOrDefault(product.getId(), List.of()),
+                        companyCertificationRepository.findAllByOrderByCertNameAsc()
                 )
         );
     }
@@ -99,6 +119,7 @@ public class ProductService {
         apply(product, request);
         Products savedProduct = productsRepository.save(product);
         replaceCategories(savedProduct, request.categories());
+        replaceSafetyCertificate(savedProduct, request.safetyCertificate());
         return savedProduct;
     }
 
@@ -114,6 +135,7 @@ public class ProductService {
         apply(product, request);
         Products savedProduct = productsRepository.save(product);
         replaceCategories(savedProduct, request.categories());
+        replaceSafetyCertificate(savedProduct, request.safetyCertificate());
         return savedProduct;
     }
 
@@ -134,20 +156,28 @@ public class ProductService {
         product.setDescription(request.description());
         product.setDescriptionEn(request.descriptionEn());
         product.setPrice(request.price());
+        product.setCurrency(request.currency() == null || request.currency().isBlank()
+                ? "VND" : request.currency().trim().toUpperCase());
+        product.setPriceVisibility(request.priceVisibility() == null
+                ? "HIDDEN" : request.priceVisibility());
         product.setStockQuantity(request.stockQuantity());
         product.setManufacturer(request.manufacturer());
         product.setRawMaterials(request.rawMaterials());
         product.setRawMaterialsEn(request.rawMaterialsEn());
-        product.setVolume(request.volume());
+        product.setVolumeMl(resolveVolumeMl(request.volumeMl(), request.volume()));
         product.setPackingSpecification(request.packingSpecification());
-        product.setSafetyCertificate(request.safetyCertificate());
+        product.setPackingSpecificationEn(request.packingSpecificationEn());
         product.setPlaceOfOrigin(request.placeOfOrigin());
-        product.setShelfLife(request.shelfLife());
+        product.setPlaceOfOriginEn(request.placeOfOriginEn());
+        Integer shelfLifeMonths = resolveInteger(request.shelfLifeMonths(), request.shelfLife());
+        product.setShelfLifeMonths(shelfLifeMonths == null ? null : shelfLifeMonths.shortValue());
         product.setSalesLocations(request.salesLocations());
+        product.setSalesLocationsEn(request.salesLocationsEn());
         product.setSellingPoints(request.sellingPoints());
         product.setSellingPointsEn(request.sellingPointsEn());
         product.setPaymentTerms(request.paymentTerms());
-        product.setMoq(request.moq());
+        product.setMoqQuantity(resolveInteger(request.moqQuantity(), request.moq()));
+        product.setMoqUnit(request.moqUnit());
         product.setThumbnailUrl(request.thumbnailUrl());
         product.setIsFeatured(request.isFeatured());
         product.setStatus(request.status());
@@ -184,8 +214,6 @@ public class ProductService {
 
                     ProductCategoryMapping mapping = new ProductCategoryMapping();
                     mapping.setId(id);
-                    mapping.setCategoryName(category.categoryName());
-                    mapping.setCategoryNameEn(category.categoryNameEn());
                     mapping.setPrimary(Boolean.TRUE.equals(category.isPrimary()));
                     return mapping;
                 })
@@ -193,11 +221,44 @@ public class ProductService {
         productCategoryMappingRepository.saveAll(mappings);
     }
 
+    private void replaceSafetyCertificate(Products product, String safetyCertificate) {
+        productCertificationRepository.deleteAll(
+                productCertificationRepository.findAllByProductId(product.getId())
+                        .stream()
+                        .filter(certification -> "SAFETY".equals(certification.getCertCode()))
+                        .toList()
+        );
+
+        if (safetyCertificate == null || safetyCertificate.isBlank()) return;
+
+        ProductCertification certification = new ProductCertification();
+        certification.setProductId(product.getId());
+        certification.setCertCode("SAFETY");
+        certification.setCertName(safetyCertificate.trim());
+        productCertificationRepository.save(certification);
+    }
+
+    private Integer resolveVolumeMl(Integer value, String legacyValue) {
+        if (value != null) return value;
+        return parseLeadingInteger(legacyValue);
+    }
+
+    private Integer resolveInteger(Integer value, String legacyValue) {
+        if (value != null) return value;
+        return parseLeadingInteger(legacyValue);
+    }
+
+    private Integer parseLeadingInteger(String value) {
+        if (value == null || value.isBlank()) return null;
+        var matcher = java.util.regex.Pattern.compile("\\d+").matcher(value);
+        return matcher.find() ? Integer.valueOf(matcher.group()) : null;
+    }
+
     private Map<Long, Category> findCategoriesById(List<ProductCategoryMapping> mappings) {
         Set<Long> categoryIds = mappings.stream()
                 .map(mapping -> mapping.getId().getCategoryId())
                 .collect(Collectors.toSet());
         return categoryRepository.findAllById(categoryIds).stream()
-                .collect(Collectors.toMap(Category::getId, Function.identity()));
+                .collect(Collectors.toMap(category -> category.getId(), Function.identity()));
     }
 }

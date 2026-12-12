@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import AdminRichTextField from './AdminRichTextField.vue'
 import type { ArticleEditorForm } from '../form-types'
+import type { AdminCategory } from '../types'
+
+defineProps<{ categoryOptions: AdminCategory[] }>()
 
 const form = defineModel<ArticleEditorForm>('form', { required: true })
 const emit = defineEmits<{
@@ -15,7 +18,7 @@ const emit = defineEmits<{
       <div class="modal-heading">
         <div>
           <p class="eyebrow">QUẢN LÝ NỘI DUNG</p>
-          <h2>{{ form.id ? 'Chỉnh sửa bài viết' : 'Tạo bài viết' }}</h2>s
+          <h2>{{ form.id ? 'Chỉnh sửa bài viết' : 'Tạo bài viết' }}</h2>
         </div>
         <button type="button" class="close-button" aria-label="Đóng" @click="emit('close')">×</button>
       </div>
@@ -28,6 +31,15 @@ const emit = defineEmits<{
           <select v-model="form.eventType">
             <option value="NEWS">Tin tức</option>
             <option value="EVENT">Sự kiện</option>
+          </select>
+        </label>
+        <label>
+          Danh mục bài viết
+          <select v-model="form.newsCategoryId">
+            <option value="">Không phân loại</option>
+            <option v-for="category in categoryOptions" :key="category.id" :value="String(category.id)">
+              {{ category.name }}
+            </option>
           </select>
         </label>
         <AdminRichTextField v-model="form.summary" label="Tóm tắt" height="summary" />

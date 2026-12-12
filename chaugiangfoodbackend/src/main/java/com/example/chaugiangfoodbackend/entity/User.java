@@ -40,6 +40,9 @@ public class User {
     @Column(name = "is_active", nullable = false)
     private Boolean active = true;
 
+    @Column(name = "must_change_password", nullable = false)
+    private Boolean mustChangePassword = true;
+
     @Column(name = "last_login_at")
     private LocalDateTime lastLoginAt;
 

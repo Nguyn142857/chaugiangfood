@@ -17,6 +17,7 @@ public record AdminNewsResponse(
         String contentEn,
         String imageUrl,
         String videoUrl,
+        Long newsCategoryId,
         NewsEventType eventType,
         NewsStatus status,
         boolean featured,
@@ -26,7 +27,7 @@ public record AdminNewsResponse(
     public static AdminNewsResponse from(News news) {
         return new AdminNewsResponse(news.getId(), news.getTitle(), news.getTitleEn(), news.getSlug(),
                 news.getSummary(), news.getSummaryEn(), news.getContent(), news.getContentEn(),
-                news.getImageUrl(), news.getVideoUrl(), news.getEventType(), news.getStatus(),
+                news.getImageUrl(), news.getVideoUrl(), news.getNewsCategoryId(), news.getEventType(), news.getStatus(),
                 Boolean.TRUE.equals(news.getFeatured()), news.getPublishedAt(), news.getCreatedAt());
     }
 }

@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import credentialbook from '../../../assets/social image - square/cer book copy.png'
 import Appoved from '../../../assets/social image - square/approved by costo walmart.gif'
-import CoconutPlam from '../../../assets/social image - square/coconut-palm-trees-tropical-background.jpg'
 import GlobalABrand from '../../../assets/social image - square/globalbrands.png'
 import banner1 from '../../../assets/social image - square/signature mail 1.jpg'
 import banner2 from '../../../assets/social image - square/signature mail 2.jpg'
@@ -10,6 +9,10 @@ import SlideCertificate from '../components/SlideCertificate.vue'
 import CatalogCG from '../../about/components/CatalogCG.vue'
 import ContactBackground from '../../home/components/ContactBackground.vue'
 import FeaturedProducts from '../../home/components/FeaturedProducts.vue'
+import ApprovedBYCOSTCOWINMARt from '../components/ApprovedBYCOSTCOWINMARt.vue'
+import { useI18n } from 'vue-i18n'
+
+const { t } = useI18n()
 
 interface BannerSlide {
   image: string
@@ -41,7 +44,7 @@ const slides: BannerSlide[] = [
 </script>
 
 <template>
-  <section class="credentials-section" aria-label="Certifications and Global Reach">
+  <section class="credentials-section" :aria-label="t('certificates.aria')">
     <div id="cgNewsBannerCarousel" class="carousel slide cg-news-carousel" data-bs-ride="carousel"
       data-bs-interval="4500">
       <!-- Dấu chấm chuyển slide -->
@@ -75,25 +78,21 @@ const slides: BannerSlide[] = [
 
     <div class="credentials-container p-5">
       <p class="credentials-intro">
-        Chau Giang Food Processing Trade Co Ltd., is proud to hold internationally recognized certifications,
-        demonstrating our commitment to food safety,<br /> production processes, and quality management standards. These
-        certifications reflect our continuous efforts to deliver<br /> high-quality products that meet the strict
-        requirements
-        of both domestic and international markets.
+        {{ t('certificates.intro') }}
       </p>
 
       <!-- Hàng 1: Credential Book -->
       <div class="media-row">
-        <img :src="credentialbook" alt="Credential Book" class="credential-book-img" loading="lazy" />
+        <img :src="credentialbook" :alt="t('certificates.credential')" class="credential-book-img" loading="lazy" />
       </div>
 
       <!-- Hàng 2: Approved by Costco Walmart -->
       <div class="media-row">
-        <img :src="Appoved" alt="Approved by Costco Walmart" class="approved-badge-img" loading="lazy" />
+       <ApprovedBYCOSTCOWINMARt/>
       </div>
 
       <p class="global-subtitle">
-        Chau Giang Food Processing Trade - A trusted partner for 100+ global brands
+        {{ t('certificates.global') }}
       </p>
 
       <!-- Hàng 3: Global Brands + Stats Row ngay bên dưới -->
@@ -103,22 +102,21 @@ const slides: BannerSlide[] = [
         <div class="stats-row">
           <div class="stat-item">
             <p class="stat-value">1990</p>
-            <p class="stat-label">since</p>
+            <p class="stat-label">{{ t('certificates.since') }}</p>
           </div>
           <div class="stat-item">
             <p class="stat-value">04+</p>
-            <p class="stat-label">Factories</p>
+            <p class="stat-label">{{ t('certificates.factories') }}</p>
           </div>
           <div class="stat-item">
             <p class="stat-value">100+</p>
-            <p class="stat-label">Nations</p>
+            <p class="stat-label">{{ t('certificates.nations') }}</p>
           </div>
         </div>
       </div>
       <SlideCertificate />
       <div style="width: 1250px;">
-        <span style="color: #8CC540; font-size: 3REM;">"We don't just manufacture for our customers.
-          We help build their brands with them."</span>
+        <span style="color: #8CC540; font-size: 3REM;">"{{ t('certificates.quote') }}"</span>
       </div>
       <FeaturedProducts />
       <!-- Hàng 4: Ảnh Coconut Palm riêng phía dưới -->
