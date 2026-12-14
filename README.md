@@ -57,6 +57,8 @@ Cài đặt và xác nhận các công cụ sau:
 - MySQL 8.0 trở lên
 - Maven không bắt buộc vì dự án có Maven Wrapper
 - Git
+- node -e "const b = require('bcryptjs'); console.log(b.hashSync('MatKhauMoi123', 12));"
+- npx --yes bcryptjs-cli hash MatKhauMoi123 -r 12
 
 Kiểm tra phiên bản:
 
