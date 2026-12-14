@@ -3,6 +3,7 @@ package com.example.chaugiangfoodbackend.module.admin.controller;
 import com.example.chaugiangfoodbackend.common.PageResponse;
 import com.example.chaugiangfoodbackend.module.admin.dto.*;
 import com.example.chaugiangfoodbackend.module.admin.service.AdminManagementService;
+import com.example.chaugiangfoodbackend.module.admin.service.AdminImageStorageService;
 import com.example.chaugiangfoodbackend.module.recruitment.service.ApplicationCvStorageService;
 import jakarta.validation.Valid;
 import org.springframework.core.io.Resource;
@@ -15,20 +16,31 @@ import org.springframework.http.CacheControl;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/admin")
 public class AdminController {
     private final AdminManagementService adminService;
     private final ApplicationCvStorageService cvStorageService;
+    private final AdminImageStorageService imageStorageService;
 
     public AdminController(AdminManagementService adminService,
-                           ApplicationCvStorageService cvStorageService) {
+                           ApplicationCvStorageService cvStorageService,
+                           AdminImageStorageService imageStorageService) {
         this.adminService = adminService;
         this.cvStorageService = cvStorageService;
+        this.imageStorageService = imageStorageService;
+    }
+
+    @PostMapping(value = "/uploads", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public Map<String, String> uploadImage(@RequestParam("file") MultipartFile file,
+                                           @RequestParam(defaultValue = "news") String folder) {
+        return Map.of("url", imageStorageService.store(file, folder));
     }
 
     @GetMapping("/reports")

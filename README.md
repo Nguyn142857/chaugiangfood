@@ -20,7 +20,8 @@ Website giới thiệu và quản lý sản phẩm, dịch vụ, tin tức, tuy�
 │   │   │   └── layout/        # Header, footer, widget
 │   │   ├── features/          # Mã giao diện nhóm theo tính năng
 │   │   │   ├── about/
-│   │   │   ├── admin/
+│   │   │   ├── admin/        # applications, categories, contacts, news,
+│   │   │   │                 # overview, products, recruitments, shared, views
 │   │   │   ├── certificates/
 │   │   │   ├── contact/
 │   │   │   ├── home/
@@ -113,7 +114,7 @@ Backend đọc cấu hình qua biến môi trường trong PowerShell.
 $env:DB_USERNAME="root"
 $env:DB_PASSWORD="mat_khau_mysql_cua_ban"
 $env:JWT_SECRET="chuoi_ngau_nhien_it_nhat_32_byte"
-$env:JWT_EXPIRATION_SECONDS="3600"
+$env:JWT_EXPIRATION_SECONDS="518400"
 $env:CORS_ALLOWED_ORIGIN="http://localhost:5173"
 $env:UPLOAD_DIR="D:/chaugiangfood/chaugiangfoodbackend/src/main/resources/static/uploads"
 $env:GOOGLE_TRANSLATE_API_KEY="api_key_google_cloud"

@@ -16,7 +16,7 @@ const isAdminRoute = computed(() => route.path.startsWith('/admin'))
   <main>
     <router-view v-slot="{ Component }">
       <Transition name="page" mode="out-in">
-        <component :is="Component" :key="route.fullPath" />
+        <component :is="Component" :key="isAdminRoute ? 'admin-console' : route.fullPath" />
       </Transition>
     </router-view>
   </main>

@@ -7,12 +7,18 @@ import LanguageDropdown from './LanguageDropdown.vue'
 
 const router = useRouter()
 const route = useRoute()
-const { t } = useI18n()
+const { t, locale } = useI18n()
 
 const openDropdown = ref<'about' | 'products' | 'services' | null>(null)
 const mobileMenuOpen = ref(false)
 const isScrolled = ref(false)
-const categories = ref<{ id: number; name: string }[]>([])
+interface ProductCategory {
+  id: number
+  name: string
+  nameEn?: string | null
+}
+
+const categories = ref<ProductCategory[]>([])
 const categoryError = ref('')
 const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '')
 let categoryController: AbortController | null = null
@@ -47,6 +53,10 @@ watch(mobileMenuOpen, (isOpen) => {
 
 function toggleDropdown(menu: 'about' | 'products' | 'services') {
   openDropdown.value = openDropdown.value === menu ? null : menu
+}
+
+function localizedCategoryName(category: ProductCategory) {
+  return locale.value === 'en' ? category.nameEn?.trim() || category.name : category.name
 }
 
 function handleOutsideClick(event: MouseEvent) {
@@ -87,7 +97,7 @@ async function loadCategories() {
     if (!response.ok) {
       throw new Error(`Không thể tải danh mục (HTTP ${response.status}).`)
     }
-    categories.value = (await response.json()) as { id: number; name: string }[]
+    categories.value = (await response.json()) as ProductCategory[]
   } catch (requestError) {
     if (requestError instanceof DOMException && requestError.name === 'AbortError') return
     categoryError.value = requestError instanceof Error
@@ -175,7 +185,7 @@ onUnmounted(() => {
                 {{ t('nav.about') }}
               </router-link>
               <button type="button" class="nav-link dropdown-toggle dropdown-toggle-split py-2 px-1 cg-dropdown-arrow"
-                :aria-expanded="openDropdown === 'about'" aria-label="Toggle About menu"
+                :aria-expanded="openDropdown === 'about'" :aria-label="t('nav.about')"
                 @click.stop="toggleDropdown('about')"></button>
             </div>
 
@@ -183,17 +193,17 @@ onUnmounted(() => {
               <ul class="cg-fit-grid cg-cols-1">
                 <li>
                   <router-link class="cg-fit-link" to="/who-we-are">
-                    WHO WE ARE?
+                    {{ t('breadcrumb.who') }}
                   </router-link>
                 </li>
                 <li>
                   <router-link class="cg-fit-link" to="/company-profile">
-                    COMPANY PROFILE
+                    {{ t('breadcrumb.profile') }}
                   </router-link>
                 </li>
                 <li>
                   <router-link class="cg-fit-link" to="/catalog">
-                    CATALOG
+                    {{ t('nav.catalog') }}
                   </router-link>
                 </li>
               </ul>
@@ -208,7 +218,7 @@ onUnmounted(() => {
                 {{ t('nav.products') }}
               </router-link>
               <button type="button" class="nav-link dropdown-toggle dropdown-toggle-split py-2 px-1 cg-dropdown-arrow"
-                :aria-expanded="openDropdown === 'products'" aria-label="Toggle product categories"
+                :aria-expanded="openDropdown === 'products'" :aria-label="t('products.categories')"
                 @click.stop="toggleDropdown('products')"></button>
             </div>
 
@@ -217,7 +227,7 @@ onUnmounted(() => {
                 <li v-for="category in categories" :key="category.id">
                   <router-link class="cg-fit-link"
                     :to="{ path: '/products', query: { categoryId: String(category.id) } }">
-                    {{ category.name }}
+                    {{ localizedCategoryName(category) }}
                   </router-link>
                 </li>
               </ul>
@@ -225,7 +235,7 @@ onUnmounted(() => {
                 {{ categoryError }}
               </p>
               <p v-else class="mb-0 text-muted small text-nowrap">
-                Chưa có danh mục sản phẩm.
+                {{ t('products.noCategories') }}
               </p>
             </div>
           </li>
@@ -239,7 +249,7 @@ onUnmounted(() => {
                 {{ t('nav.services') }}
               </router-link>
               <button type="button" class="nav-link dropdown-toggle dropdown-toggle-split py-2 px-1 cg-dropdown-arrow"
-                :aria-expanded="openDropdown === 'services'" aria-label="Toggle Services menu"
+                :aria-expanded="openDropdown === 'services'" :aria-label="t('nav.services')"
                 @click.stop="toggleDropdown('services')"></button>
             </div>
 
@@ -247,17 +257,17 @@ onUnmounted(() => {
               <ul class="cg-fit-grid cg-cols-1">
                 <li>
                   <router-link class="cg-fit-link" to="/service/beverage-products-development">
-                    BEVERAGE PRODUCTS DEVELOPMENT
+                    {{ t('breadcrumb.development') }}
                   </router-link>
                 </li>
                 <li>
                   <router-link class="cg-fit-link" to="/service/beverage-packaging-design">
-                    BEVERAGE PACKAGING DESIGN
+                    {{ t('breadcrumb.packaging') }}
                   </router-link>
                 </li>
                 <li>
                   <router-link class="cg-fit-link" to="/service/beverage-private-label">
-                    BEVERAGE PRIVATE LABEL
+                    {{ t('breadcrumb.privateLabel') }}
                   </router-link>
                 </li>
               </ul>

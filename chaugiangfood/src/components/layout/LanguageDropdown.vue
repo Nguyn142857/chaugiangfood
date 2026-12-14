@@ -20,7 +20,7 @@ const wrapperRef = ref<HTMLElement | null>(null)
 const languages: LangItem[] = [
   { code: 'en', label: 'English', short: 'EN' },
   { code: 'vi', label: 'Tiếng Việt', short: 'VI' },
-  { code: 'cn', label: '中文', short: 'CN' }
+  // { code: 'cn', label: '中文', short: 'CN' }
 ]
 
 const currentLang = computed<LangItem>(() => {

@@ -274,7 +274,7 @@ spring.jpa.hibernate.ddl-auto=validate
 spring.jpa.show-sql=true
 spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.MySQLDialect
 app.jwt.secret=${JWT_SECRET}
-app.jwt.expiration-seconds=${JWT_EXPIRATION_SECONDS:3600}
+app.jwt.expiration-seconds=${JWT_EXPIRATION_SECONDS:518400}
 app.cors.allowed-origin=${CORS_ALLOWED_ORIGIN:http://localhost:5173}
 
 server.port=8080

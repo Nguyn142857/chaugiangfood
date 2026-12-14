@@ -20,11 +20,10 @@ interface Product {
   nameEn: string | null
   slug: string
   shortDescription: string | null
-  price: number | null
-  stockQuantity: number
   manufacturer: string | null
   volume: string | null
   thumbnailUrl: string | null
+  additionalImageUrls?: string[]
   isFeatured: boolean
   categories?: ProductCategory[]
 }
@@ -115,7 +114,8 @@ async function loadProducts() {
 
   const params = new URLSearchParams({
     page: String(page.value),
-    size: String(pageSize)
+    size: String(pageSize),
+    direction: 'ASC'
   })
   if (keyword.value) params.set('keyword', keyword.value)
   if (selectedCategoryId.value !== null) {
@@ -133,7 +133,9 @@ async function loadProducts() {
     const result = (await response.json()) as ProductPage
     const mapped = result.content.map((item) => ({
       ...item,
-      thumbnailUrl: resolveThumbnailUrl(item.thumbnailUrl)
+      thumbnailUrl: resolveThumbnailUrl(
+        item.thumbnailUrl || item.additionalImageUrls?.[0] || null
+      )
     }))
     failedImageIds.value = []
     products.value = mapped
@@ -274,7 +276,7 @@ onUnmounted(() => {
       </nav>
 
       <p v-if="categoryError" class="inline-error" role="status">{{ categoryError }}</p>
-      <p v-else class="result-count">{{ t('products.count', { count: totalElements }) }}</p>
+      <!-- <p v-else class="result-count">{{ t('products.count', { count: totalElements }) }}</p> -->
 
       <div v-if="loading" class="state-message" role="status">
         {{ t('products.loading') }}
@@ -308,12 +310,12 @@ onUnmounted(() => {
                 {{ productName(product) }}
               </router-link>
             </h2>
-            <p v-if="primaryCategory(product)" class="product-category-label">
+            <!-- <p v-if="primaryCategory(product)" class="product-category-label">
               {{ categoryName(primaryCategory(product)) }}
             </p>
             <p v-if="product.volume" class="product-volume">
               {{ product.volume }}
-            </p>
+            </p> -->
           </div>
         </article>
       </div>

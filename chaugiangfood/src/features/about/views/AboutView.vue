@@ -34,7 +34,7 @@ const whyChooseItems: WhyChooseItem[] = [
     alt: 'OEM ODM'
   },
   {
-    title: 'FREE LABEL DESIGN',
+    title: 'FREE LABEL DESIGN',   
     subtitle: 'Packaging & label concepts tailored to your brand',
     icon: freedesign,
     alt: 'Free Label Design'

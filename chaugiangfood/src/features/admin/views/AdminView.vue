@@ -1,19 +1,22 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
-import AdminApplicationDetailModal from '../components/AdminApplicationDetailModal.vue'
-import AdminArticleEditorModal from '../components/AdminArticleEditorModal.vue'
-import AdminCategoryEditorModal from '../components/AdminCategoryEditorModal.vue'
-import AdminContactDetailModal from '../components/AdminContactDetailModal.vue'
-import AdminCvPreviewModal from '../components/AdminCvPreviewModal.vue'
-import AdminProductEditorModal from '../components/AdminProductEditorModal.vue'
-import AdminRecruitmentEditorModal from '../components/AdminRecruitmentEditorModal.vue'
-import AdminApplicationsPage from '../pages/AdminApplicationsPage.vue'
-import AdminCategoriesPage from '../pages/AdminCategoriesPage.vue'
-import AdminContactsPage from '../pages/AdminContactsPage.vue'
-import AdminNewsPage from '../pages/AdminNewsPage.vue'
-import AdminOverviewPage from '../pages/AdminOverviewPage.vue'
-import AdminProductsPage from '../pages/AdminProductsPage.vue'
-import AdminRecruitmentsPage from '../pages/AdminRecruitmentsPage.vue'
+import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import AdminApplicationDetailModal from '../applications/AdminApplicationDetailModal.vue'
+import AdminCvPreviewModal from '../applications/AdminCvPreviewModal.vue'
+import AdminApplicationsPage from '../applications/AdminApplicationsPage.vue'
+import AdminCategoryEditorModal from '../categories/AdminCategoryEditorModal.vue'
+import AdminCategoriesPage from '../categories/AdminCategoriesPage.vue'
+import AdminContactDetailModal from '../contacts/AdminContactDetailModal.vue'
+import AdminContactsPage from '../contacts/AdminContactsPage.vue'
+import AdminArticleEditorModal from '../news/AdminArticleEditorModal.vue'
+import AdminNewsPage from '../news/AdminNewsPage.vue'
+import AdminOverviewPage from '../overview/AdminOverviewPage.vue'
+import AdminProductEditorModal from '../products/AdminProductEditorModal.vue'
+import AdminProductsPage from '../products/AdminProductsPage.vue'
+import AdminRecruitmentEditorModal from '../recruitments/AdminRecruitmentEditorModal.vue'
+import AdminRecruitmentsPage from '../recruitments/AdminRecruitmentsPage.vue'
+import BackgoundImage from '../../../assets/social image - square/aboutushome2.jpg'
+import CGlogo from '../../../assets/logo.png'
 import type {
   Applicant,
   AdminCategory,
@@ -29,7 +32,7 @@ import type {
   RecruitmentStatus,
   Report,
   Section
-} from '../types'
+} from '../shared/types'
 import type {
   ApplicationReviewForm,
   ArticleEditorForm,
@@ -38,8 +41,8 @@ import type {
   ProductEditorForm,
   ProductCategoryEditorForm,
   RecruitmentEditorForm
-} from '../form-types'
-import '../admin-pages.css'
+} from '../shared/form-types'
+import '../shared/admin-pages.css'
 
 interface PageResult<T> {
   content: T[]
@@ -48,9 +51,29 @@ interface PageResult<T> {
 }
 
 const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '')
+const route = useRoute()
+const router = useRouter()
 const PAGE_SIZE = 10
 const RECRUITMENT_LOOKUP_PAGE_SIZE = 100
-const token = ref(sessionStorage.getItem('cgf-admin-token') || '')
+const ADMIN_TOKEN_KEY = 'cgf-admin-token'
+const ADMIN_TOKEN_EXPIRES_AT_KEY = 'cgf-admin-token-expires-at'
+const SIX_DAYS_SECONDS = 6 * 24 * 60 * 60
+
+function readStoredToken() {
+  const storedToken = localStorage.getItem(ADMIN_TOKEN_KEY) || ''
+  if (!storedToken) return ''
+
+  const expiresAtRaw = localStorage.getItem(ADMIN_TOKEN_EXPIRES_AT_KEY)
+  const expiresAt = expiresAtRaw ? Number(expiresAtRaw) : NaN
+  if (!Number.isFinite(expiresAt) || Date.now() >= expiresAt) {
+    localStorage.removeItem(ADMIN_TOKEN_KEY)
+    localStorage.removeItem(ADMIN_TOKEN_EXPIRES_AT_KEY)
+    return ''
+  }
+  return storedToken
+}
+
+const token = ref(readStoredToken())
 const email = ref('')
 const password = ref('')
 const loginPending = ref(false)
@@ -98,8 +121,6 @@ const productForm = reactive<ProductEditorForm>({
   shortDescriptionEn: '',
   description: '',
   descriptionEn: '',
-  price: '',
-  stockQuantity: '0',
   manufacturer: '',
   rawMaterials: '',
   rawMaterialsEn: '',
@@ -114,6 +135,7 @@ const productForm = reactive<ProductEditorForm>({
   paymentTerms: '',
   moq: '',
   thumbnailUrl: '',
+  additionalImageUrls: [],
   isFeatured: false,
   status: 'DRAFT' as ProductStatus,
   categories: []
@@ -192,8 +214,16 @@ const cvPreviewError = ref('')
 const cvPreviewUrl = ref('')
 const cvPreviewFormat = ref<'pdf' | 'word' | null>(null)
 const cvPreviewApplicant = ref<Applicant | null>(null)
+const categoryImageUploading = ref(false)
 let cvPreviewObjectUrl = ''
 let cvPreviewController: AbortController | null = null
+
+function resolveAdminImageUrl(url: string | null | undefined) {
+  if (!url) return undefined
+  if (/^https?:\/\//i.test(url)) return url
+  const normalizedUrl = url.startsWith('uploads/') ? `/${url}` : url
+  return normalizedUrl.startsWith('/uploads/') ? `${apiBaseUrl}${normalizedUrl}` : normalizedUrl
+}
 
 const maxMonthlyActivity = computed(() =>
   Math.max(1, ...(report.value?.monthlyActivity.map(
@@ -229,6 +259,60 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   return response.json() as Promise<T>
 }
 
+async function uploadAdminImage(file: File, folder: 'news' | 'products' | 'categories') {
+  if (!file.type.startsWith('image/')) {
+    errorMessage.value = 'Vui lòng chọn một tập tin ảnh.'
+    return
+  }
+  if (file.size > 10 * 1024 * 1024) {
+    errorMessage.value = 'Kích thước ảnh không được vượt quá 10 MB.'
+    return
+  }
+
+  const payload = new FormData()
+  payload.append('file', file)
+  payload.append('folder', folder)
+  if (folder === 'categories') categoryImageUploading.value = true
+  try {
+    const result = await request<{ url: string }>('/api/admin/uploads', {
+      method: 'POST',
+      body: payload
+    })
+    if (folder === 'news') articleForm.imageUrl = result.url
+    if (folder === 'products') productForm.thumbnailUrl = result.url
+    if (folder === 'categories') categoryForm.imageUrl = result.url
+  } catch (error) {
+    errorMessage.value = error instanceof Error ? error.message : 'Không thể tải ảnh lên.'
+  } finally {
+    if (folder === 'categories') categoryImageUploading.value = false
+  }
+}
+
+async function uploadAdditionalProductImages(files: File[]) {
+  for (const file of files) {
+    if (!file.type.startsWith('image/') || file.size > 10 * 1024 * 1024) {
+      errorMessage.value = 'Ảnh phụ phải là tập tin ảnh dung lượng không vượt quá 10 MB.'
+      continue
+    }
+    const payload = new FormData()
+    payload.append('file', file)
+    payload.append('folder', 'products')
+    try {
+      const result = await request<{ url: string }>('/api/admin/uploads', {
+        method: 'POST',
+        body: payload
+      })
+      if (!productForm.thumbnailUrl) {
+        productForm.thumbnailUrl = result.url
+        continue
+      }
+      productForm.additionalImageUrls.push(result.url)
+    } catch (error) {
+      errorMessage.value = error instanceof Error ? error.message : 'Không thể tải ảnh phụ lên.'
+    }
+  }
+}
+
 async function login() {
   errorMessage.value = ''
   loginPending.value = true
@@ -239,11 +323,23 @@ async function login() {
       body: JSON.stringify({ email: email.value.trim(), password: password.value })
     })
     if (!response.ok) throw new Error('Email hoặc mật khẩu không chính xác.')
-    const result = await response.json() as { accessToken: string }
+    const result = await response.json() as { accessToken: string; expiresIn?: number }
+    const expiresInSeconds = typeof result.expiresIn === 'number' && result.expiresIn > 0
+      ? result.expiresIn
+      : SIX_DAYS_SECONDS
     token.value = result.accessToken
-    sessionStorage.setItem('cgf-admin-token', token.value)
+    localStorage.setItem(ADMIN_TOKEN_KEY, token.value)
+    localStorage.setItem(ADMIN_TOKEN_EXPIRES_AT_KEY, String(Date.now() + expiresInSeconds * 1000))
     password.value = ''
-    await loadSection('overview')
+    if (route.path === '/admin/dashboard') {
+      await loadSection('overview')
+    } else if (route.path === '/admin/catelogyproduct') {
+      await loadSection('product-categories')
+    } else if (route.path === '/admin/news') {
+      await loadSection('news')
+    } else {
+      await loadSection('products')
+    }
   } catch (error) {
     errorMessage.value = error instanceof Error ? error.message : 'Không thể đăng nhập.'
   } finally {
@@ -253,13 +349,28 @@ async function login() {
 
 function logout() {
   token.value = ''
-  sessionStorage.removeItem('cgf-admin-token')
+  localStorage.removeItem(ADMIN_TOKEN_KEY)
+  localStorage.removeItem(ADMIN_TOKEN_EXPIRES_AT_KEY)
+  sessionStorage.removeItem(ADMIN_TOKEN_KEY)
   activeSection.value = 'overview'
   report.value = null
 }
 
 async function loadSection(section: Section, page = 0) {
   activeSection.value = section
+  const sectionRoutes: Record<Section, string> = {
+    overview: '/admin/dashboard',
+    products: '/admin/product',
+    'product-categories': '/admin/catelogyproduct',
+    news: '/admin/news',
+    'news-categories': '/admin/news-categories',
+    recruitments: '/admin/recruitments',
+    applications: '/admin/applications',
+    contacts: '/admin/contacts'
+  }
+  if (route.path !== sectionRoutes[section]) {
+    void router.replace(sectionRoutes[section])
+  }
   currentPage.value = page
   errorMessage.value = ''
   successMessage.value = ''
@@ -274,7 +385,15 @@ async function loadSection(section: Section, page = 0) {
         params.set('categoryId', String(productCategoryFilter.value))
       }
       const result = await request<PageResult<Product>>(`/api/products?${params}`)
-      products.value = result.content
+      products.value = result.content.map((item) => ({
+        ...item,
+        thumbnailUrl: resolveAdminImageUrl(
+          item.thumbnailUrl || item.additionalImageUrls?.[0]
+        ),
+        additionalImageUrls: (item.additionalImageUrls || [])
+          .map((url) => resolveAdminImageUrl(url))
+          .filter((url): url is string => Boolean(url))
+      }))
       totalPages.value = result.totalPages
       totalElements.value = result.totalElements
     } else if (section === 'product-categories') {
@@ -336,8 +455,8 @@ function resetProductForm() {
     shortDescriptionEn: '', description: '', descriptionEn: '', rawMaterials: '',
     rawMaterialsEn: '', packingSpecification: '', safetyCertificate: '',
     placeOfOrigin: '', shelfLife: '', salesLocations: '', sellingPoints: '',
-    sellingPointsEn: '', paymentTerms: '', moq: '', price: '',
-    stockQuantity: '0', manufacturer: '', volume: '', thumbnailUrl: '',
+    sellingPointsEn: '', paymentTerms: '', moq: '',
+    manufacturer: '', volume: '', thumbnailUrl: '', additionalImageUrls: [],
     isFeatured: false, status: 'DRAFT', categories: []
   })
 }
@@ -368,15 +487,15 @@ async function editProduct(item: Product) {
     slug: item.slug, shortDescription: item.shortDescription || '',
     shortDescriptionEn: item.shortDescriptionEn || '',
     description: item.description || '', descriptionEn: item.descriptionEn || '',
-    price: item.price == null ? '' : String(item.price),
-    stockQuantity: String(item.stockQuantity), manufacturer: item.manufacturer || '',
+    manufacturer: item.manufacturer || '',
     rawMaterials: item.rawMaterials || '', rawMaterialsEn: item.rawMaterialsEn || '',
     volume: item.volume || '', packingSpecification: item.packingSpecification || '',
-    safetyCertificate: item.safetyCertificate || '', placeOfOrigin: item.placeOfOrigin || '',
+    safetyCertificate: item.productSafetyCertificate || '', placeOfOrigin: item.placeOfOrigin || '',
     shelfLife: item.shelfLife || '', salesLocations: item.salesLocations || '',
     sellingPoints: item.sellingPoints || '', sellingPointsEn: item.sellingPointsEn || '',
     paymentTerms: item.paymentTerms || '', moq: item.moq || '',
     thumbnailUrl: item.thumbnailUrl || '',
+    additionalImageUrls: item.additionalImageUrls || [],
     isFeatured: item.isFeatured, status: item.status,
     categories: (item.categories || []).map((category): ProductCategoryEditorForm => ({
       categoryId: category.categoryId,
@@ -400,8 +519,6 @@ async function saveProduct() {
       shortDescriptionEn: productForm.shortDescriptionEn.trim() || null,
       description: productForm.description.trim() || null,
       descriptionEn: productForm.descriptionEn.trim() || null,
-      price: productForm.price ? Number(productForm.price) : null,
-      stockQuantity: Number(productForm.stockQuantity),
       manufacturer: productForm.manufacturer.trim() || null,
       rawMaterials: productForm.rawMaterials.trim() || null,
       rawMaterialsEn: productForm.rawMaterialsEn.trim() || null,
@@ -416,6 +533,7 @@ async function saveProduct() {
       paymentTerms: productForm.paymentTerms.trim() || null,
       moq: productForm.moq.trim() || null,
       thumbnailUrl: productForm.thumbnailUrl.trim() || null,
+      additionalImageUrls: productForm.additionalImageUrls,
       isFeatured: productForm.isFeatured,
       status: productForm.status,
       categories: productForm.categories
@@ -801,15 +919,38 @@ function closeCvPreview() {
 }
 
 onMounted(() => {
-  if (token.value) void loadSection('overview')
+  if (!token.value) return
+  loadSectionFromRoute()
+})
+
+function sectionFromRoute(path: string): Section {
+  if (path === '/admin/dashboard') return 'overview'
+  if (path === '/admin/catelogyproduct') return 'product-categories'
+  if (path === '/admin/news-categories') return 'news-categories'
+  if (path === '/admin/news') return 'news'
+  if (path === '/admin/recruitments') return 'recruitments'
+  if (path === '/admin/applications') return 'applications'
+  if (path === '/admin/contacts') return 'contacts'
+  return 'products'
+}
+
+function loadSectionFromRoute() {
+  void loadSection(sectionFromRoute(route.path))
+}
+
+watch(() => route.path, (path) => {
+  if (token.value) {
+    void loadSection(sectionFromRoute(path))
+  }
 })
 onBeforeUnmount(closeCvPreview)
 </script>
 
 <template>
-  <div v-if="!token" class="admin-login">
+  <div v-if="!token" class="admin-login"
+    :style="{ backgroundImage: `linear-gradient(135deg, rgba(244, 247, 245, 0.88), rgba(244, 247, 245, 0.72)), url(${BackgoundImage})` }">
     <form class="login-card" @submit.prevent="login">
-      <a class="brand-mark" href="/" aria-label="Châu Giang Food">CG</a>
+      <a class="brand-mark" href="/" aria-label="Châu Giang Food"><img :src="CGlogo" alt="Châu Giang Food"></a>
       <p class="eyebrow">CHÂU GIANG FOOD</p>
       <h1>Đăng nhập quản trị</h1>
       <p class="login-copy">Đăng nhập bằng tài khoản quản trị đã được cấp.</p>
@@ -828,7 +969,7 @@ onBeforeUnmount(closeCvPreview)
   <div v-else class="admin-shell">
     <aside class="admin-sidebar">
       <a class="sidebar-brand" href="/" aria-label="Châu Giang Food">
-        <span class="brand-mark small">CG</span>
+        <span class="brand-mark small"><img :src="CGlogo" alt="Châu Giang Food"></span>
         <span><strong>CHÂU GIANG</strong><small>ADMIN CONSOLE</small></span>
       </a>
       <p class="nav-caption">QUẢN LÝ</p>
@@ -903,11 +1044,16 @@ onBeforeUnmount(closeCvPreview)
     </main>
 
     <AdminProductEditorModal v-if="editor === 'product'" v-model:form="productForm"
-      :category-options="productCategoryOptions" @close="editor = null" @save="saveProduct" />
+      :category-options="productCategoryOptions" @close="editor = null" @save="saveProduct"
+      @upload-image="uploadAdminImage($event, 'products')"
+      @upload-additional-images="uploadAdditionalProductImages" />
     <AdminArticleEditorModal v-else-if="editor === 'article'" v-model:form="articleForm"
-      :category-options="newsCategories" @close="editor = null" @save="saveArticle" />
+      :category-options="newsCategories" @close="editor = null" @save="saveArticle"
+      @upload-image="uploadAdminImage($event, 'news')" />
     <AdminCategoryEditorModal v-else-if="editor === 'category'" :form="categoryForm"
-      :kind="categoryEditorKind" @close="editor = null" @save="saveCategory" />
+      :kind="categoryEditorKind" :image-uploading="categoryImageUploading"
+      @close="editor = null" @save="saveCategory"
+      @upload-image="uploadAdminImage($event, 'categories')" />
     <AdminRecruitmentEditorModal v-else-if="editor === 'recruitment'" v-model:form="recruitmentForm"
       @close="editor = null" @save="saveRecruitment" />
 
@@ -934,7 +1080,9 @@ onBeforeUnmount(closeCvPreview)
   display: grid;
   place-items: center;
   padding: 24px;
-  background: radial-gradient(circle at 20% 5%, #e4f2e7, transparent 38%), #f4f7f5;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
 }
 
 .login-card {
@@ -947,16 +1095,22 @@ onBeforeUnmount(closeCvPreview)
 }
 
 .brand-mark {
-  width: 52px;
-  height: 52px;
+  width: 82px;
+  height: 82px;
   display: grid;
   place-items: center;
   border-radius: 16px;
-  background: #08733c;
   color: #fff;
   font-weight: 800;
   text-decoration: none;
   letter-spacing: -.08em;
+}
+
+.brand-mark img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: inherit;
 }
 
 .brand-mark.small {

@@ -9,14 +9,14 @@
   --social-bg: rgba(124, 118, 76, 0.5);
   --shadow:
     rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
-  --page-max-width: 1920px;
-  --container-max-width: 1920px;
+  --page-max-width: 1728px;
+  --container-max-width: 1728px;
   --section-padding-x: 16px;
 
   --font-sans: 'Fz Poppins', system-ui, -apple-system, sans-serif;
   --bs-body-font-family: var(--font-sans);
-  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
+  --sans: var(--font-sans);
+  --heading: var(--font-sans);
   --mono: ui-monospace, Consolas, monospace;
 
   font: 18px/145% var(--sans);
@@ -29,7 +29,7 @@
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 
-  @media (max-width: 1920px) {
+  @media (max-width: 1728px) {
     font-size: 16px;
   }
 }
@@ -93,7 +93,55 @@
 
 @font-face {
   font-family: 'Fz Poppins';
-  src: url('./assets/Fz Poppins/Fz Poppins-Regular.ttf') format('truetype');
+  src: url('./assets/Fz Poppins/FZ Poppins-Thin.ttf') format('truetype');
+  font-weight: 100;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Fz Poppins';
+  src: url('./assets/Fz Poppins/FZ Poppins-ThinItalic.ttf') format('truetype');
+  font-weight: 100;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Fz Poppins';
+  src: url('./assets/Fz Poppins/FZ Poppins-ExtraLight.ttf') format('truetype');
+  font-weight: 200;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Fz Poppins';
+  src: url('./assets/Fz Poppins/FZ Poppins-ExtraLightItalic.ttf') format('truetype');
+  font-weight: 200;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Fz Poppins';
+  src: url('./assets/Fz Poppins/FZ Poppins-Light.ttf') format('truetype');
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Fz Poppins';
+  src: url('./assets/Fz Poppins/FZ Poppins-LightItalic.ttf') format('truetype');
+  font-weight: 300;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Fz Poppins';
+  src: url('./assets/Fz Poppins/FZ Poppins-Regular.ttf') format('truetype');
   font-weight: 400;
   font-style: normal;
   font-display: swap;
@@ -101,7 +149,15 @@
 
 @font-face {
   font-family: 'Fz Poppins';
-  src: url('./assets/Fz Poppins/Fz Poppins-Medium.ttf') format('truetype');
+  src: url('./assets/Fz Poppins/FZ Poppins-Italic.ttf') format('truetype');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Fz Poppins';
+  src: url('./assets/Fz Poppins/FZ Poppins-Medium.ttf') format('truetype');
   font-weight: 500;
   font-style: normal;
   font-display: swap;
@@ -109,7 +165,15 @@
 
 @font-face {
   font-family: 'Fz Poppins';
-  src: url('./assets/Fz Poppins/Fz Poppins-SemiBold.ttf') format('truetype');
+  src: url('./assets/Fz Poppins/FZ Poppins-MediumItalic.ttf') format('truetype');
+  font-weight: 500;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Fz Poppins';
+  src: url('./assets/Fz Poppins/FZ Poppins-SemiBold.ttf') format('truetype');
   font-weight: 600;
   font-style: normal;
   font-display: swap;
@@ -117,12 +181,59 @@
 
 @font-face {
   font-family: 'Fz Poppins';
-  src: url('./assets/Fz Poppins/Fz Poppins-Bold.ttf') format('truetype');
+  src: url('./assets/Fz Poppins/FZ Poppins-SemiBoldItalic.ttf') format('truetype');
+  font-weight: 600;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Fz Poppins';
+  src: url('./assets/Fz Poppins/FZ Poppins-Bold.ttf') format('truetype');
   font-weight: 700;
   font-style: normal;
   font-display: swap;
 }
 
+@font-face {
+  font-family: 'Fz Poppins';
+  src: url('./assets/Fz Poppins/FZ Poppins-BoldItalic.ttf') format('truetype');
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Fz Poppins';
+  src: url('./assets/Fz Poppins/FZ Poppins-ExtraBold.ttf') format('truetype');
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Fz Poppins';
+  src: url('./assets/Fz Poppins/FZ Poppins-ExtraBoldItalic.ttf') format('truetype');
+  font-weight: 800;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Fz Poppins';
+  src: url('./assets/Fz Poppins/FZ Poppins-Black.ttf') format('truetype');
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Fz Poppins';
+  src: url('./assets/Fz Poppins/FZ Poppins-BlackItalic.ttf') format('truetype');
+  font-weight: 900;
+  font-style: italic;
+  font-display: swap;
+}
 
 html,body {
   font-family: var(--font-sans);
@@ -131,6 +242,13 @@ html,body {
   overflow-x: hidden;
   margin: 0;
   padding: 0;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: var(--font-sans);
 }
 
 h1,

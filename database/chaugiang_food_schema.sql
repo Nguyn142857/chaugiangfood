@@ -125,10 +125,6 @@ CREATE TABLE products (
     short_description_en TEXT NULL,
     description LONGTEXT NULL,
     description_en LONGTEXT NULL,
-    price DECIMAL(15,2) NULL,
-    currency CHAR(3) NOT NULL DEFAULT 'VND',
-    price_visibility ENUM('PUBLIC','HIDDEN') NOT NULL DEFAULT 'HIDDEN',
-    stock_quantity INT UNSIGNED NOT NULL DEFAULT 0,
     manufacturer VARCHAR(255) NULL,
     raw_materials TEXT NULL,
     raw_materials_en TEXT NULL,
@@ -159,7 +155,6 @@ CREATE TABLE products (
         ON DELETE SET NULL ON UPDATE CASCADE,
     CONSTRAINT fk_products_updated_by FOREIGN KEY (updated_by) REFERENCES users(id)
         ON DELETE SET NULL ON UPDATE CASCADE,
-    CONSTRAINT chk_products_price CHECK (price IS NULL OR price >= 0),
     CONSTRAINT chk_products_volume CHECK (volume_ml IS NULL OR volume_ml > 0),
     CONSTRAINT chk_products_shelf_life CHECK (shelf_life_months IS NULL OR shelf_life_months > 0),
     CONSTRAINT chk_products_moq CHECK (moq_quantity IS NULL OR moq_quantity > 0),

@@ -29,6 +29,7 @@ public class ProductController {
             @RequestParam(required = false) Long categoryId,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "12") int size,
+            @RequestParam(defaultValue = "DESC") Sort.Direction direction,
             Authentication authentication) {
         if (page < 0 || size < 1 || size > 100) {
             throw new org.springframework.web.server.ResponseStatusException(
@@ -36,7 +37,7 @@ public class ProductController {
         }
         ProductStatus visibleStatus = canManage(authentication) ? status : ProductStatus.ACTIVE;
         var result = productService.search(keyword, visibleStatus, featured, categoryId,
-                PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt")));
+                PageRequest.of(page, size, Sort.by(direction, "createdAt")));
         return productService.toResponsePage(result);
     }
 

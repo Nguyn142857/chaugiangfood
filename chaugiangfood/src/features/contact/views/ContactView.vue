@@ -914,6 +914,7 @@ async function handleSubmit() {
     display: flex;
     flex-direction: column;
     gap: 1.5rem;
+    text-align: left;
     padding: clamp(1.5rem, 3vw, 2rem);
     border: 1px solid #dcead6;
     border-radius: 20px;

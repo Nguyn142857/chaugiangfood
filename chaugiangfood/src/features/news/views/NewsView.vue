@@ -288,12 +288,22 @@ onUnmounted(() => {
 <template>
   <main class="news-page">
     <!-- ===== HERO EDITORIAL ===== -->
-    <section
-      class="news-hero"
-      :style="{ '--news-hero-bg': `url(${newsBannerBg})` }"
-    >
+    <section class="news-hero" :style="{ '--news-hero-bg': `url(${newsBannerBg})` }">
       <div class="news-hero-grain" aria-hidden="true"></div>
       <div class="news-shell news-hero-inner">
+
+
+        <!-- Collage 3 ảnh bất đối xứng -->
+        <div class="news-hero-collage" aria-hidden="true">
+          <figure v-for="(slide, index) in slides" :key="index" class="collage-item"
+            :class="`collage-item-${index + 1}`">
+            <img :src="slide.image" :alt="slide.alt" />
+            <figcaption>
+              <span class="collage-tag">{{ slide.tag }}</span>
+              <strong>{{ slide.title }}</strong>
+            </figcaption>
+          </figure>
+        </div>
         <div class="news-hero-text">
           <p class="news-kicker">
             <span class="dot"></span> CHÂU GIANG FOOD · INSIGHTS
@@ -304,22 +314,6 @@ onUnmounted(() => {
           </h1>
           <p class="news-subtitle">{{ t('news.subtitle') }}</p>
         </div>
-
-        <!-- Collage 3 ảnh bất đối xứng -->
-        <div class="news-hero-collage" aria-hidden="true">
-          <figure
-            v-for="(slide, index) in slides"
-            :key="index"
-            class="collage-item"
-            :class="`collage-item-${index + 1}`"
-          >
-            <img :src="slide.image" :alt="slide.alt" />
-            <figcaption>
-              <span class="collage-tag">{{ slide.tag }}</span>
-              <strong>{{ slide.title }}</strong>
-            </figcaption>
-          </figure>
-        </div>
       </div>
     </section>
 
@@ -327,36 +321,20 @@ onUnmounted(() => {
     <section class="news-toolbar-wrap">
       <div class="news-shell news-toolbar">
         <nav class="news-tabs" role="tablist" :aria-label="t('news.filter')">
-          <button
-            type="button"
-            role="tab"
-            :aria-selected="activeType === 'ALL'"
-            :class="{ 'is-active': activeType === 'ALL' }"
-            @click="changeCategory()"
-          >
+          <button type="button" role="tab" :aria-selected="activeType === 'ALL'"
+            :class="{ 'is-active': activeType === 'ALL' }" @click="changeCategory()">
             {{ t('common.all') }}
           </button>
-          <button
-            v-for="category in categories"
-            :key="category.slug"
-            type="button"
-            role="tab"
+          <button v-for="category in categories" :key="category.slug" type="button" role="tab"
             :aria-selected="activeCategorySlug === category.slug"
-            :class="{ 'is-active': activeCategorySlug === category.slug }"
-            @click="changeCategory(category.slug)"
-          >
+            :class="{ 'is-active': activeCategorySlug === category.slug }" @click="changeCategory(category.slug)">
             {{ categoryLabel(category) }}
           </button>
         </nav>
 
         <label class="news-search">
           <i class="bi bi-search" aria-hidden="true"></i>
-          <input
-            v-model="searchQuery"
-            type="search"
-            :placeholder="t('news.search')"
-            :aria-label="t('news.search')"
-          />
+          <input v-model="searchQuery" type="search" :placeholder="t('news.search')" :aria-label="t('news.search')" />
           <kbd v-if="searchQuery" @click="searchQuery = ''">×</kbd>
         </label>
       </div>
@@ -380,11 +358,8 @@ onUnmounted(() => {
         <!-- SPOTLIGHT — full-bleed editorial -->
         <article v-if="spotlightArticle" class="news-spotlight">
           <RouterLink class="spotlight-media" :to="articleRoute(spotlightArticle)">
-            <img
-              :src="imageUrl(spotlightArticle.imageUrl)"
-              :alt="articleTitle(spotlightArticle)"
-              @error="useFallbackImage"
-            />
+            <img :src="imageUrl(spotlightArticle.imageUrl)" :alt="articleTitle(spotlightArticle)"
+              @error="useFallbackImage" />
             <div class="spotlight-gradient"></div>
             <div class="spotlight-badges">
               <span class="badge-type">{{ newsTypeLabel(spotlightArticle.eventType) }}</span>
@@ -406,19 +381,11 @@ onUnmounted(() => {
 
         <!-- GRID -->
         <div v-if="gridArticles.length" class="news-grid">
-          <article
-            v-for="(article, index) in gridArticles"
-            :key="article.id"
-            class="news-card"
-            :class="{ 'news-card-wide': index === 0 && gridArticles.length >= 4 }"
-          >
+          <article v-for="(article, index) in gridArticles" :key="article.id" class="news-card"
+            :class="{ 'news-card-wide': index === 0 && gridArticles.length >= 4 }">
             <RouterLink class="news-card-image" :to="articleRoute(article)">
-              <img
-                :src="imageUrl(article.imageUrl)"
-                :alt="articleTitle(article)"
-                loading="lazy"
-                @error="useFallbackImage"
-              />
+              <img :src="imageUrl(article.imageUrl)" :alt="articleTitle(article)" loading="lazy"
+                @error="useFallbackImage" />
               <span class="news-card-category">{{ newsTypeLabel(article.eventType) }}</span>
               <span v-if="article.featured" class="news-featured-label">
                 ★ {{ t('common.featured') }}
@@ -451,21 +418,11 @@ onUnmounted(() => {
 
       <!-- Pagination -->
       <nav v-if="totalPages > 1 && !loading" class="news-pagination" aria-label="Phân trang bài viết">
-        <button
-          type="button"
-          :disabled="page === 0"
-          aria-label="Trang trước"
-          @click="changePage(page - 1)"
-        >
+        <button type="button" :disabled="page === 0" aria-label="Trang trước" @click="changePage(page - 1)">
           ←
         </button>
         <span>Trang <strong>{{ page + 1 }}</strong> / {{ totalPages }}</span>
-        <button
-          type="button"
-          :disabled="page + 1 >= totalPages"
-          aria-label="Trang sau"
-          @click="changePage(page + 1)"
-        >
+        <button type="button" :disabled="page + 1 >= totalPages" aria-label="Trang sau" @click="changePage(page + 1)">
           →
         </button>
       </nav>
@@ -500,12 +457,10 @@ onUnmounted(() => {
   position: relative;
   padding: 76px 0 60px;
   background:
-    linear-gradient(
-      180deg,
+    linear-gradient(180deg,
       rgba(255, 255, 255, 0.85) 0%,
       rgba(246, 250, 243, 0.25) 50%,
-      rgba(4, 35, 19, 0.78) 100%
-    ),
+      rgba(4, 35, 19, 0.78) 100%),
     radial-gradient(1000px 380px at 15% -10%, rgba(140, 197, 64, 0.2), transparent 60%),
     radial-gradient(800px 400px at 100% 0%, rgba(5, 115, 59, 0.12), transparent 55%),
     var(--news-hero-bg) center / cover no-repeat;
@@ -531,7 +486,9 @@ onUnmounted(() => {
   gap: 56px;
 }
 
-.news-hero-text { max-width: 580px; }
+.news-hero-text {
+  max-width: 580px;
+}
 
 .news-kicker {
   display: inline-flex;
@@ -559,8 +516,15 @@ onUnmounted(() => {
 }
 
 @keyframes pulse {
-  0%, 100% { box-shadow: 0 0 0 4px rgba(140, 197, 64, 0.22); }
-  50%      { box-shadow: 0 0 0 8px rgba(140, 197, 64, 0.08); }
+
+  0%,
+  100% {
+    box-shadow: 0 0 0 4px rgba(140, 197, 64, 0.22);
+  }
+
+  50% {
+    box-shadow: 0 0 0 8px rgba(140, 197, 64, 0.08);
+  }
 }
 
 .news-hero h1 {
@@ -623,19 +587,23 @@ onUnmounted(() => {
   transition: transform 0.7s ease;
 }
 
-.collage-item:hover img { transform: scale(1.06); }
+.collage-item:hover img {
+  transform: scale(1.06);
+}
 
 .collage-item-1 {
   grid-column: 1 / 5;
   grid-row: 1 / 5;
   z-index: 3;
 }
+
 .collage-item-2 {
   grid-column: 4 / 7;
   grid-row: 2 / 5;
   z-index: 2;
   margin-top: 28px;
 }
+
 .collage-item-3 {
   grid-column: 2 / 6;
   grid-row: 5 / 7;
@@ -714,7 +682,9 @@ onUnmounted(() => {
   transition: all 0.2s ease;
 }
 
-.news-tabs button:hover { color: var(--news-green); }
+.news-tabs button:hover {
+  color: var(--news-green);
+}
 
 .news-tabs button.is-active {
   background: var(--news-green);
@@ -812,13 +782,15 @@ onUnmounted(() => {
   transition: transform 0.7s ease;
 }
 
-.news-spotlight:hover .spotlight-media img { transform: scale(1.04); }
+.news-spotlight:hover .spotlight-media img {
+  transform: scale(1.04);
+}
 
 .spotlight-gradient {
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(180deg, rgba(0,0,0,0) 30%, rgba(4, 40, 23, 0.85) 100%),
+    linear-gradient(180deg, rgba(0, 0, 0, 0) 30%, rgba(4, 40, 23, 0.85) 100%),
     linear-gradient(90deg, rgba(4, 40, 23, 0.55) 0%, transparent 55%);
 }
 
@@ -864,7 +836,9 @@ onUnmounted(() => {
   margin-bottom: 14px;
 }
 
-.spotlight-body .news-card-date i { color: var(--news-lime-soft); }
+.spotlight-body .news-card-date i {
+  color: var(--news-lime-soft);
+}
 
 .spotlight-body h2 {
   margin: 0 0 14px;
@@ -940,7 +914,9 @@ onUnmounted(() => {
   background: #eef3ec;
 }
 
-.news-card-wide .news-card-image { aspect-ratio: 16 / 7.5; }
+.news-card-wide .news-card-image {
+  aspect-ratio: 16 / 7.5;
+}
 
 .news-card-image img {
   display: block;
@@ -950,7 +926,9 @@ onUnmounted(() => {
   transition: transform 0.7s ease;
 }
 
-.news-card:hover .news-card-image img { transform: scale(1.06); }
+.news-card:hover .news-card-image img {
+  transform: scale(1.06);
+}
 
 .news-card-category,
 .news-featured-label {
@@ -981,7 +959,9 @@ onUnmounted(() => {
   padding: 22px 24px 24px;
 }
 
-.news-card-wide .news-card-body { padding: 26px 28px 28px; }
+.news-card-wide .news-card-body {
+  padding: 26px 28px 28px;
+}
 
 .news-card-date {
   display: inline-flex;
@@ -993,7 +973,9 @@ onUnmounted(() => {
   font-weight: 600;
 }
 
-.news-card-date i { color: var(--news-lime); }
+.news-card-date i {
+  color: var(--news-lime);
+}
 
 .news-card h3 {
   margin: 0 0 12px;
@@ -1003,7 +985,9 @@ onUnmounted(() => {
   line-height: 1.36;
 }
 
-.news-card-wide h3 { font-size: 1.4rem; }
+.news-card-wide h3 {
+  font-size: 1.4rem;
+}
 
 .news-card h3 a {
   color: var(--news-ink);
@@ -1015,7 +999,9 @@ onUnmounted(() => {
   transition: color 0.2s ease;
 }
 
-.news-card h3 a:hover { color: var(--news-green); }
+.news-card h3 a:hover {
+  color: var(--news-green);
+}
 
 .news-card-summary {
   display: -webkit-box;
@@ -1046,7 +1032,9 @@ onUnmounted(() => {
   transition: transform 0.25s ease;
 }
 
-.news-card:hover .news-read-more .arrow { transform: translateX(5px); }
+.news-card:hover .news-read-more .arrow {
+  transform: translateX(5px);
+}
 
 /* ============ STATES ============ */
 .news-state {
@@ -1063,7 +1051,10 @@ onUnmounted(() => {
   text-align: center;
 }
 
-.empty-icon { font-size: 2.4rem; opacity: 0.7; }
+.empty-icon {
+  font-size: 2.4rem;
+  opacity: 0.7;
+}
 
 .news-spinner {
   width: 34px;
@@ -1074,7 +1065,11 @@ onUnmounted(() => {
   animation: spin 0.8s linear infinite;
 }
 
-@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
 
 .news-state-error button {
   padding: 10px 20px;
@@ -1117,10 +1112,20 @@ onUnmounted(() => {
   transform: scale(1.06);
 }
 
-.news-pagination button:disabled { opacity: 0.4; cursor: not-allowed; }
+.news-pagination button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
 
-.news-pagination span { color: var(--news-muted); font-size: 0.9rem; }
-.news-pagination strong { color: var(--news-ink); font-weight: 800; }
+.news-pagination span {
+  color: var(--news-muted);
+  font-size: 0.9rem;
+}
+
+.news-pagination strong {
+  color: var(--news-ink);
+  font-weight: 800;
+}
 
 /* ============ CTA BAND ============ */
 .news-cta {
@@ -1139,8 +1144,13 @@ onUnmounted(() => {
   gap: 32px;
 }
 
-.news-cta .news-kicker { color: var(--news-lime-soft); }
-.news-cta .news-kicker .dot { background: var(--news-lime-soft); }
+.news-cta .news-kicker {
+  color: var(--news-lime-soft);
+}
+
+.news-cta .news-kicker .dot {
+  background: var(--news-lime-soft);
+}
 
 .news-cta h2 {
   margin: 0 0 8px;
@@ -1149,7 +1159,11 @@ onUnmounted(() => {
   letter-spacing: -0.02em;
 }
 
-.news-cta p { margin: 0; color: rgba(255, 255, 255, 0.82); font-size: 0.94rem; }
+.news-cta p {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 0.94rem;
+}
 
 .news-cta-form {
   display: flex;
@@ -1174,8 +1188,13 @@ onUnmounted(() => {
   font-size: 0.9rem;
 }
 
-.news-cta-form input::placeholder { color: rgba(255, 255, 255, 0.6); }
-.news-cta-form input:focus { outline: none; }
+.news-cta-form input::placeholder {
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.news-cta-form input:focus {
+  outline: none;
+}
 
 .news-cta-form button {
   padding: 12px 22px;
@@ -1197,26 +1216,83 @@ onUnmounted(() => {
 
 /* ============ RESPONSIVE ============ */
 @media (max-width: 1024px) {
-  .news-hero-inner { grid-template-columns: 1fr; gap: 36px; }
-  .news-hero-collage { height: 380px; }
-  .news-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .news-card-wide { grid-column: span 2; }
+  .news-hero-inner {
+    grid-template-columns: 1fr;
+    gap: 36px;
+  }
+
+  .news-hero-collage {
+    height: 380px;
+  }
+
+  .news-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .news-card-wide {
+    grid-column: span 2;
+  }
 }
 
 @media (max-width: 640px) {
-  .news-hero { padding: 48px 0 32px; }
-  .news-hero-collage { height: 300px; }
-  .collage-item-2 { margin-top: 18px; }
-  .collage-item-3 { margin-left: 12px; }
-  .news-shell { width: calc(100% - 32px); }
-  .news-toolbar { flex-direction: column; align-items: stretch; }
-  .news-tabs { justify-content: center; overflow-x: auto; }
-  .news-search { min-width: 100%; }
-  .spotlight-body { padding: 22px 20px; }
-  .spotlight-media { aspect-ratio: 4 / 5; }
-  .news-grid { grid-template-columns: 1fr; gap: 18px; }
-  .news-card-wide { grid-column: span 1; }
-  .news-cta-inner { flex-direction: column; align-items: stretch; }
-  .news-cta-form { min-width: 0; }
+  .news-hero {
+    padding: 48px 0 32px;
+  }
+
+  .news-hero-collage {
+    height: 300px;
+  }
+
+  .collage-item-2 {
+    margin-top: 18px;
+  }
+
+  .collage-item-3 {
+    margin-left: 12px;
+  }
+
+  .news-shell {
+    width: calc(100% - 32px);
+  }
+
+  .news-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .news-tabs {
+    justify-content: center;
+    overflow-x: auto;
+  }
+
+  .news-search {
+    min-width: 100%;
+  }
+
+  .spotlight-body {
+    padding: 22px 20px;
+  }
+
+  .spotlight-media {
+    aspect-ratio: 4 / 5;
+  }
+
+  .news-grid {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .news-card-wide {
+    grid-column: span 1;
+  }
+
+  .news-cta-inner {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .news-cta-form {
+    min-width: 0;
+  }
 }
 </style>

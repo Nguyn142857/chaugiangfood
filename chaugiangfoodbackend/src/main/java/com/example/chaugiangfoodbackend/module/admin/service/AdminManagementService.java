@@ -71,9 +71,14 @@ public class AdminManagementService {
         if (!categoryRepository.existsById(id)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Category not found");
         }
-        if (productCategoryMappingRepository.existsById_CategoryId(id)) {
+        if (productCategoryMappingRepository.existsActiveProductMappingByCategoryId(id)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
-                    "Category is assigned to products and cannot be deleted");
+                    "Danh mục này hiện đc đc sử dụng bởi ít nhất 1 sản phẩm đang hoạt động, không thể xóa");
+        }
+        List<ProductCategoryMapping> mappings = productCategoryMappingRepository.findAllById_CategoryId(id);
+        if (!mappings.isEmpty()) {
+            productCategoryMappingRepository.deleteAll(mappings);
+            productCategoryMappingRepository.flush();
         }
         categoryRepository.deleteById(id);
     }
