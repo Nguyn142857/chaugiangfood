@@ -6,7 +6,6 @@ import com.example.chaugiangfoodbackend.entity.ProductCategoryMapping;
 import com.example.chaugiangfoodbackend.entity.ProductCertification;
 import com.example.chaugiangfoodbackend.entity.CompanyCertification;
 
-import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
@@ -14,14 +13,15 @@ import java.util.Map;
 public record ProductResponse(
         Long id, String sku, String name, String nameEn, String slug,
         String shortDescription, String shortDescriptionEn, String description, String descriptionEn,
-        BigDecimal price, String currency, String priceVisibility, Integer stockQuantity,
         String manufacturer, String rawMaterials, String rawMaterialsEn, Integer volumeMl,
         String volume, String packingSpecification, String packingSpecificationEn,
         String placeOfOrigin, String placeOfOriginEn, Integer shelfLifeMonths, String shelfLife,
         String salesLocations, String salesLocationsEn, String sellingPoints, String sellingPointsEn,
         String paymentTerms, Integer moqQuantity, String moqUnit, String moq,
-        String thumbnailUrl, String safetyCertificate, Boolean isFeatured, ProductStatus status,
+        String thumbnailUrl, String safetyCertificate, String productSafetyCertificate,
+        Boolean isFeatured, ProductStatus status,
         List<ProductCategoryResponse> categories,
+        List<String> additionalImageUrls,
         LocalDateTime createdAt, LocalDateTime updatedAt
 ) {
     public ProductResponse(
@@ -34,10 +34,6 @@ public record ProductResponse(
             String shortDescriptionEn,
             String description,
             String descriptionEn,
-            BigDecimal price,
-            String currency,
-            String priceVisibility,
-            Integer stockQuantity,
             String manufacturer,
             String rawMaterials,
             String rawMaterialsEn,
@@ -59,9 +55,11 @@ public record ProductResponse(
             String moq,
             String thumbnailUrl,
             String safetyCertificate,
+            String productSafetyCertificate,
             Boolean isFeatured,
             ProductStatus status,
             List<ProductCategoryResponse> categories,
+            List<String> additionalImageUrls,
             LocalDateTime createdAt,
             LocalDateTime updatedAt
     ) {
@@ -74,10 +72,6 @@ public record ProductResponse(
         this.shortDescriptionEn = shortDescriptionEn;
         this.description = description;
         this.descriptionEn = descriptionEn;
-        this.price = price;
-        this.currency = currency;
-        this.priceVisibility = priceVisibility;
-        this.stockQuantity = stockQuantity;
         this.manufacturer = manufacturer;
         this.rawMaterials = rawMaterials;
         this.rawMaterialsEn = rawMaterialsEn;
@@ -99,9 +93,11 @@ public record ProductResponse(
         this.moq = moq;
         this.thumbnailUrl = thumbnailUrl;
         this.safetyCertificate = safetyCertificate;
+        this.productSafetyCertificate = productSafetyCertificate;
         this.isFeatured = isFeatured;
         this.status = status;
         this.categories = categories == null ? List.of() : List.copyOf(categories);
+        this.additionalImageUrls = additionalImageUrls == null ? List.of() : List.copyOf(additionalImageUrls);
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
     }
@@ -111,13 +107,13 @@ public record ProductResponse(
             List<ProductCategoryMapping> mappings,
             Map<Long, Category> categoriesById,
             List<ProductCertification> certifications,
-            List<CompanyCertification> companyCertifications
+            List<CompanyCertification> companyCertifications,
+            List<String> additionalImageUrls
     ) {
         return new ProductResponse(
                 product.getId(), product.getSku(), product.getName(), product.getNameEn(), product.getSlug(),
                 product.getShortDescription(), product.getShortDescriptionEn(), product.getDescription(),
-                product.getDescriptionEn(), product.getPrice(), product.getCurrency(),
-                product.getPriceVisibility(), product.getStockQuantity(), product.getManufacturer(),
+                product.getDescriptionEn(), product.getManufacturer(),
                 product.getRawMaterials(), product.getRawMaterialsEn(), product.getVolumeMl(),
                 formatVolume(product.getVolumeMl()), product.getPackingSpecification(),
                 product.getPackingSpecificationEn(), product.getPlaceOfOrigin(),
@@ -129,6 +125,7 @@ public record ProductResponse(
                 product.getPaymentTerms(), product.getMoqQuantity(), product.getMoqUnit(),
                 formatMoq(product.getMoqQuantity(), product.getMoqUnit()), product.getThumbnailUrl(),
                 formatSafetyCertificates(certifications, companyCertifications),
+                formatProductSafetyCertificate(certifications),
                 product.getIsFeatured(), product.getStatus(),
                 mappings.stream().map(mapping -> {
                     Category category = categoriesById.get(mapping.getId().getCategoryId());
@@ -139,6 +136,7 @@ public record ProductResponse(
                             mapping.getPrimary()
                     );
                 }).toList(),
+                additionalImageUrls,
                 product.getCreatedAt(), product.getUpdatedAt()
         );
     }
@@ -164,6 +162,15 @@ public record ProductResponse(
                         certifications.stream().map(certification -> certification.getCertName()),
                         companyCertifications.stream().map(certification -> certification.getCertName())
                 )
+                .filter(name -> name != null && !name.isBlank())
+                .distinct()
+                .collect(java.util.stream.Collectors.joining(", "));
+    }
+
+    private static String formatProductSafetyCertificate(List<ProductCertification> certifications) {
+        return certifications.stream()
+                .filter(certification -> "SAFETY".equals(certification.getCertCode()))
+                .map(ProductCertification::getCertName)
                 .filter(name -> name != null && !name.isBlank())
                 .distinct()
                 .collect(java.util.stream.Collectors.joining(", "));

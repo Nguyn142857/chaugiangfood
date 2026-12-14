@@ -149,8 +149,6 @@ CREATE TABLE products (
     short_description_en TEXT NULL,
     description LONGTEXT NULL,
     description_en LONGTEXT NULL,
-    price DECIMAL(15,2) NULL,
-    stock_quantity INT UNSIGNED NOT NULL DEFAULT 0,
     manufacturer VARCHAR(255) NULL,
     raw_materials TEXT NULL,
     raw_materials_en TEXT NULL,
@@ -178,7 +176,6 @@ CREATE TABLE products (
         ON DELETE SET NULL ON UPDATE CASCADE,
     CONSTRAINT fk_products_updated_by FOREIGN KEY (updated_by) REFERENCES users(id)
         ON DELETE SET NULL ON UPDATE CASCADE,
-    CONSTRAINT chk_products_price CHECK (price IS NULL OR price >= 0),
     INDEX idx_products_status_created (status, created_at),
     INDEX idx_products_featured (is_featured, status),
     INDEX idx_products_name (name),

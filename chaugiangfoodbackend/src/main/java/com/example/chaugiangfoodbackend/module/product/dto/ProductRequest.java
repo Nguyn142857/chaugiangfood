@@ -2,14 +2,11 @@ package com.example.chaugiangfoodbackend.module.product.dto;
 
 import com.example.chaugiangfoodbackend.entity.ProductStatus;
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PositiveOrZero;
-import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
-import java.math.BigDecimal;
 import java.util.List;
 
 public record ProductRequest(
@@ -21,10 +18,6 @@ public record ProductRequest(
         String shortDescriptionEn,
         String description,
         String descriptionEn,
-        @DecimalMin("0.00") BigDecimal price,
-        @Size(max = 3) String currency,
-        @Pattern(regexp = "PUBLIC|HIDDEN") String priceVisibility,
-        @NotNull @PositiveOrZero Integer stockQuantity,
         @Size(max = 255) String manufacturer,
         String rawMaterials,
         String rawMaterialsEn,
@@ -32,7 +25,7 @@ public record ProductRequest(
         @Size(max = 100) String volume,
         @Size(max = 255) String packingSpecification,
         @Size(max = 255) String packingSpecificationEn,
-        @Size(max = 500) String safetyCertificate,
+        @Size(max = 150) String safetyCertificate,
         @Size(max = 255) String placeOfOrigin,
         @Size(max = 255) String placeOfOriginEn,
         @PositiveOrZero Integer shelfLifeMonths,
@@ -46,6 +39,7 @@ public record ProductRequest(
         @Size(max = 50) String moqUnit,
         @Size(max = 100) String moq,
         @Size(max = 500) String thumbnailUrl,
+        @Size(max = 20) List<@Size(max = 500) String> additionalImageUrls,
         @NotNull Boolean isFeatured,
         @NotNull ProductStatus status,
         @Size(max = 20) List<@Valid ProductCategoryRequest> categories
@@ -59,10 +53,6 @@ public record ProductRequest(
             String shortDescriptionEn,
             String description,
             String descriptionEn,
-            BigDecimal price,
-            String currency,
-            String priceVisibility,
-            Integer stockQuantity,
             String manufacturer,
             String rawMaterials,
             String rawMaterialsEn,
@@ -84,6 +74,7 @@ public record ProductRequest(
             String moqUnit,
             String moq,
             String thumbnailUrl,
+            List<String> additionalImageUrls,
             Boolean isFeatured,
             ProductStatus status,
             List<ProductCategoryRequest> categories
@@ -96,10 +87,6 @@ public record ProductRequest(
         this.shortDescriptionEn = shortDescriptionEn;
         this.description = description;
         this.descriptionEn = descriptionEn;
-        this.price = price;
-        this.currency = currency == null || currency.isBlank() ? "VND" : currency;
-        this.priceVisibility = priceVisibility == null || priceVisibility.isBlank() ? "HIDDEN" : priceVisibility;
-        this.stockQuantity = stockQuantity;
         this.manufacturer = manufacturer;
         this.rawMaterials = rawMaterials;
         this.rawMaterialsEn = rawMaterialsEn;
@@ -121,6 +108,7 @@ public record ProductRequest(
         this.moqUnit = moqUnit;
         this.moq = moq;
         this.thumbnailUrl = thumbnailUrl;
+        this.additionalImageUrls = additionalImageUrls;
         this.isFeatured = isFeatured;
         this.status = status;
         this.categories = categories;

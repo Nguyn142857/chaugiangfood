@@ -9,10 +9,9 @@ interface Product {
   nameEn: string | null
   slug: string
   shortDescription: string | null
-  price: number | null
-  stockQuantity: number
   manufacturer: string | null
   thumbnailUrl: string | null
+  additionalImageUrls?: string[]
   isFeatured: boolean
 }
 
@@ -30,6 +29,12 @@ interface Category {
 }
 
 const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '')
+function resolveProductImageUrl(url: string | null) {
+  if (!url) return null
+  if (/^https?:\/\//i.test(url)) return url
+  const normalizedUrl = url.startsWith('uploads/') ? `/${url}` : url
+  return normalizedUrl.startsWith('/uploads/') ? `${apiBaseUrl}${normalizedUrl}` : normalizedUrl
+}
 const products = ref<Product[]>([])
 const categories = ref<Category[]>([])
 const page = ref(0)
@@ -43,15 +48,6 @@ const error = ref('')
 const categoryError = ref('')
 let productController: AbortController | null = null
 let categoryController: AbortController | null = null
-
-const formatPrice = (price: number | null) => {
-  if (price === null) return 'Liên hệ để biết giá'
-  return new Intl.NumberFormat('vi-VN', {
-    style: 'currency',
-    currency: 'VND',
-    maximumFractionDigits: 0
-  }).format(price)
-}
 
 async function loadProducts() {
   productController?.abort()
@@ -76,7 +72,12 @@ async function loadProducts() {
     }
 
     const result = (await response.json()) as ProductPage
-    products.value = result.content
+    products.value = result.content.map((item) => ({
+      ...item,
+      thumbnailUrl: resolveProductImageUrl(
+        item.thumbnailUrl || item.additionalImageUrls?.[0] || null
+      )
+    }))
     page.value = result.page
     totalPages.value = result.totalPages
     totalElements.value = result.totalElements
@@ -219,7 +220,6 @@ onUnmounted(() => {
               Nhà sản xuất: {{ product.manufacturer }}
             </p>
             <div class="product-footer">
-              <span class="product-price">{{ formatPrice(product.price) }}</span>
               <router-link class="contact-link" to="/contact">Liên hệ</router-link>
             </div>
           </div>
@@ -442,14 +442,9 @@ onUnmounted(() => {
 .product-footer {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 0.75rem;
   margin-top: 1rem;
-}
-
-.product-price {
-  color: #08733c;
-  font-weight: 700;
 }
 
 .contact-link {

@@ -5,6 +5,7 @@ import com.example.chaugiangfoodbackend.entity.Category;
 import com.example.chaugiangfoodbackend.entity.ProductCategoryMapping;
 import com.example.chaugiangfoodbackend.entity.ProductCategoryMappingId;
 import com.example.chaugiangfoodbackend.entity.ProductCertification;
+import com.example.chaugiangfoodbackend.entity.ProductImage;
 import com.example.chaugiangfoodbackend.entity.Products;
 import com.example.chaugiangfoodbackend.common.PageResponse;
 import com.example.chaugiangfoodbackend.module.product.dto.ProductCategoryRequest;
@@ -15,6 +16,7 @@ import com.example.chaugiangfoodbackend.repository.ProductCategoryMappingReposit
 import com.example.chaugiangfoodbackend.repository.ProductCertificationRepository;
 import com.example.chaugiangfoodbackend.repository.CompanyCertificationRepository;
 import com.example.chaugiangfoodbackend.repository.ProductsRepository;
+import com.example.chaugiangfoodbackend.repository.ProductImageRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
@@ -37,19 +39,22 @@ public class ProductService {
     private final CategoryRepository categoryRepository;
     private final ProductCertificationRepository productCertificationRepository;
     private final CompanyCertificationRepository companyCertificationRepository;
+    private final ProductImageRepository productImageRepository;
 
     public ProductService(
             ProductsRepository productsRepository,
             ProductCategoryMappingRepository productCategoryMappingRepository,
             CategoryRepository categoryRepository,
             ProductCertificationRepository productCertificationRepository,
-            CompanyCertificationRepository companyCertificationRepository
+            CompanyCertificationRepository companyCertificationRepository,
+            ProductImageRepository productImageRepository
     ) {
         this.productsRepository = productsRepository;
         this.productCategoryMappingRepository = productCategoryMappingRepository;
         this.categoryRepository = categoryRepository;
         this.productCertificationRepository = productCertificationRepository;
         this.companyCertificationRepository = companyCertificationRepository;
+        this.productImageRepository = productImageRepository;
     }
 
     @Transactional(readOnly = true)
@@ -80,7 +85,8 @@ public class ProductService {
                 mappings,
                 findCategoriesById(mappings),
                 productCertificationRepository.findAllByProductId(product.getId()),
-                companyCertificationRepository.findAllByOrderByCertNameAsc()
+                companyCertificationRepository.findAllByOrderByCertNameAsc(),
+                additionalImageUrls(product.getId())
         );
     }
 
@@ -96,13 +102,20 @@ public class ProductService {
         Map<Long, List<ProductCertification>> certificationsByProduct =
                 productCertificationRepository.findAllByProductIdIn(productIds).stream()
                         .collect(Collectors.groupingBy(certification -> certification.getProductId()));
+        Map<Long, List<String>> additionalImagesByProduct = productIds.isEmpty()
+                ? Map.of()
+                : productImageRepository.findAllByProductIdIn(productIds).stream()
+                        .filter(image -> !Boolean.TRUE.equals(image.getPrimary()))
+                        .collect(Collectors.groupingBy(ProductImage::getProductId,
+                                Collectors.mapping(ProductImage::getImageUrl, Collectors.toList())));
         return PageResponse.from(products, product ->
                 ProductResponse.from(
                         product,
                         mappingsByProduct.getOrDefault(product.getId(), List.of()),
                         categoriesById,
                         certificationsByProduct.getOrDefault(product.getId(), List.of()),
-                        companyCertificationRepository.findAllByOrderByCertNameAsc()
+                        companyCertificationRepository.findAllByOrderByCertNameAsc(),
+                        additionalImagesByProduct.getOrDefault(product.getId(), List.of())
                 )
         );
     }
@@ -112,30 +125,28 @@ public class ProductService {
         if (productsRepository.existsBySku(request.sku())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "SKU already exists");
         }
-        if (productsRepository.existsBySlug(request.slug())) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Slug already exists");
-        }
         Products product = new Products();
         apply(product, request);
+        product.setSlug(createUniqueSlug(request.slug(), null));
         Products savedProduct = productsRepository.save(product);
         replaceCategories(savedProduct, request.categories());
         replaceSafetyCertificate(savedProduct, request.safetyCertificate());
+        replaceImages(savedProduct, request.thumbnailUrl(), request.additionalImageUrls());
         return savedProduct;
     }
 
     @Transactional
     public Products update(Long id, ProductRequest request) {
         Products product = getById(id);
-        if (productsRepository.existsBySku(request.sku()) && !product.getSku().equals(request.sku())) {
+        if (productsRepository.existsBySkuAndIdNot(request.sku(), id)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "SKU already exists");
         }
-        if (productsRepository.existsBySlug(request.slug()) && !product.getSlug().equals(request.slug())) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Slug already exists");
-        }
         apply(product, request);
+        product.setSlug(createUniqueSlug(request.slug(), id));
         Products savedProduct = productsRepository.save(product);
         replaceCategories(savedProduct, request.categories());
         replaceSafetyCertificate(savedProduct, request.safetyCertificate());
+        replaceImages(savedProduct, request.thumbnailUrl(), request.additionalImageUrls());
         return savedProduct;
     }
 
@@ -155,12 +166,6 @@ public class ProductService {
         product.setShortDescriptionEn(request.shortDescriptionEn());
         product.setDescription(request.description());
         product.setDescriptionEn(request.descriptionEn());
-        product.setPrice(request.price());
-        product.setCurrency(request.currency() == null || request.currency().isBlank()
-                ? "VND" : request.currency().trim().toUpperCase());
-        product.setPriceVisibility(request.priceVisibility() == null
-                ? "HIDDEN" : request.priceVisibility());
-        product.setStockQuantity(request.stockQuantity());
         product.setManufacturer(request.manufacturer());
         product.setRawMaterials(request.rawMaterials());
         product.setRawMaterialsEn(request.rawMaterialsEn());
@@ -181,6 +186,33 @@ public class ProductService {
         product.setThumbnailUrl(request.thumbnailUrl());
         product.setIsFeatured(request.isFeatured());
         product.setStatus(request.status());
+    }
+
+    private String createUniqueSlug(String requestedSlug, Long excludedId) {
+        String baseSlug = toSlug(requestedSlug);
+        if (baseSlug.isBlank()) {
+            baseSlug = "san-pham";
+        }
+
+        String candidate = baseSlug;
+        int suffix = 2;
+        while (excludedId == null
+                ? productsRepository.existsBySlug(candidate)
+                : productsRepository.existsBySlugAndIdNot(candidate, excludedId)) {
+            candidate = baseSlug + "-" + suffix++;
+        }
+        return candidate;
+    }
+
+    private String toSlug(String value) {
+        if (value == null) return "";
+        String normalized = java.text.Normalizer.normalize(value, java.text.Normalizer.Form.NFD)
+                .replaceAll("\\p{InCombiningDiacriticalMarks}+", "")
+                .replace('đ', 'd')
+                .replace('Đ', 'D')
+                .toLowerCase(java.util.Locale.ROOT);
+        return normalized.replaceAll("[^a-z0-9]+", "-")
+                .replaceAll("^-+|-+$", "");
     }
 
     private void replaceCategories(Products product, List<ProductCategoryRequest> categories) {
@@ -205,6 +237,7 @@ public class ProductService {
         List<ProductCategoryMapping> existing =
                 productCategoryMappingRepository.findAllById_ProductId(product.getId());
         productCategoryMappingRepository.deleteAll(existing);
+        productCategoryMappingRepository.flush();
 
         List<ProductCategoryMapping> mappings = categories.stream()
                 .map(category -> {
@@ -228,6 +261,7 @@ public class ProductService {
                         .filter(certification -> "SAFETY".equals(certification.getCertCode()))
                         .toList()
         );
+        productCertificationRepository.flush();
 
         if (safetyCertificate == null || safetyCertificate.isBlank()) return;
 
@@ -236,6 +270,45 @@ public class ProductService {
         certification.setCertCode("SAFETY");
         certification.setCertName(safetyCertificate.trim());
         productCertificationRepository.save(certification);
+    }
+
+    private void replaceImages(Products product, String thumbnailUrl, List<String> additionalImageUrls) {
+        productImageRepository.deleteAll(
+                productImageRepository.findAllByProductIdOrderBySortOrderAscIdAsc(product.getId())
+        );
+        productImageRepository.flush();
+
+        int sortOrder = 1;
+        if (thumbnailUrl != null && !thumbnailUrl.isBlank()) {
+            ProductImage primary = new ProductImage();
+            primary.setProductId(product.getId());
+            primary.setImageUrl(thumbnailUrl.trim());
+            primary.setAltText(product.getName());
+            primary.setSortOrder(sortOrder++);
+            primary.setPrimary(true);
+            productImageRepository.save(primary);
+        }
+
+        if (additionalImageUrls != null) {
+            for (String imageUrl : additionalImageUrls) {
+                if (imageUrl == null || imageUrl.isBlank()) continue;
+                ProductImage image = new ProductImage();
+                image.setProductId(product.getId());
+                image.setImageUrl(imageUrl.trim());
+                image.setAltText(product.getName());
+                image.setSortOrder(sortOrder++);
+                image.setPrimary(false);
+                productImageRepository.save(image);
+            }
+        }
+    }
+
+    private List<String> additionalImageUrls(Long productId) {
+        return productImageRepository.findAllByProductIdOrderBySortOrderAscIdAsc(productId).stream()
+                .filter(image -> !Boolean.TRUE.equals(image.getPrimary()))
+                .map(ProductImage::getImageUrl)
+                .filter(url -> url != null && !url.isBlank())
+                .toList();
     }
 
     private Integer resolveVolumeMl(Integer value, String legacyValue) {

@@ -6,7 +6,6 @@ import lombok.Setter;
 import lombok.NoArgsConstructor;
 import lombok.AllArgsConstructor;
 
-import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Entity
@@ -56,19 +55,6 @@ public class Products {
 
     @Column(name = "description_en", columnDefinition = "LONGTEXT")
     private String descriptionEn;
-
-    // Price and inventory
-    @Column(precision = 15, scale = 2)
-    private BigDecimal price;
-
-    @Column(nullable = false, length = 3)
-    private String currency = "VND";
-
-    @Column(name = "price_visibility", nullable = false, length = 10)
-    private String priceVisibility = "HIDDEN";
-
-    @Column(name = "stock_quantity", nullable = false)
-    private Integer stockQuantity = 0;
 
     // Product details
     @Column(length = 255)
@@ -161,18 +147,6 @@ public class Products {
 
         if (isFeatured == null) {
             isFeatured = false;
-        }
-
-        if (stockQuantity == null) {
-            stockQuantity = 0;
-        }
-
-        if (currency == null) {
-            currency = "VND";
-        }
-
-        if (priceVisibility == null) {
-            priceVisibility = "HIDDEN";
         }
 
         if (status == null) {

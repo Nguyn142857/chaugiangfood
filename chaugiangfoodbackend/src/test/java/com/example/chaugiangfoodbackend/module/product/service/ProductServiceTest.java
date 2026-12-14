@@ -11,6 +11,7 @@ import com.example.chaugiangfoodbackend.repository.ProductCategoryMappingReposit
 import com.example.chaugiangfoodbackend.repository.ProductsRepository;
 import com.example.chaugiangfoodbackend.repository.ProductCertificationRepository;
 import com.example.chaugiangfoodbackend.repository.CompanyCertificationRepository;
+import com.example.chaugiangfoodbackend.repository.ProductImageRepository;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -31,13 +32,15 @@ class ProductServiceTest {
         CategoryRepository categoryRepository = mock(CategoryRepository.class);
         ProductCertificationRepository certificationRepository = mock(ProductCertificationRepository.class);
         CompanyCertificationRepository companyCertificationRepository = mock(CompanyCertificationRepository.class);
+        ProductImageRepository productImageRepository = mock(ProductImageRepository.class);
         AtomicReference<ProductCategoryMapping> savedMapping = new AtomicReference<>();
         ProductService service = new ProductService(
                 productsRepository,
                 mappingRepository,
                 categoryRepository,
                 certificationRepository,
-                companyCertificationRepository
+                companyCertificationRepository,
+                productImageRepository
         );
 
         Category category = new Category();
@@ -61,7 +64,6 @@ class ProductServiceTest {
         ProductRequest request = new ProductRequest(
                 "SKU-1", "Sản phẩm", null, "sample-product",
                 null, null, null, null,
-                null, "VND", "HIDDEN", 0,
                 null, null, null,
                 null, null,
                 null, null, null,
@@ -69,7 +71,7 @@ class ProductServiceTest {
                 null, null,
                 null, null,
                 null, null, null,
-                null, null, null,
+                null, null, null, null,
                 null, false, ProductStatus.DRAFT,
                 List.of(new ProductCategoryRequest(7L, "Nước dừa", "Coconut Drink", true))
         );

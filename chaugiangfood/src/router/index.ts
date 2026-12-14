@@ -168,7 +168,46 @@ const routes: RouteRecordRaw[] = [
   },
   {
     path: '/admin',
-    name: 'admin',
+    redirect: '/admin/dashboard'
+  },
+  {
+    path: '/admin/dashboard',
+    name: 'admin-dashboard',
+    component: () => import('../features/admin/views/AdminView.vue')
+  },
+  {
+    path: '/admin/product',
+    name: 'admin-products',
+    component: () => import('../features/admin/views/AdminView.vue')
+  },
+  {
+    path: '/admin/news',
+    name: 'admin-news',
+    component: () => import('../features/admin/views/AdminView.vue')
+  },
+  {
+    path: '/admin/news-categories',
+    name: 'admin-news-categories',
+    component: () => import('../features/admin/views/AdminView.vue')
+  },
+  {
+    path: '/admin/recruitments',
+    name: 'admin-recruitments',
+    component: () => import('../features/admin/views/AdminView.vue')
+  },
+  {
+    path: '/admin/applications',
+    name: 'admin-applications',
+    component: () => import('../features/admin/views/AdminView.vue')
+  },
+  {
+    path: '/admin/contacts',
+    name: 'admin-contacts',
+    component: () => import('../features/admin/views/AdminView.vue')
+  },
+  {
+    path: '/admin/catelogyproduct',
+    name: 'admin-catelogy-product',
     component: () => import('../features/admin/views/AdminView.vue')
   },
   {

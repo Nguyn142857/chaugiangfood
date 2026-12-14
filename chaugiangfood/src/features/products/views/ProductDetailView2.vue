@@ -17,8 +17,6 @@ interface Product {
   shortDescriptionEn: string | null
   description: string | null
   descriptionEn: string | null
-  price: number | null
-  stockQuantity: number
   manufacturer: string | null
   rawMaterials: string | null
   rawMaterialsEn: string | null
@@ -33,6 +31,7 @@ interface Product {
   paymentTerms: string | null
   moq: string | null
   thumbnailUrl: string | null
+  additionalImageUrls?: string[]
   isFeatured: boolean
   categories?: ProductCategory[]
 }
@@ -63,6 +62,11 @@ const loading = ref(true)
 const error = ref('')
 const notFound = ref(false)
 const mainImageFailed = ref(false)
+const selectedImageUrl = ref('')
+const galleryImages = computed(() => {
+  const urls = [product.value?.thumbnailUrl, ...(product.value?.additionalImageUrls || [])]
+  return [...new Set(urls.filter((url): url is string => Boolean(url)))]
+})
 const failedRelatedImageIds = ref<number[]>([])
 const relatedProducts = ref<Product[]>([])
 const relatedLoading = ref(false)
@@ -103,17 +107,17 @@ function categoryLabels(categories?: ProductCategory[]) {
 const detailRows = computed(() => {
   if (!product.value) return []
   return [
-    { label: t('products.manufacturer'), value: product.value.manufacturer },
-    { label: t('products.rawMaterials'), value: product.value.rawMaterials },
-    { label: t('products.volume'), value: product.value.volume },
-    { label: t('products.packing'), value: product.value.packingSpecification },
-    { label: t('products.safety'), value: product.value.safetyCertificate },
-    { label: t('products.origin'), value: product.value.placeOfOrigin },
-    { label: t('products.shelfLife'), value: product.value.shelfLife },
-    { label: t('products.sales'), value: product.value.salesLocations },
-    { label: t('products.moq'), value: product.value.moq },
-    { label: t('products.payment'), value: product.value.paymentTerms }
-  ].filter((item): item is { label: string; value: string } => Boolean(item.value))
+    { label: t('products.manufacturer'), value: product.value.manufacturer?.trim() || '—' },
+    { label: t('products.rawMaterials'), value: product.value.rawMaterials?.trim() || '—' },
+    { label: t('products.volume'), value: product.value.volume?.trim() || '—' },
+    { label: t('products.packing'), value: product.value.packingSpecification?.trim() || '—' },
+    { label: t('products.safety'), value: product.value.safetyCertificate?.trim() || '—' },
+    { label: t('products.origin'), value: product.value.placeOfOrigin?.trim() || '—' },
+    { label: t('products.shelfLife'), value: product.value.shelfLife?.trim() || '—' },
+    { label: t('products.sales'), value: product.value.salesLocations?.trim() || '—' },
+    { label: t('products.moq'), value: product.value.moq?.trim() || '—' },
+    { label: t('products.payment'), value: product.value.paymentTerms?.trim() || '—' }
+  ]
 })
 
 function handleMainImageError(event: Event) {
@@ -203,9 +207,11 @@ async function loadProduct(currentSlug: string) {
     const data = (await response.json()) as Product
     const resolvedProduct: Product = {
       ...data,
-      thumbnailUrl: resolveThumbnailUrl(data.thumbnailUrl)
+      thumbnailUrl: resolveThumbnailUrl(data.thumbnailUrl),
+      additionalImageUrls: (data.additionalImageUrls || []).map(resolveThumbnailUrl).filter((url): url is string => Boolean(url))
     }
     product.value = resolvedProduct
+    selectedImageUrl.value = resolvedProduct.thumbnailUrl || resolvedProduct.additionalImageUrls?.[0] || ''
     updateBreadcrumb(resolvedProduct)
     void loadRelatedProducts(resolvedProduct)
   } catch (requestError) {
@@ -265,15 +271,35 @@ onUnmounted(() => {
       <article v-else class="product-detail">
         <section class="product-overview">
           <div ref="detailMediaColumnRef" class="detail-media-column">
-            <div ref="detailImageRef" class="detail-image" :style="detailImageStyle">
-              <img
-                v-if="product.thumbnailUrl && !mainImageFailed"
-                :src="product.thumbnailUrl"
-                :alt="locale === 'en' && product.nameEn ? product.nameEn : product.name"
-                @error="handleMainImageError"
-              />
-              <div v-else class="image-placeholder" aria-hidden="true">Châu Giang</div>
-              <span v-if="product.isFeatured" class="featured-badge">{{ t('products.featured') }}</span>
+            <div ref="detailImageRef" class="detail-sticky-media" :style="detailImageStyle">
+              <div class="detail-image">
+                <Transition name="product-gallery-image" mode="out-in">
+                  <img
+                    v-if="selectedImageUrl && !mainImageFailed"
+                    :key="selectedImageUrl"
+                    :src="selectedImageUrl"
+                    :alt="locale === 'en' && product.nameEn ? product.nameEn : product.name"
+                    @error="handleMainImageError"
+                  />
+                </Transition>
+                <div v-if="!selectedImageUrl || mainImageFailed" class="image-placeholder" aria-hidden="true">
+                  Châu Giang
+                </div>
+                <span v-if="product.isFeatured" class="featured-badge">{{ t('products.featured') }}</span>
+              </div>
+              <div v-if="galleryImages.length > 1" class="product-image-gallery-frame" aria-label="Ảnh sản phẩm">
+                <button
+                  v-for="(imageUrl, index) in galleryImages"
+                  :key="`${imageUrl}-${index}`"
+                  type="button"
+                  :class="{ active: selectedImageUrl === imageUrl }"
+                  :aria-pressed="selectedImageUrl === imageUrl"
+                  :aria-label="`Xem ảnh ${index + 1} của ${product.name}`"
+                  @click="selectedImageUrl = imageUrl; mainImageFailed = false"
+                >
+                  <img :src="imageUrl" :alt="`${product.name} - ảnh ${index + 1}`">
+                </button>
+              </div>
             </div>
           </div>
 
@@ -422,6 +448,10 @@ onUnmounted(() => {
   min-width: 0;
 }
 
+.detail-sticky-media {
+  width: 100%;
+}
+
 .detail-image {
   position: relative;
   align-self: start;
@@ -444,6 +474,60 @@ onUnmounted(() => {
   max-height: 100%;
   object-fit: contain;
   object-position: center center;
+}
+
+.product-image-gallery-frame {
+  display: flex;
+  min-height: 92px;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 10px;
+  overflow-x: auto;
+  justify-content: center;
+  /* border: 1px solid #e1e9e1; */
+  /* border-radius: 12px;
+  background: #f7faf7; */
+}
+
+.product-image-gallery-frame button {
+  flex: 0 0 70px;
+  height: 70px;
+  padding: 5px;
+  border: 1px solid #d7e1d7;
+  border-radius: 9px;
+  background: #fff;
+  cursor: pointer;
+  transition: border-color .2s ease, transform .2s ease, box-shadow .2s ease;
+}
+
+.product-image-gallery-frame button:hover {
+  transform: translateY(-2px);
+}
+
+.product-image-gallery-frame button.active {
+  border: 2px solid #1f6a38;
+  box-shadow: 0 0 0 2px rgba(31, 106, 56, .12);
+}
+
+.product-image-gallery-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.product-gallery-image-enter-active,
+.product-gallery-image-leave-active {
+  transition: opacity .22s ease, transform .22s ease;
+}
+
+.product-gallery-image-enter-from {
+  opacity: 0;
+  transform: scale(.97);
+}
+
+.product-gallery-image-leave-to {
+  opacity: 0;
+  transform: scale(1.02);
 }
 
 .image-placeholder {

@@ -49,6 +49,7 @@ const cn = {
       },
       products: {
         categories: '产品分类',
+        noCategories: '暂无产品分类。',
         count: '{count} 个产品',
         loading: '正在加载产品...',
         empty: '暂无符合条件的产品。',
@@ -154,6 +155,7 @@ const cn = {
         why: '为什么选择我们？',
         sample: '免费样品',
         oem: 'OEM - ODM',
+        packaging: '灵活包装',
         design: '免费标签设计',
         quality: '高品质',
         delivery: '快速交付',
