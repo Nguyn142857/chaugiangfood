@@ -219,9 +219,9 @@ const { t } = useI18n()
 }
 
 .cg-info-icon {
-  width: 24px;
-  height: 24px;
-  color: #08733c;
+  width: 40px;
+  height: 40px;
+  color: #000;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -299,9 +299,8 @@ const { t } = useI18n()
   transition: color 0.2s ease;
 }
 
-.cg-nav-link:hover,
-.cg-nav-link.router-link-active {
-  color: #08733c;
+.cg-nav-link:hover {
+  color: #08733c; 
 }
 
 .cg-footer-bottom {
@@ -353,9 +352,9 @@ const { t } = useI18n()
   }
 
   .cg-info-icon {
-    width: 44px;
-    height: 44px;
-    font-size: 1.8rem;
+    width: 64px;
+    height: 64px;
+    font-size: 2.2rem;
   }
 
   .cg-info-text {

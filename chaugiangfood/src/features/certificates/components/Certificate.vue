@@ -29,7 +29,7 @@ const { t } = useI18n()
       </div>
 
       <p class="global-subtitle">
-        {{t('certificates.global100') }}
+        {{t('certificates.global') }}
       </p>
 
       <!-- Hàng 3: Global Brands + Stats Row ngay bên dưới -->
