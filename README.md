@@ -122,7 +122,22 @@ git lfs pull
 
 ## Chạy dự án trên Windows
 
-Các lệnh bên dưới dùng PowerShell và giả sử bạn đang ở thư mục gốc repository.
+- Node.js 20 trở lên và npm
+- JDK 25
+- MySQL 8.0 trở lên
+- Maven không bắt buộc vì dự án có Maven Wrapper
+- Git
+- node -e "const b = require('bcryptjs'); console.log(b.hashSync('MatKhauMoi123', 12));"
+- npx --yes bcryptjs-cli hash MatKhauMoi123 -r 12
+
+Kiểm tra phiên bản:
+
+```powershell
+node --version
+npm --version
+java -version
+mysql --version
+```
 
 ### 1. Lấy mã nguồn
 
