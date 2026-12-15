@@ -307,7 +307,7 @@ async function handleSubmit() {
 
                         <div class="form-actions">
                             <span class="form-note">
-                                <span class="required" aria-hidden="true">*</span> Required fields
+                                <!-- <span class="required" aria-hidden="true">*</span> Required fields -->
                             </span>
                             <button type="submit" class="submit-button" :disabled="submitting">
                                 <span class="submit-label">

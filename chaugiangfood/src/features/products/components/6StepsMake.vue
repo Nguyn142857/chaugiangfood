@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import Steps6 from '../../../assets/social image - square/Quy-trình-sản-xuất.png'
 
 interface StepItem {
@@ -7,44 +9,27 @@ interface StepItem {
   description: string
 }
 
-const steps: StepItem[] = [
-  {
-    number: 1,
-    title: 'Raw Material Inspection',
-    description:
-      'Ingredients and packaging are checked on arrival so only approved materials enter production.',
-  },
-  {
-    number: 2,
-    title: 'Formulation and Mixing',
-    description:
-      'Ingredients are blended precisely to the agreed recipe for consistent taste and quality.',
-  },
-  {
-    number: 3,
-    title: 'Filling',
-    description:
-      'The beverage is filled into cans or bottles on controlled filling lines.',
-  },
-  {
-    number: 4,
-    title: 'Sealing and Capping',
-    description:
-      'Each container is securely sealed to protect freshness and product integrity.',
-  },
-  {
-    number: 5,
-    title: 'Heat Treatment and Sterilization',
-    description:
-      'Heat treatment ensures food safety and a stable shelf life.',
-  },
-  {
-    number: 6,
-    title: 'Packing and Loading',
-    description:
-      'Products are packed into cartons, palletized and loaded, ready for domestic or export delivery.',
-  },
-]
+const { t } = useI18n()
+
+const parseStep = (raw: string) => {
+  const idx = raw.indexOf(':')
+  if (idx === -1) return { title: raw, description: '' }
+  return {
+    title: raw.slice(0, idx).trim(),
+    description: raw.slice(idx + 1).trim(),
+  }
+}
+
+const steps = computed<StepItem[]>(() =>
+  [1, 2, 3, 4, 5, 6].map((num) => {
+    const parsed = parseStep(t(`step6.stepNumber${num}`))
+    return {
+      number: num,
+      title: parsed.title,
+      description: parsed.description,
+    }
+  })
+)
 </script>
 
 <template>
@@ -55,15 +40,15 @@ const steps: StepItem[] = [
         <div class="col-12 col-xl-5">
           <div class="steps6-content">
             <h2 class="steps-title mb-0">
-              How We Make It:<br />
-              6 Steps to Quality Beverage
+              {{ t('step6.subtitle') }}<br />
+              {{ t('step6.title6') }}
             </h2>
 
             <ol class="steps-list list-unstyled mb-0">
               <li v-for="step in steps" :key="step.number" class="step-item">
                 <span class="step-num">{{ step.number }}.</span>
                 <span class="step-body">
-                  {{ step.title }}: {{ step.description }}
+                  <strong>{{ step.title }}:</strong> {{ step.description }}
                 </span>
               </li>
             </ol>
@@ -73,11 +58,7 @@ const steps: StepItem[] = [
         <!-- Cột phải: Hình ảnh sơ đồ quy trình -->
         <div class="col-12 col-xl-7">
           <div class="steps-img-box">
-            <img
-              :src="Steps6"
-              alt="How We Make It: 6 Steps to Quality Beverage"
-              class="steps-image"
-            />
+            <img :src="Steps6" :alt="`${t('step6.subtitle')} ${t('step6.title')}`" class="steps-image" />
           </div>
         </div>
       </div>
@@ -101,10 +82,9 @@ const steps: StepItem[] = [
 .steps6-content {
   width: 100%;
   max-width: 814px;
-  min-height: 941px;
   display: flex;
   flex-direction: column;
-  justify-content: flex-start;
+  justify-content: center;
   align-items: flex-start;
   gap: 2rem;
   text-align: left;
@@ -113,15 +93,15 @@ const steps: StepItem[] = [
 .steps-title {
   color: #05733b;
   font-family: var(--font-sans);
-  font-size: clamp(2rem, 2.5vw, 2.5rem); /* 48px trên màn 1920px */
+  font-size: clamp(2rem, 2.5vw, 2.5rem);
   font-weight: 700;
-  line-height: 1.5; /* 72px tại 48px */
+  line-height: 1.4;
 }
 
 .steps-list {
   display: flex;
   flex-direction: column;
-  gap: 1.75rem;
+  gap: 1.5rem;
   width: 100%;
 }
 
@@ -131,13 +111,14 @@ const steps: StepItem[] = [
   gap: 8px;
   color: #000000;
   font-family: var(--font-sans);
-  font-size: clamp(1.1rem, 1.35vw, 1.4rem); /* ~26px vừa khít chiều cao 941px */
+  font-size: clamp(1.05rem, 1.25vw, 1.3rem);
   line-height: 1.55;
 }
 
 .step-num {
   flex-shrink: 0;
   min-width: 24px;
+  font-weight: 600;
 }
 
 .step-body {
@@ -154,17 +135,13 @@ const steps: StepItem[] = [
 .steps-image {
   width: 100%;
   max-width: 100%;
-  height: 1167px;
+  height: auto;
+  max-height: 1000px;
   object-fit: contain;
 }
 
 @media (max-width: 1399.98px) {
-  .steps6-content {
-    min-height: auto;
-  }
-
   .steps-image {
-    height: auto;
     max-height: 820px;
   }
 }

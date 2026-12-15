@@ -57,11 +57,11 @@ interface ProductItem {
 }
 
 const featuredProducts: ProductItem[] = [
-  { id: 1, name: 'Pure Coconut Juice 330ml', category: 'Coconut Juice', image: product1 },
+  { id: 1, name: 'Roasted Coconut Milk Drink', category: 'Milk Drink', image: product5 },
+  { id: 5, name: 'Pure Coconut Juice 330ml', category: 'Coconut Juice', image: product1 },
   { id: 2, name: 'Mango Nectar Juice', category: 'Fruit Juice', image: product2 },
   { id: 3, name: 'Aloe Vera Original Drink', category: 'Aloe Vera Drink', image: product3 },
   { id: 4, name: 'Passion Fruit Sparkling', category: 'Sparkling Juice', image: product4 },
-  { id: 5, name: 'Roasted Coconut Milk Drink', category: 'Milk Drink', image: product5 },
   { id: 6, name: 'Vietnamese Iced Milk Coffee', category: 'Coffee Drink', image: product6 },
   { id: 7, name: 'Pineapple Tropical Juice', category: 'Fruit Juice', image: product7 },
   { id: 8, name: 'Lychee Aloe Vera Drink', category: 'Aloe Vera Drink', image: product8 },
@@ -209,8 +209,9 @@ async function handleSubmit() {
       <div class="container">
         <div class="intro-grid">
           <div class="intro-copy">
-            <span class="eyebrow">{{ t('home.eyebrow') }}</span>
+
             <h1>{{ t('home.title') }}</h1>
+            <!-- <span class="eyebrow">{{ t('home.eyebrow') }}</span>
             <p>
               {{ t('home.intro') }}
             </p>
@@ -225,7 +226,7 @@ async function handleSubmit() {
             <div class="intro-actions">
               <a href="#featured-products" class="primary-button">{{ t('home.explore') }}</a>
               <a href="#contact-section" class="text-link">{{ t('home.inquiry') }} <span>→</span></a>
-            </div>
+            </div> -->
           </div>
         </div>
       </div>
@@ -296,11 +297,10 @@ async function handleSubmit() {
         <div class="director-card">
           <div class="director-copy">
             <h2>Mrs. Le Thi Tu</h2>
-            <h3><i><span class="eyebrow light">{{ t('home.founder') }}</span></i></h3>
+            <p class="director-role">{{ t('home.founder') }}</p>
             <p>{{ t('about.founderP1') }}</p>
             <p>{{ t('about.founderP2') }}</p>
             <p>{{ t('about.founderP3') }}</p>
-
           </div>
 
           <div class="director-media">
@@ -309,6 +309,7 @@ async function handleSubmit() {
         </div>
       </div>
     </section>
+
     <section class="founder-quote-section">
       <div class="container">
         <figure class="founder-quote-box">
@@ -318,11 +319,14 @@ async function handleSubmit() {
         </figure>
       </div>
     </section>
+
     <section class="director-section section-padding">
-      <div class="video-card">
-        <iframe src="https://www.youtube.com/embed/lYsEiGUrlJY?rel=0" title="Chau Giang Food Company Profile"
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-          allowfullscreen></iframe>
+      <div class="container">
+        <div class="video-card">
+          <iframe src="https://www.youtube.com/embed/lYsEiGUrlJY?rel=0" title="Chau Giang Food Company Profile"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen></iframe>
+        </div>
       </div>
     </section>
 
@@ -408,55 +412,65 @@ async function handleSubmit() {
   --body-copy: #000000;
   --muted: #587063;
   --paper: #fff;
-  /* color: var(--body-copy); */
   background: #ffffff;
 }
 
 .home-page :deep(.container) {
-  max-width: 1920px;
+  max-width: 1440px;
 }
 
 .section-padding {
-  padding: 96px 0;
+  padding: 24px 0;
+  justify-content: center;
 }
 
 .eyebrow {
   display: inline-block;
-  /* color: var(--lime-dark); */
   font-size: 1.25rem;
   font-weight: 800;
   letter-spacing: 0.16em;
   text-transform: uppercase;
 }
 
-.eyebrow.light {
-  /* color: var(--lime-soft); */
-}
-
 .intro-strip {
   position: relative;
   z-index: 2;
-  padding: 72px 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 64px 0;
   background: #ffffff;
 }
 
+.intro-strip .container {
+  width: 100%;
+  margin-inline: auto;
+}
+
 .intro-grid {
-  display: grid;
-  grid-template-columns: 1fr;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .intro-copy {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   text-align: center;
 }
 
 .intro-copy h1 {
   max-width: 1440px;
-  margin: 12px auto 20px;
-  color: var(--green);
-  font-size: clamp(2.5rem, 5vw, 4.8rem);
-  font-weight: 800;
+  margin: 0;
+  color: var(--lime);
+  font-size: 64px;
+  font-weight: 500;
   line-height: 1.12;
   letter-spacing: -0.035em;
+  text-align: center;
 }
 
 .intro-copy p {
@@ -475,7 +489,6 @@ async function handleSubmit() {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 16px;
   margin: 32px auto 0;
-
 }
 
 .stat-card {
@@ -484,19 +497,15 @@ async function handleSubmit() {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  /* border: 1px solid #dce8dc; */
   border-radius: 18px;
-  /* background: var(--paper); */
 }
 
 .stat-card strong {
-  /* color: var(--green); */
   font-size: clamp(2rem, 4vw, 3.3rem);
   line-height: 1;
 }
 
 .stat-card span {
-  /* color: #557239; */
   font-weight: 700;
 }
 
@@ -554,6 +563,14 @@ async function handleSubmit() {
 
 .products-section {
   background: var(--paper);
+}
+
+.products-section.section-padding {
+  padding-top: 0;
+}
+
+.products-section .section-heading {
+  display: none;
 }
 
 .section-heading {
@@ -648,13 +665,16 @@ async function handleSubmit() {
 
 .director-section.section-padding {
   padding-top: 24px;
+  max-width: 1440px;
+  width: 100%;
+  margin-inline: auto;
 }
 
 .about-grid {
   display: grid;
   grid-template-columns: minmax(0, 40%) minmax(0, 1fr);
   gap: 56px;
-  align-items: stretch;
+  align-items: center;
 }
 
 .about-gallery {
@@ -665,7 +685,7 @@ async function handleSubmit() {
   gap: 14px;
   align-items: start;
   align-content: start;
-  justify-self: stretch;
+  justify-self: center;
 }
 
 .gallery-col {
@@ -701,32 +721,7 @@ async function handleSubmit() {
   text-align: left;
   padding: clamp(36px, 6vw, 72px) clamp(36px, 6vw, 72px) clamp(36px, 6vw, 72px) 0;
   border-radius: 28px;
-  /* background: rgba(140, 197, 64, 0.3); */
-  /* border: 1px solid #cce3d3; */
   color: var(--body-copy);
-  /* box-shadow: 0 18px 40px rgba(5, 115, 59, 0.08); */
-}
-
-.about-copy .eyebrow.light,
-.director-copy .eyebrow.light {
-  /* color: var(--lime-dark); */
-}
-
-.director-copy .eyebrow.light {
-  font-family: var(--font-sans);
-  font-size: clamp(1rem, 1.2vw, 1.25rem);
-  font-style: italic;
-  font-weight: 500;
-  letter-spacing: 0;
-  text-transform: none;
-}
-
-.director-copy i,
-.director-copy i span {
-  align-self: flex-end;
-  font-style: italic !important;
-  font-synthesis: style;
-  text-align: right;
 }
 
 .about-copy h2 {
@@ -735,21 +730,6 @@ async function handleSubmit() {
   font-size: clamp(2.2rem, 4vw, 3.8rem);
   line-height: 1.12;
   letter-spacing: -0.035em;
-}
-
-.director-copy h2 {
-  margin: 14px 0 8px;
-  color: var(--green);
-  font-family: var(--font-sans);
-  font-size: clamp(2.6rem, 3.8vw, 3.4rem);
-  font-weight: 800;
-  line-height: 1.12;
-  letter-spacing: -0.035em;
-}
-
-.director-copy h3 {
-  margin: 0 0 20px;
-  font: inherit;
 }
 
 .about-copy p {
@@ -781,10 +761,11 @@ async function handleSubmit() {
 }
 
 .video-card {
+  width: 100%;
   aspect-ratio: 16 / 9;
   overflow: hidden;
   border-radius: 24px;
-  margin-top: 72px;
+  margin: 12px auto 0;
   background: #dfeadd;
   box-shadow: 0 20px 50px rgba(23, 50, 37, 0.12);
 }
@@ -796,13 +777,12 @@ async function handleSubmit() {
 }
 
 .director-card {
-  min-height: 650px;
-  margin-top: 72px;
+  min-height: 620px;
+  margin-top: 12px;
   display: grid;
-  grid-template-columns: minmax(0, 6fr) minmax(0, 4fr);
-  gap: 56px;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.75fr);
+  gap: 36px;
   align-items: stretch;
-  background: transparent;
 }
 
 .director-copy {
@@ -812,7 +792,7 @@ async function handleSubmit() {
   justify-content: center;
   align-items: flex-end;
   text-align: right;
-  padding: clamp(15px, 6vw, 35px);
+  padding: clamp(28px, 4vw, 48px);
   border-radius: 28px;
   background: rgba(140, 197, 64, 0.3);
   border: 1px solid #cce3d3;
@@ -820,9 +800,49 @@ async function handleSubmit() {
   box-shadow: 0 18px 40px rgba(5, 115, 59, 0.08);
 }
 
+.director-copy h2 {
+  margin: 0 0 6px;
+  color: var(--green);
+  font-family: var(--font-sans);
+  font-size: clamp(2.2rem, 3.6vw, 3.4rem);
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+}
+
+.director-copy .director-role {
+  width: 100%;
+  max-width: 100%;
+  margin: 0 0 22px;
+  color: var(--green);
+  font-family: var(--font-sans);
+  font-size: clamp(1rem, 1.25vw, 1.2rem);
+  font-style: italic;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: right;
+}
+
+.director-copy p {
+  width: 100%;
+  max-width: 100%;
+  margin: 0 0 18px;
+  color: var(--body-copy);
+  font-family: var(--font-sans);
+  font-size: clamp(1.05rem, 1.45vw, 1.4rem);
+  font-weight: 500;
+  line-height: 1.55;
+  text-align: right;
+}
+
+.director-copy p:last-child {
+  margin-bottom: 0;
+}
+
 .director-media {
   width: 100%;
-  align-self: center;
+  height: 100%;
+  min-height: 440px;
   overflow: hidden;
   border-radius: 28px;
   box-shadow: 0 18px 40px rgba(5, 115, 59, 0.12);
@@ -830,36 +850,10 @@ async function handleSubmit() {
 
 .director-media img {
   width: 100%;
-  height: auto;
-  object-fit: contain;
-  object-position: center;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
   display: block;
-}
-
-.director-copy p {
-  width: 1080px;
-  max-width: 95%;
-  margin: 0 0 18px;
-  color: var(--body-copy);
-  font-family: var(--font-sans);
-  font-size: 28px;
-  font-weight: 500;
-  font-style: normal;
-  line-height: 40px;
-  letter-spacing: 0;
-  text-align: right;
-}
-
-.director-copy blockquote {
-  max-width: 740px;
-  margin: 26px auto 0;
-  padding: 0;
-  border-left: 0;
-  color: var(--green);
-  font-size: clamp(1.25rem, 1.5vw, 1.45rem);
-  line-height: 1.65;
-  font-weight: 700;
-  font-style: italic;
 }
 
 .contact-section {
@@ -937,18 +931,16 @@ async function handleSubmit() {
 }
 
 .founder-quote-section {
-  margin-top: 40px;
+  margin-top: 10px;
   padding: 28px 0 12px;
-  /* border-top: 1px solid #e3eee6;
-  background: #f7faf8; */
 }
 
 .founder-quote-box {
   position: relative;
   isolation: isolate;
   width: min(100%, 1100px);
-  margin: 0 auto;
-  padding: clamp(32px, 5vw, 56px) clamp(24px, 5vw, 64px);
+  margin: 10px auto;
+  padding: clamp(20px, 3vw, 36px) clamp(20px, 4vw, 48px);
   border-radius: 24px;
   overflow: hidden;
   text-align: center;
@@ -960,7 +952,7 @@ async function handleSubmit() {
   margin: 0;
   padding: 0;
   border: 0;
-  color: #05733B;
+  color: #05733b;
   font-family: 'Fz Poppins', sans-serif;
   font-size: 36px;
   font-style: italic;
@@ -970,23 +962,13 @@ async function handleSubmit() {
   text-align: center;
 }
 
-.founder-quote-author {
-  position: relative;
-  z-index: 1;
-  margin-top: 16px;
-  color: #587063;
-  font-size: 0.95rem;
-  font-weight: 700;
-  letter-spacing: 0.03em;
-}
-
 .founder-quote::before {
   position: absolute;
   z-index: -1;
   top: -0.5em;
   left: 0.16em;
   color: rgba(255, 255, 255, 0.16);
-  content: "“";
+  content: '“';
   font-size: clamp(9rem, 20vw, 18rem);
   font-style: normal;
   font-weight: 800;
@@ -1081,13 +1063,33 @@ async function handleSubmit() {
     gap: 40px;
   }
 
-  .about-copy,
-  .director-copy {
+  .about-copy {
     height: auto;
   }
 
   .director-card {
+    min-height: 0;
+    margin-top: 48px;
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .director-copy {
     height: auto;
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  .director-copy .director-role,
+  .director-copy p {
+    max-width: 100%;
+    text-align: left;
+  }
+
+  .director-media {
+    min-height: 0;
+    max-width: 360px;
+    aspect-ratio: 3 / 4;
   }
 
   .stats-grid,
@@ -1114,7 +1116,11 @@ async function handleSubmit() {
   }
 
   .intro-strip {
-    padding: 56px 0;
+    padding: 24px 0;
+  }
+
+  .products-section.section-padding {
+    padding-top: 0;
   }
 
   .stats-grid,
@@ -1141,8 +1147,19 @@ async function handleSubmit() {
   }
 
   .video-card {
-    margin-top: 48px;
+    margin: 48px auto 0;
     aspect-ratio: 4 / 3;
+  }
+
+  .director-copy {
+    padding: 24px 20px;
+    border-radius: 20px;
+  }
+
+  .director-media {
+    max-width: 280px;
+    border-radius: 20px;
+    aspect-ratio: 3 / 4;
   }
 }
 

@@ -1,27 +1,19 @@
 -- MySQL dump 10.13  Distrib 8.0.46, for Win64 (x86_64)
 --
--- Host: localhost    Database: chaugiang_food
+-- Host: 127.0.0.1    Database: chaugiang_food
 -- ------------------------------------------------------
 -- Server version	8.0.46
 
 /*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
 /*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
 /*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
-/*!50503 SET NAMES utf8mb4 */;
+/*!50503 SET NAMES utf8 */;
 /*!40103 SET @OLD_TIME_ZONE=@@TIME_ZONE */;
 /*!40103 SET TIME_ZONE='+00:00' */;
 /*!40014 SET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0 */;
 /*!40014 SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0 */;
 /*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;
 /*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
-
---
--- Current Database: `chaugiang_food`
---
-
-CREATE DATABASE /*!32312 IF NOT EXISTS*/ `chaugiang_food` /*!40100 DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci */ /*!80016 DEFAULT ENCRYPTION='N' */;
-
-USE `chaugiang_food`;
 
 --
 -- Table structure for table `activity_logs`
@@ -86,7 +78,7 @@ CREATE TABLE `categories` (
   KEY `idx_categories_active_sort` (`is_active`,`sort_order`),
   CONSTRAINT `fk_categories_created_by` FOREIGN KEY (`created_by`) REFERENCES `users` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
   CONSTRAINT `fk_categories_updated_by` FOREIGN KEY (`updated_by`) REFERENCES `users` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=13 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=15 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -95,7 +87,7 @@ CREATE TABLE `categories` (
 
 LOCK TABLES `categories` WRITE;
 /*!40000 ALTER TABLE `categories` DISABLE KEYS */;
-INSERT INTO `categories` VALUES (1,'Nước Dừa','Coconut Drink','coconut-drink','Các dòng thức uống từ dừa tự nhiên thanh mát, giàu điện giải.','Refreshing natural coconut beverages rich in electrolytes.','/uploads/categories/d1781f64-9939-4b7d-a962-ceff7e85326d.png',0,1,3,3,'2026-12-12 13:07:16','2026-12-14 10:40:23'),(2,'Nước Uống Có Ga','Sparkling Drink','sparkling-drink','Đồ uống có ga trái cây sảng khoái, hương vị nhiệt đới.','Refreshing fruit sparkling beverages with tropical flavors.','/uploads/categories/sparkling-drink.jpg',2,1,3,3,'2026-12-12 13:07:16','2026-12-12 13:07:16'),(3,'Nước Ép Trái Cây','Fresh Juice','fresh-juice','Nước ép trái cây thơm ngon, giữ trọn hương vị tự nhiên.','Flavorful fruit juices retaining natural fruit taste.','/uploads/categories/fresh-juice.jpg',3,1,3,3,'2026-12-12 13:07:16','2026-12-12 13:07:16'),(4,'Thức Uống Sữa','Milk Drink','milk-drink','Thức uống sữa và sữa kết hợp hương vị trái cây, ca cao, vani.','Milk beverages blended with fruit, cocoa, or vanilla flavors.','/uploads/categories/milk-drink.jpg',4,1,3,3,'2026-12-12 13:07:16','2026-12-12 13:07:16'),(5,'Nước Nha Đam','Aloe Vera','aloe-vera','Nước nha đam thanh mát kèm thịt nha đam giòn tự nhiên.','Refreshing aloe vera drinks with natural crisp aloe chunks.','/uploads/categories/aloe-vera.jpg',5,1,3,3,'2026-12-12 13:07:16','2026-12-12 13:07:16'),(6,'Nước Tăng Lực','Energy Drink','energy-drink','Nước tăng lực bổ sung năng lượng và vitamin cho ngày năng động.','Energy drinks formulated with vitality ingredients and vitamins.','/uploads/categories/energy-drink.jpg',6,1,3,3,'2026-12-12 13:07:16','2026-12-12 13:07:16'),(7,'Cà Phê Đóng Lon','Coffee Drink','coffee-drink','Thức uống cà phê đóng lon/chai tiện lợi, đậm đà hương vị.','Convenient ready-to-drink coffee beverages with rich aroma.','/uploads/categories/coffee-drink.jpg',7,1,3,3,'2026-12-12 13:07:16','2026-12-12 13:07:16'),(8,'Trà Lên Men Kombucha','Kombucha','kombucha','Trà lên men kombucha chua ngọt cân bằng, thanh mát.','Fermented kombucha tea beverages with a balanced tangy-sweet taste.','/uploads/categories/kombucha.jpg',8,1,3,3,'2026-12-12 13:07:16','2026-12-12 13:07:16'),(9,'Nước Yến','Bird Nest Drink','bird-nest-drink','Nước yến bồi bổ sức khỏe, chế biến chuẩn quy trình an toàn thực phẩm.','Nourishing bird nest drinks produced under food safety standards.','/uploads/categories/bird-nest-drink.jpg',9,1,3,3,'2026-12-12 13:07:16','2026-12-12 13:07:16');
+INSERT INTO `categories` VALUES (1,'Nước Dừa','Coconut Drink','coconut-drink','Các dòng thức uống từ dừa tự nhiên thanh mát, giàu điện giải.','Refreshing natural coconut beverages rich in electrolytes.','/uploads/categories/97ba7464-a700-4e13-a200-affbc5ec96fe.jpg',4,1,3,3,'2026-12-12 13:07:16','2026-12-15 10:16:29'),(2,'Nước Uống Có Ga','Sparkling Drink','sparkling-drink','Đồ uống có ga trái cây sảng khoái, hương vị nhiệt đới.','Refreshing fruit sparkling beverages with tropical flavors.','/uploads/categories/a22892ea-236f-43a6-9dbb-468dd2c5b18b.jpg',2,1,3,3,'2026-12-12 13:07:16','2026-12-15 10:18:15'),(3,'Nước Ép Trái Cây','Fresh Juice','fresh-juice','Nước ép trái cây thơm ngon, giữ trọn hương vị tự nhiên.','Flavorful fruit juices retaining natural fruit taste.','/uploads/categories/bef80695-0531-4899-bb4c-307f805c1172.jpg',3,1,3,3,'2026-12-12 13:07:16','2026-12-15 10:18:56'),(4,'Thức Uống Sữa','Milk Drink','milk-drink','Thức uống sữa và sữa kết hợp hương vị trái cây, ca cao, vani.','Milk beverages blended with fruit, cocoa, or vanilla flavors.','/uploads/categories/14183195-c7c1-45f2-8321-56d6e334568b.jpg',1,1,3,3,'2026-12-12 13:07:16','2026-12-15 10:19:16'),(5,'Nước Nha Đam','Aloe Vera','aloe-vera','Nước nha đam thanh mát kèm thịt nha đam giòn tự nhiên.','Refreshing aloe vera drinks with natural crisp aloe chunks.','/uploads/categories/654387ee-a830-4db8-b484-7a461dda7b81.jpg',5,1,3,3,'2026-12-12 13:07:16','2026-12-15 10:19:28'),(6,'Nước Tăng Lực','Energy Drink','energy-drink','Nước tăng lực bổ sung năng lượng và vitamin cho ngày năng động.','Energy drinks formulated with vitality ingredients and vitamins.','/uploads/categories/692cbe0d-69ea-4908-b7db-cc196661f894.png',6,1,3,3,'2026-12-12 13:07:16','2026-12-15 10:20:12'),(7,'Cà Phê Đóng Lon','Coffee Drink','coffee-drink','Thức uống cà phê đóng lon/chai tiện lợi, đậm đà hương vị.','Convenient ready-to-drink coffee beverages with rich aroma.','/uploads/categories/a0eebed9-a83a-446d-812a-5536de6f5c81.jpg',7,1,3,3,'2026-12-12 13:07:16','2026-12-15 10:20:20'),(8,'Trà Lên Men Kombucha','Kombucha','kombucha','Trà lên men kombucha chua ngọt cân bằng, thanh mát.','Fermented kombucha tea beverages with a balanced tangy-sweet taste.','/uploads/categories/49265afc-2424-4774-a648-fb3aa3361111.jpg',8,1,3,3,'2026-12-12 13:07:16','2026-12-15 10:20:54'),(9,'Nước Yến','Bird Nest Drink','bird-nest-drink','Nước yến bồi bổ sức khỏe, chế biến chuẩn quy trình an toàn thực phẩm.','Nourishing bird nest drinks produced under food safety standards.','/uploads/categories/acc73f74-bb49-4282-8cfb-3f3b4259cdd4.jpg',9,1,3,3,'2026-12-12 13:07:16','2026-12-15 10:22:23'),(14,'Nước Ép Trái Cây Có Ga','Sparkling Fruit Juice','Sparkling-Fruit-Juice',NULL,NULL,'/uploads/categories/64a60180-d644-4c01-85a2-a12bef762cfe.jpg',10,1,NULL,NULL,'2026-12-15 10:23:26','2026-12-15 10:24:41');
 /*!40000 ALTER TABLE `categories` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -985,14 +977,6 @@ LOCK TABLES `users` WRITE;
 INSERT INTO `users` VALUES (1,'Nguyễn Văn Quản Trị','superadmin@chaugiangfood.com','$2a$12$R9h/cIPz0gi.URNNX3kh2OPST9/PgBkqquzi.Ss7KIUgO2t0jWMUW','0903722771','System Administrator','/uploads/avatars/super-admin.jpg',1,1,NULL,NULL,NULL,'2026-12-12 13:07:16','2026-12-12 13:07:16',NULL),(2,'Nguyễn Văn Nguyễn','Vn14122006@gmail.com','$2b$12$Jkyt4NxzwbtjoA/9uJooKO7skQ4/51LqEfQBTixHc1Ud1DlvKNJxK','0903722771','System Administrator','/uploads/avatars/super-admin.jpg',1,1,'2026-12-14 12:50:03',NULL,NULL,'2026-12-12 13:07:16','2026-12-14 12:50:03',NULL),(3,'Trần Minh Khoa','admin@chaugiangfood.com','$2a$12$R9h/cIPz0gi.URNNX3kh2OPST9/PgBkqquzi.Ss7KIUgO2t0jWMUW','0353960786','Operations & Export Manager','/uploads/avatars/admin-khoa.jpg',1,1,NULL,NULL,NULL,'2026-12-12 13:07:16','2026-12-12 13:07:16',NULL),(4,'Lê Thu Thảo','editor@chaugiangfood.com','$2a$12$R9h/cIPz0gi.URNNX3kh2OPST9/PgBkqquzi.Ss7KIUgO2t0jWMUW','0908112233','Content & Marketing Editor','/uploads/avatars/editor-thao.jpg',1,1,NULL,NULL,NULL,'2026-12-12 13:07:16','2026-12-12 13:07:16',NULL);
 /*!40000 ALTER TABLE `users` ENABLE KEYS */;
 UNLOCK TABLES;
-
---
--- Dumping events for database 'chaugiang_food'
---
-
---
--- Dumping routines for database 'chaugiang_food'
---
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
 
 /*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
@@ -1003,7 +987,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-12-14 16:56:03
-
-
-select * from products
+-- Dump completed on 2026-12-15 11:11:42

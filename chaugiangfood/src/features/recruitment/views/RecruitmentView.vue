@@ -3,7 +3,7 @@ import { computed, nextTick, onMounted, onUnmounted, reactive, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 // Đổi đường dẫn này thành ảnh banner nhà máy / sản phẩm của bạn nếu có
-import heroBannerBg from '../../../assets/social image - square/aboutushome3.png'
+import heroBannerBg from '../../../assets/social image - square/aboutushome3.jpg'
 
 interface JobItem {
   id: string

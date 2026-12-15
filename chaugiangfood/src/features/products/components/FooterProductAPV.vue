@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from 'vue'
-
+import { useI18n } from 'vue-i18n'
+const { t } = useI18n()
 const videoId = 'lYsEiGUrlJY'
 const playerHostRef = ref<HTMLDivElement | null>(null)
 const isPlaying = ref(false)
@@ -116,30 +117,11 @@ onUnmounted(() => {
     <div class="container">
       <div class="footer-product">
         <div class="footer-product-content">
-          <h1 class="partner-headline">Chau Giang Food Processing Trade</h1>
-          <h2 class="company-title">A trusted partner for 100+ global brands</h2>
-
-          <p class="company-paragraph">
-            Established in 1990, Chau Giang Food Processing Trade Co Ltd., has grown into a trusted beverage
-            manufacturer in Vietnam.<br /> We carefully select premium-quality ingredients and apply modern production
-            processes to ensure the highest standards in every product. Our portfolio includes pure coconut water,
-            coconut water with pulp, fruit-infused coconut beverages, coconut milk, and a wide range of refreshing
-            drinks.
-            <br />
-            With a team of experienced technicians, Chau Giang effectively handles and optimizes all production
-            processes, ensuring consistent quality and efficiency. We continuously optimize costs across production,
-            sales, and marketing to offer the most competitive pricing to our partners.
-            <br />
-            Chau Giang’s products are known for their natural taste and rich nutritional value, delivering a refreshing
-            and enjoyable drinking experience. In addition, we are committed to providing the best service, including
-            fast shipment, flexible payment terms, and attractive incentives for bulk orders.
-            <br />
-            Beyond the domestic market, Chau Giang Beverage has expanded globally, supplying to various countries and
-            regions. We offer flexible solutions for both bulk purchasing and wholesale distribution through a strong
-            international network.
-            <br />More than a reliable OEM &amp; ODM partner, Chau Giang Beverage is ready to support
-            you in building and growing your own beverage brand.
-          </p>
+          <h1 class="partner-headline">{{ t('footer.companyName') }}</h1>
+          <h2 class="company-title">{{ t('footer.companyTagline') }}</h2>
+          <p class="company-paragraph">{{ t('footer.companyP1') }}<br />{{ t('footer.companyP2') }}<br />{{
+            t('footer.companyP3') }}<br />{{ t('footer.companyP4') }}<br />{{ t('footer.companyP5') }}<br />{{
+              t('footer.companyP6') }}</p>
         </div>
 
         <div class="footer-product-media">
@@ -165,47 +147,67 @@ onUnmounted(() => {
 }
 
 .footer-product {
+  width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 1.75rem;
 }
 
+.footer-product-media {
+  position: relative;
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #000;
+}
+
 .footer-product-content {
-  width: min(100%, 1300px);
+  width: min(100%, 1280px);
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  align-items: center;
+  text-align: center;
+  gap: 0.4rem;
+  padding-bottom: 1.75rem;
 }
 
 .company-title {
-  margin: 0 0 1.5rem;
-  color: #08733c;
-  font-size: clamp(1.35rem, 2.2vw, 1.9rem);
-  font-weight: 700;
-  line-height: 1.25;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  margin: 0 0 1.35rem;
+  color: #05733b;
+  font-size: clamp(1.2rem, 2vw, 1.65rem);
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: 0;
+  text-transform: none;
+  text-align: center;
 }
 
 .partner-headline {
-  margin: 0 0 1.15rem;
-  color: #1e3928;
-  font-size: clamp(1.5rem, 2.6vw, 2.2rem);
+  margin: 0 0 0.35rem;
+  color: #05733b;
+  font-size: clamp(1.65rem, 2.8vw, 2.35rem);
   font-weight: 700;
   line-height: 1.25;
+  text-align: center;
 }
 
 .company-paragraph {
-  padding: 4rem 0 5rem;
-  margin: 0 0 1.25rem;
-  color: #000;
+  width: 100%;
+  max-width: 1280px;
+  padding: 0;
+  margin: 0 0 0.85rem;
+  color: #111111;
   font-family: var(--font-sans);
-  font-size: 16px;
+  font-size: clamp(0.7rem, 0.892vw, 0.92rem);
   font-weight: 400;
-  line-height: 40px;
-  transform: scale(1, 1.25);
+  line-height: 2.5;
+  text-align: center;
+  transform: none;
 }
 
 .company-paragraph:last-child {
