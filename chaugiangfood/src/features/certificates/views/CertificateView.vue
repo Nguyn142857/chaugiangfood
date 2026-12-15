@@ -8,7 +8,7 @@ import banner3 from '../../../assets/social image - square/signature mail 3.jpg'
 import SlideCertificate from '../components/SlideCertificate.vue'
 import CatalogCG from '../../about/components/CatalogCG.vue'
 import ContactBackground from '../../home/components/ContactBackground.vue'
-import FeaturedProducts from '../../home/components/FeaturedProducts.vue'
+import FeaturedProductsSection from '../../products/components/FeaturedProductsSection.vue'
 import ApprovedBYCOSTCOWINMARt from '../components/ApprovedBYCOSTCOWINMARt.vue'
 import { useI18n } from 'vue-i18n'
 
@@ -78,7 +78,7 @@ const slides: BannerSlide[] = [
 
     <div class="credentials-container p-5">
       <p class="credentials-intro">
-        {{ t('certificates.intro') }}
+        {{ t('certificates.aboutcontent') }}
       </p>
 
       <!-- Hàng 1: Credential Book -->
@@ -118,7 +118,7 @@ const slides: BannerSlide[] = [
       <div style="width: 1250px;">
         <span style="color: #8CC540; font-size: 3REM;">"{{ t('certificates.quote') }}"</span>
       </div>
-      <FeaturedProducts />
+      <FeaturedProductsSection />
       <!-- Hàng 4: Ảnh Coconut Palm riêng phía dưới -->
       <div class="stats-stack">
         <CatalogCG />
@@ -145,10 +145,11 @@ const slides: BannerSlide[] = [
 .credentials-intro {
   max-width: 1920px;
   margin: 0;
-  color: #23332a;
+  color: #000000;
   font-size: clamp(1rem, 1.4vw, 1.15rem);
   line-height: 1.8;
   text-align: center;
+  font-weight: 500;
 }
 
 /* Mỗi ảnh nằm một hàng riêng biệt, căn giữa */

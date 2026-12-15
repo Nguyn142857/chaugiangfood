@@ -165,22 +165,22 @@ async function handleSubmit() {
                                 stroke-width="2.5" aria-hidden="true">
                                 <path d="M20 6 9 17l-5-5" stroke-linecap="round" stroke-linejoin="round" />
                             </svg>
-                            Xuất khẩu
+                            {{ t('contact.export') }}
                         </li>
                     </ul>
 
                     <dl class="hero-stats">
                         <div class="hero-stat">
-                            <dt>Phản hồi</dt>
+                            <dt>{{ t('contact.feedback') }}</dt>
                             <dd>≤ 24h</dd>
                         </div>
                         <div class="hero-stat">
-                            <dt>Ngôn ngữ</dt>
+                            <dt>{{ t('contact.language') }}</dt>
                             <dd>VI / EN</dd>
                         </div>
                         <div class="hero-stat">
                             <dt>MOQ</dt>
-                            <dd>Linh hoạt</dd>
+                            <dd>{{ t('contact.moq') }}</dd>
                         </div>
                     </dl>
                 </div>

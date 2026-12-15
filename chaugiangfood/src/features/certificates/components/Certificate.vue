@@ -1,17 +1,16 @@
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
 import credentialbook from '../../../assets/social image - square/cer book copy.png'
 import ApprovedBYCOSTCOWINMARt from './ApprovedBYCOSTCOWINMARt.vue';
 import GlobalABrand from '../../../assets/social image - square/globalbrands.png'
+const { t } = useI18n()
 </script>
 
 <template>
   <section class="credentials-section" aria-label="Certifications and Global Reach">
     <div class="credentials-container">
       <p class="credentials-intro">
-        Chau Giang Food Processing Trade Co Ltd., is proud to hold internationally recognized certifications,
-        demonstrating our commitment to food safety,<br/> production processes, and quality management standards. These
-        certifications reflect our continuous efforts to deliver<br/> high-quality products that meet the strict requirements
-        of both domestic and international markets.
+        {{ t('certificates.aboutcontent') }}
       </p>
 
       <!-- Hàng 1: Credential Book -->
@@ -30,7 +29,7 @@ import GlobalABrand from '../../../assets/social image - square/globalbrands.png
       </div>
 
       <p class="global-subtitle">
-        Chau Giang Food Processing Trade - A trusted partner for 100+ global brands
+        {{t('certificates.global100') }}
       </p>
 
       <!-- Hàng 3: Global Brands + Stats Row ngay bên dưới -->
@@ -45,15 +44,15 @@ import GlobalABrand from '../../../assets/social image - square/globalbrands.png
         <div class="stats-row">
           <div class="stat-item">
             <p class="stat-value">1990</p>
-            <p class="stat-label">since</p>
+            <p class="stat-label">{{t('certificates.since') }}</p>
           </div>
           <div class="stat-item">
             <p class="stat-value">04+</p>
-            <p class="stat-label">Factories</p>
+            <p class="stat-label">{{t('certificates.factories') }}</p>
           </div>
           <div class="stat-item">
             <p class="stat-value">100+</p>
-            <p class="stat-label">Nations</p>
+            <p class="stat-label">{{t('certificates.nations') }}</p>
           </div>
         </div>
       </div>
@@ -79,10 +78,11 @@ import GlobalABrand from '../../../assets/social image - square/globalbrands.png
 .credentials-intro {
   max-width: 1920px;
   margin: 0;
-  color: #23332a;
+  color: #000;
   font-size: clamp(1rem, 1.4vw, 1.15rem);
   line-height: 1.8;
   text-align: center;
+  font-weight: 500;
 }
 
 /* Mỗi ảnh nằm một hàng riêng biệt, căn giữa */

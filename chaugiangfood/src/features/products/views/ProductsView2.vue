@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref, watch } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import bannerImage from '../../../assets/social image - square/signature mail 2.jpg'
 import steps6makeit from '../components/6StepsMake.vue'
@@ -11,6 +11,7 @@ import { breadcrumbState } from '../../../utils/breadcrumbState'
 import footerproductAPV from '../components/FooterProductAPV.vue'
 
 const route = useRoute()
+const router = useRouter()
 const { locale, t } = useI18n()
 
 interface Product {
@@ -173,12 +174,30 @@ async function loadCategories() {
 
 function submitSearch(searchTerm: string) {
   const nextKeyword = searchTerm.trim()
-  if (keyword.value === nextKeyword && page.value === 0) {
-    void loadProducts()
-    return
+  const shouldReload = keyword.value === nextKeyword && page.value === 0
+
+  if (!shouldReload) {
+    keyword.value = nextKeyword
+    page.value = 0
   }
-  keyword.value = nextKeyword
-  page.value = 0
+
+  const query = { ...route.query }
+  if (nextKeyword) {
+    query.search = nextKeyword
+  } else {
+    delete query.search
+  }
+  if (selectedCategoryId.value !== null) {
+    query.categoryId = String(selectedCategoryId.value)
+  } else {
+    delete query.categoryId
+  }
+
+  void router.replace({ name: 'products2', query })
+
+  if (shouldReload) {
+    void loadProducts()
+  }
 }
 
 function selectCategory(categoryId: number) {
@@ -334,11 +353,15 @@ onUnmounted(() => {
     <!-- <footerproduct /> -->
     <footerproductAPV />
     <steps6makeit/>
+    <div class="space"></div>
     <ContactBackground/>
   </section>
 </template>
 
 <style scoped>
+.space {
+  height: 4rem;
+}
 .products-page {
   min-height: 65vh;
   color: #23332a;
