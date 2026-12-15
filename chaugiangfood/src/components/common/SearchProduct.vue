@@ -1,22 +1,43 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 
-withDefaults(defineProps<{
+const props = withDefaults(defineProps<{
   placeholder?: string
   buttonLabel?: string
+  navigateToProducts?: boolean
 }>(), {
   placeholder: 'Interested in Chau Giang Beverage? Type me 👀',
-  buttonLabel: 'Tìm kiếm'
+  buttonLabel: 'Tìm kiếm',
+  navigateToProducts: false
 })
 
 const emit = defineEmits<{
   search: [keyword: string]
 }>()
 
+const route = useRoute()
+const router = useRouter()
 const keyword = ref('')
 
+watch(
+  () => route.query.search,
+  (value) => {
+    keyword.value = typeof value === 'string' ? value : ''
+  },
+  { immediate: true }
+)
+
 function submitSearch() {
-  emit('search', keyword.value.trim())
+  const searchTerm = keyword.value.trim()
+  emit('search', searchTerm)
+
+  if (props.navigateToProducts) {
+    void router.push({
+      name: 'products2',
+      query: searchTerm ? { search: searchTerm } : {}
+    })
+  }
 }
 
 function clearSearch() {

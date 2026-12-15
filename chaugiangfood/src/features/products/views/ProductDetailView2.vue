@@ -4,6 +4,7 @@ import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import footerproductAPV from '../components/FooterProductAPV.vue'
 import Steps6make from '../components/6StepsMake.vue'
+import SearchProduct from '../../../components/common/SearchProduct.vue'
 import { breadcrumbState } from '../../../utils/breadcrumbState'
 import { useStickyMedia } from '../../../utils/stickyMedia'
 
@@ -253,6 +254,8 @@ onUnmounted(() => {
 <template>
   <section class="product-detail-page">
     <div class="detail-container">
+      <SearchProduct class="detail-search" navigate-to-products />
+
       <div v-if="loading" class="detail-state" role="status">{{ t('products.loadingDetail') }}</div>
 
       <div v-else-if="error" class="detail-state error-state" role="alert">
@@ -409,6 +412,10 @@ onUnmounted(() => {
 .detail-container {
   width: min(1600px, calc(100% - 40px));
   margin: 0 auto;
+}
+
+.detail-search {
+  margin-bottom: 1.25rem;
 }
 
 .breadcrumbs {

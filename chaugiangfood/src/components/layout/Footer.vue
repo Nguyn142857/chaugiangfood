@@ -17,7 +17,7 @@ const { t } = useI18n()
         <div class="col-12 col-lg-7 cg-footer-main-column text-start">
           <img :src="CGlogo" class="cg-footer-logo mb-3" alt="Chau Giang Food Logo" />
           <h2 class="cg-company-name mb-4">
-            Chau Giang Food Processing Trade
+            {{ t('home.companyname') }}
           </h2>
 
           <!-- Contact Information -->
@@ -32,8 +32,7 @@ const { t } = useI18n()
                 rel="noopener noreferrer"
                 class="cg-info-text"
               >
-                Factory Block 1, Lot C1-1/X6-X7, Road D4, Tan Phu Trung Industrial Park, Cu Chi District, HCMC,
-                VietNam
+                {{ t('home.locate') }}
               </a>
             </li>
 
@@ -46,8 +45,7 @@ const { t } = useI18n()
                 target="_blank"
                 rel="noopener noreferrer"
                 class="cg-info-text"
-              >
-                Lô A5-6, Đường D2, Khu A5, Quốc lộ 22, xã Tân Phú Trung, huyện Củ Chi, TP.HCM, VietNam
+              >{{ t('home.locate2') }}
               </a>
             </li>
 
@@ -128,11 +126,11 @@ const { t } = useI18n()
 
       <nav class="cg-quick-links-box position-relative z-1" aria-label="Footer navigation">
         <ul class="cg-quick-links-list list-unstyled d-flex flex-wrap mb-0">
-          <li><router-link class="cg-nav-link" to="/">{{ t('nav.home') }}</router-link></li>
-          <li><router-link class="cg-nav-link" to="/about">{{ t('nav.about') }}</router-link></li>
-          <li><router-link class="cg-nav-link" to="/products">{{ t('nav.products') }}</router-link></li>
+          <li><router-link class="cg-nav-link" to="/#">{{ t('nav.home') }}</router-link></li>
+          <li><router-link class="cg-nav-link" to="/#">{{ t('nav.about') }}</router-link></li>
+          <li><router-link class="cg-nav-link" to="/#">{{ t('nav.products') }}</router-link></li>
           <!-- <li><router-link class="cg-nav-link" to="/certificate">{{ t('nav.certificate') }}</router-link></li> -->
-          <li><router-link class="cg-nav-link" to="/contact">{{ t('nav.contact') }}</router-link></li>
+          <li><router-link class="cg-nav-link" to="/#">{{ t('nav.contact') }}</router-link></li>
         </ul>
       </nav>
     </div>

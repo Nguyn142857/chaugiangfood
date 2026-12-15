@@ -325,9 +325,9 @@ onUnmounted(() => {
             <p class="section-kicker">{{ t('recruitment.opportunities') }}</p>
             <h2 id="jobs-heading" class="section-title">{{ t('recruitment.positions') }}</h2>
           </div>
-          <span v-if="!jobsLoading && openJobs.length" class="positions-count">
+          <!-- <span v-if="!jobsLoading && openJobs.length" class="positions-count">
             {{ openJobs.length }} cơ hội
-          </span>
+          </span> -->
         </div>
 
         <p v-if="jobsLoading" class="jobs-state" role="status">{{ t('recruitment.loading') }}</p>

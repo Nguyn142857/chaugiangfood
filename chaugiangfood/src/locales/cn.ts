@@ -93,6 +93,7 @@ const cn = {
         more: '探索更多文章',
         contents: '文章内容',
         recent: '近期文章',
+        recommended: '推荐文章',
         none: '暂无其他文章。'
       },
       contact: {

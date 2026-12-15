@@ -9,8 +9,8 @@
   --social-bg: rgba(124, 118, 76, 0.5);
   --shadow:
     rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
-  --page-max-width: 1728px;
-  --container-max-width: 1728px;
+  --page-max-width: 1920px;
+  --container-max-width: 1920px;
   --section-padding-x: 16px;
 
   --font-sans: 'Fz Poppins', system-ui, -apple-system, sans-serif;
@@ -29,7 +29,7 @@
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 
-  @media (max-width: 1728px) {
+  @media (max-width: 1920px) {
     font-size: 16px;
   }
 }

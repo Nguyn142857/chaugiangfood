@@ -24,6 +24,9 @@ interface RecentNews {
   title: string
   titleEn?: string
   slug: string
+  summary?: string
+  summaryEn?: string
+  imageUrl?: string
   eventType: 'NEWS' | 'EVENT'
   publishedAt?: string
 }
@@ -68,6 +71,19 @@ function articleRoute(post: RecentNews) {
     name: 'news-detail',
     params: { category: categorySlug(post.eventType), slug: post.slug }
   }
+}
+
+function recommendedTitle(post: RecentNews) {
+  return locale.value === 'en' && post.titleEn ? post.titleEn : post.title
+}
+
+function recommendedSummary(post: RecentNews) {
+  const summary = locale.value === 'en' && post.summaryEn ? post.summaryEn : post.summary
+  return summary ? DOMPurify.sanitize(summary, { ALLOWED_TAGS: [], ALLOWED_ATTR: [] }) : ''
+}
+
+function newsTypeLabel(eventType: RecentNews['eventType']) {
+  return eventType === 'EVENT' ? t('news.event') : t('news.news')
 }
 
 const articleTitle = computed(() =>
@@ -422,7 +438,7 @@ onUnmounted(() => {
             <ul v-else class="recent-list">
               <li v-for="post in recentPosts" :key="post.id">
                 <RouterLink :to="articleRoute(post)">
-                  <span>{{ post.eventType === 'EVENT' ? t('news.event') : t('news.news') }}</span>
+                  <span>{{ newsTypeLabel(post.eventType) }}</span>
                   {{ locale === 'en' && post.titleEn ? post.titleEn : post.title }}
                 </RouterLink>
               </li>
@@ -435,21 +451,41 @@ onUnmounted(() => {
         <div class="sidebar-card recommended-by-category">
           <div class="recommended-header">
             <h3>{{ t('news.recommended', 'Bài viết đề xuất') }}</h3>
-            <span class="recommended-category-tag">
-              {{ article.eventType === 'EVENT' ? t('news.event') : t('news.news') }}
-            </span>
+            <span class="recommended-category-tag">{{ newsTypeLabel(article.eventType) }}</span>
           </div>
 
           <p v-if="recentLoading" class="sidebar-state" role="status">{{ t('news.loading') }}</p>
           <p v-else-if="!recommendedPosts.length" class="sidebar-state">{{ t('news.none') }}</p>
           <ul v-else class="recommended-grid">
-            <li v-for="post in recommendedPosts" :key="`rec-${post.id}`">
-              <RouterLink :to="articleRoute(post)" class="recommended-card-link">
-                <span class="recommended-badge">
-                  {{ post.eventType === 'EVENT' ? t('news.event') : t('news.news') }}
-                </span>
-                <strong>{{ locale === 'en' && post.titleEn ? post.titleEn : post.title }}</strong>
-              </RouterLink>
+            <li v-for="post in recommendedPosts" :key="`rec-${post.id}`" class="recommended-item">
+              <article class="recommended-card">
+                <RouterLink :to="articleRoute(post)" class="recommended-card-image">
+                  <img
+                    :src="imageUrl(post.imageUrl)"
+                    :alt="recommendedTitle(post)"
+                    loading="lazy"
+                    @error="useFallbackImage"
+                  />
+                  <span class="recommended-card-category">{{ newsTypeLabel(post.eventType) }}</span>
+                </RouterLink>
+
+                <div class="recommended-card-body">
+                  <p v-if="post.publishedAt" class="recommended-card-date">
+                    <i class="bi bi-calendar3"></i>
+                    <span>{{ formatDate(post.publishedAt) }}</span>
+                  </p>
+                  <h3>
+                    <RouterLink :to="articleRoute(post)">{{ recommendedTitle(post) }}</RouterLink>
+                  </h3>
+                  <p v-if="recommendedSummary(post)" class="recommended-card-summary">
+                    {{ recommendedSummary(post) }}
+                  </p>
+                  <RouterLink class="recommended-read-more" :to="articleRoute(post)">
+                    <span>{{ t('news.readArticle') }}</span>
+                    <span class="arrow" aria-hidden="true">→</span>
+                  </RouterLink>
+                </div>
+              </article>
             </li>
           </ul>
         </div>
@@ -638,8 +674,6 @@ onUnmounted(() => {
   gap: 18px;
   margin-top: 34px;
   padding-top: 22px;
-  border-top: 1px solid #e2e8e2;
-  color: #748078;
   font-size: 13px;
 }
 
@@ -659,17 +693,11 @@ onUnmounted(() => {
 
 .sidebar-card {
   padding: 20px;
-  border: 1px solid #e2e8e2;
-  border-radius: 12px;
-  background: #fff;
-  box-shadow: 0 4px 16px #173a2508;
 }
 
 .sidebar-header h2 {
   margin: 0 0 14px;
   padding-bottom: 12px;
-  border-bottom: 1px solid #e8eee8;
-  color: #19332a;
   font-size: 13px;
   font-weight: 800;
   letter-spacing: .04em;
@@ -809,7 +837,6 @@ onUnmounted(() => {
   gap: 8px;
   margin-bottom: 16px;
   padding-bottom: 12px;
-  border-bottom: 1px solid #e8eee8;
 }
 
 .recommended-header h3 {
@@ -835,41 +862,140 @@ onUnmounted(() => {
 
 .recommended-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.recommended-card-link {
+.recommended-item {
+  min-width: 0;
+}
+
+.recommended-card {
   display: flex;
   flex-direction: column;
-  gap: 6px;
   height: 100%;
-  padding: 14px 16px;
-  border: 1px solid #e8eee8;
-  border-radius: 10px;
-  background: #f9fcf8;
-  color: #19332a;
-  font-size: 13.5px;
-  line-height: 1.5;
-  text-decoration: none;
-  transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+  overflow: hidden;
+  border: 1px solid #e3ece1;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 4px 16px rgba(24, 50, 38, 0.04);
+  transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
 }
 
-.recommended-card-link:hover {
-  border-color: #8cc540;
-  transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(8, 115, 60, 0.08);
-  color: #08733c;
+.recommended-card:hover {
+  transform: translateY(-6px);
+  border-color: #b7d996;
+  box-shadow: 0 20px 44px rgba(5, 115, 59, 0.12);
 }
 
-.recommended-badge {
-  color: #789647;
-  font-size: 10px;
+.recommended-card-image {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: #eef3ec;
+}
+
+.recommended-card-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.7s ease;
+}
+
+.recommended-card:hover .recommended-card-image img {
+  transform: scale(1.06);
+}
+
+.recommended-card-category {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.96);
+  color: #05733b;
+  font-size: 0.7rem;
   font-weight: 800;
-  letter-spacing: .08em;
+  letter-spacing: 0.04em;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.recommended-card-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 22px 24px 24px;
+}
+
+.recommended-card-date {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 12px;
+  color: #77897f;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.recommended-card-date i {
+  color: #8cc540;
+}
+
+.recommended-card h3 {
+  margin: 0 0 12px;
+  font-size: 1.15rem;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  line-height: 1.36;
+}
+
+.recommended-card h3 a {
+  display: -webkit-box;
+  overflow: hidden;
+  color: #10281d;
+  text-decoration: none;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  transition: color 0.2s ease;
+}
+
+.recommended-card h3 a:hover {
+  color: #05733b;
+}
+
+.recommended-card-summary {
+  display: -webkit-box;
+  overflow: hidden;
+  margin: 0 0 18px;
+  color: #5b6e63;
+  font-size: 0.9rem;
+  line-height: 1.65;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+}
+
+.recommended-read-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: auto;
+  color: #05733b;
+  font-size: 0.86rem;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.recommended-read-more .arrow {
+  transition: transform 0.2s ease;
+}
+
+.recommended-read-more:hover .arrow {
+  transform: translateX(4px);
 }
 
 .sidebar-state {
@@ -907,6 +1033,12 @@ onUnmounted(() => {
 
   .article-sidebar {
     position: static;
+  }
+}
+
+@media (max-width: 1024px) {
+  .recommended-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 

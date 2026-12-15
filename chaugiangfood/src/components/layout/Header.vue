@@ -126,7 +126,7 @@ onUnmounted(() => {
 <template>
   <nav class="navbar navbar-expand-lg py-3 custom-navbar" :class="{ 'is-scrolled': isScrolled }">
     <div class="container cg-header-inner position-relative">
-      <router-link class="navbar-brand d-lg-block d-none m-0 p-0" to="/">
+      <router-link class="navbar-brand d-lg-block d-none m-0 p-0 cg-logo-desktop" to="/">
         <img :src="CGlogo" class="cg-brand-logo" alt="Chau Giang Food Logo">
       </router-link>
 
@@ -533,6 +533,50 @@ onUnmounted(() => {
 }
 
 @media (min-width: 992px) {
+  .cg-header-inner {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0 1.25rem;
+  }
+
+  /* 2 cột bên trái: Logo */
+  .cg-logo-desktop {
+    grid-column: span 2;
+    justify-self: start;
+    display: flex !important;
+    align-items: center;
+  }
+
+  /* 10 cột còn lại chứa Menu (8 cột) + Actions (2 cột) */
+  .navbar-collapse {
+    grid-column: span 10;
+    display: grid !important;
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+    align-items: center;
+    width: 100%;
+  }
+
+  /* 8 cột ở giữa: Danh sách menu */
+  .cg-menu {
+    grid-column: span 8;
+    justify-content: center;
+    margin: 0;
+  }
+
+  /* 2 cột bên phải: Tìm kiếm + Chuyển ngôn ngữ */
+  .cg-desktop-actions {
+    grid-column: span 2;
+    justify-self: end;
+    display: flex !important;
+    align-items: center;
+    justify-content: flex-end;
+    padding-left: 1rem;
+    margin-left: 0 !important;
+    border-left: 1px solid #e4ebe3;
+  }
+
   .cg-nav-dropdown:hover .cg-fit-dropdown {
     display: block;
     opacity: 1;
@@ -541,19 +585,6 @@ onUnmounted(() => {
 
   .cg-nav-dropdown:hover .cg-products-panel {
     transform: translate(-50%, 0);
-  }
-
-  .cg-menu {
-    flex: 0 1 auto;
-    margin-left: auto;
-    margin-right: auto;
-  }
-
-  .cg-desktop-actions {
-    flex: 0 0 auto;
-    padding-left: 1rem;
-    margin-left: 0.75rem;
-    border-left: 1px solid #e4ebe3;
   }
 }
 

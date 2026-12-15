@@ -93,12 +93,18 @@ const en = {
     more: 'Explore more articles',
     contents: 'ARTICLE CONTENTS',
     recent: 'RECENT POSTS',
+    recommended: 'Recommended articles',
     none: 'No other articles.'
   },
   contact: {
     eyebrow: 'GET IN TOUCH',
     title: 'Contact Us',
     lead: 'Looking for a reliable beverage manufacturer or OEM/ODM private label partner? Contact Chau Giang Food for catalogs, samples and bulk quotations.',
+    export:'Export',
+    feedback:'FEEDBACK',
+    language:'LANGUAGE',
+    moq:'Flexible',
+    global100:'Chau Giang Food Processing Trade - A trusted partner for 100+ global brands',
     formTitle: 'Send Us a Message',
     formSubtitle: 'Tell us about your target market, packaging format or estimated order volume.',
     fullName: 'Full Name',
@@ -131,14 +137,14 @@ const en = {
     badge: 'OEM / ODM Beverage Manufacturer in Vietnam'
   },
   step6: {
-    subtitle:"How We Make It:",
-    title6:"6 Steps to Quality Beverage",
-    stepNumber1:"Raw Material Inspection: Ingredients and packaging are checked on arrival so only approved materials enter production.",
-    stepNumber2:"Formulation and Mixing: Ingredients are blended precisely to the agreed recipe for consistent taste and quality.",
-    stepNumber3:"Filling and Packaging: Beverages are filled into containers and sealed to ensure freshness and safety.",
-    stepNumber4:"Quality Control: Rigorous testing and inspection processes ensure each product meets our high standards.",
-    stepNumber5:"Storage and Distribution: Finished products are stored in optimal conditions and shipped to customers efficiently.",
-    stepNumber6:"Customer Support: We provide ongoing support and service to our partners, ensuring satisfaction and long-term collaboration."
+    subtitle: "How We Make It:",
+    title6: "6 Steps to Quality Beverage",
+    stepNumber1: "Raw Material Inspection: Ingredients and packaging are checked on arrival so only approved materials enter production.",
+    stepNumber2: "Formulation and Mixing: Ingredients are blended precisely to the agreed recipe for consistent taste and quality.",
+    stepNumber3: "Filling and Packaging: Beverages are filled into containers and sealed to ensure freshness and safety.",
+    stepNumber4: "Quality Control: Rigorous testing and inspection processes ensure each product meets our high standards.",
+    stepNumber5: "Storage and Distribution: Finished products are stored in optimal conditions and shipped to customers efficiently.",
+    stepNumber6: "Customer Support: We provide ongoing support and service to our partners, ensuring satisfaction and long-term collaboration."
   },
   home: {
     highlights: 'Company highlights',
@@ -162,11 +168,14 @@ const en = {
     packaging: 'FREE LABEL DESIGN',
     standards: 'International quality standards',
     discover: 'Discover our company',
+    foundername: 'Mrs. Le Thi Tu',
     founder: 'Founder and Director',
     founderQuote: '"Trust is built on reliability, transparency and responsibility to every partner."',
     work: 'Let’s work together',
     idea: 'Have a beverage idea?',
-    ideaText: 'Tell us what you need and our team will help you explore the right formula, packaging and production solution.'
+    ideaText: 'Tell us what you need and our team will help you explore the right formula, packaging and production solution.',
+    locate:'Factory 1, Lot C1-1/X1, Road D4, Tan Phu Trung Industrial Park, Cu Chi District, Ho Chi Minh City 74000, Viet Nam',
+    locate2: 'Lot A5-6, D2 Street, Area A5, National Highway 22, Tan Phu Trung Commune, Cu Chi District, Ho Chi Minh City, Vietnam',
   },
   about: {
     title: 'Chau Giang Food Processing Trade',
@@ -189,6 +198,7 @@ const en = {
     factoryIntro3: 'Alongside expanding and developing production lines to international standards, Chau Giang focuses on improving and training high-quality human resources through careful selection, providing the best working environment and clear guidance to maximize individual capacity and strengthen collective performance.',
     leadership: 'Leadership Structure Of The Company',
     leadershipIntro: 'Mrs. Le Thi Tu founded and grew Chau Giang with support from R&D, accounting, human resources, import-export and quality control departments.',
+    foundername: 'Mrs. Le Thi Tu',
     founder: 'Founder and Director',
     founderP1: 'Born in 1955, Ms. Le Thi Tu built her career in manufacturing. Drawing on the experience she gained over the years, she founded the Chau Giang factory in 1990, and it has been in continuous operation ever since.',
     founderP2: 'Under her leadership, Chau Giang has grown into an OEM and ODM beverage manufacturing partner with 4+ factories, serving customers in 50+ countries and working with 100+ global brands.',
@@ -293,7 +303,7 @@ const en = {
   },
   certificates: {
     aria: 'Certifications and Global Reach',
-    intro: 'Chau Giang is proud to hold internationally recognized certifications, demonstrating our commitment to food safety, production processes and quality management.',
+    aboutcontent: 'Chau Giang Food Processing Trade Co Ltd., is proud to hold internationally recognized certifications, demonstrating our commitment to food safety, production processes, and quality management standards.These certifications reflect our continuous efforts to deliver high- quality products that meet the strict requirements of both domestic and international markets.',
     credential: 'Credential Book',
     approved: 'Approved by Costco & Walmart',
     global: 'Chau Giang - a trusted partner for 100+ global brands',
