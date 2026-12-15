@@ -25,5 +25,10 @@ target/
 *.njsproj
 *.sln
 *.sw?
-
-CG_PRODUCT_IMAGE/
+# Ignore heavy design/source files in CG_PRODUCT_IMAGE
+CG_PRODUCT_IMAGE/**/*.tif
+CG_PRODUCT_IMAGE/**/*.ai
+CG_PRODUCT_IMAGE/**/*.psd
+CG_PRODUCT_IMAGE/**/*.pdf
+CG_PRODUCT_IMAGE/**/*.zip
+CG_PRODUCT_IMAGE/CG  PRODUCT/Ai/
