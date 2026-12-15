@@ -4,7 +4,7 @@ const vi = {
     about: 'GIỚI THIỆU',
     products: 'SẢN PHẨM',
     certificate: 'CHỨNG NHẬN',
-    catalog: 'CATALOG',
+    catalog: 'DANH MỤC',
     services: 'DỊCH VỤ',
     news: 'TIN TỨC',
     contact: 'LIÊN HỆ',
@@ -30,7 +30,7 @@ const vi = {
   breadcrumb: {
     home: 'TRANG CHỦ',
     about: 'GIỚI THIỆU',
-    catalog: 'CATALOG',
+    catalog: 'DANH MỤC',
     who: 'CHÚNG TÔI LÀ AI',
     factory: 'NHÀ MÁY',
     profile: 'HỒ SƠ CÔNG TY',
@@ -117,10 +117,28 @@ const vi = {
   },
   footer: {
     description: 'Nhà sản xuất đồ uống uy tín & đối tác OEM/ODM tại Việt Nam, cung cấp sản phẩm chất lượng ra thị trường toàn cầu.',
+    companyName: 'Công ty Thương mại Chế biến Thực phẩm Châu Giang',
+    companyTagline: 'Đối tác tin cậy của hơn 100 thương hiệu toàn cầu',
+    companyP1: 'Được thành lập năm 1990, Công ty TNHH Thương mại Chế biến Thực phẩm Châu Giang đã phát triển thành nhà sản xuất đồ uống uy tín tại Việt Nam.',
+    companyP2: 'Chúng tôi tuyển chọn kỹ lưỡng nguyên liệu chất lượng cao và áp dụng quy trình sản xuất hiện đại để đảm bảo tiêu chuẩn cao nhất cho từng sản phẩm. Danh mục sản phẩm gồm nước dừa nguyên chất, nước dừa có cơm dừa, thức uống từ dừa kết hợp trái cây, sữa dừa và nhiều loại đồ uống giải khát.',
+    companyP3: 'Với đội ngũ kỹ thuật viên giàu kinh nghiệm, Châu Giang vận hành và tối ưu toàn bộ quy trình sản xuất, đảm bảo chất lượng ổn định và hiệu suất cao. Chúng tôi liên tục tối ưu chi phí trong sản xuất, bán hàng và tiếp thị để mang đến mức giá cạnh tranh nhất cho đối tác.',
+    companyP4: 'Sản phẩm Châu Giang được biết đến với hương vị tự nhiên và giá trị dinh dưỡng phong phú, mang đến trải nghiệm thưởng thức sảng khoái, dễ chịu. Bên cạnh đó, chúng tôi cam kết dịch vụ tốt nhất, bao gồm giao hàng nhanh, điều khoản thanh toán linh hoạt và nhiều ưu đãi hấp dẫn cho đơn hàng số lượng lớn.',
+    companyP5: 'Không chỉ phục vụ thị trường trong nước, Châu Giang Beverage đã mở rộng hoạt động ra toàn cầu, cung ứng sản phẩm đến nhiều quốc gia và khu vực. Chúng tôi cung cấp giải pháp linh hoạt cho cả khách hàng mua số lượng lớn và nhà phân phối thông qua mạng lưới quốc tế vững mạnh.',
+    companyP6: 'Không chỉ là đối tác OEM & ODM đáng tin cậy, Châu Giang Beverage còn sẵn sàng đồng hành cùng bạn trong hành trình xây dựng và phát triển thương hiệu đồ uống riêng.',
     contact: 'Thông tin liên hệ',
     quickLinks: 'Liên kết nhanh',
     rights: 'Bảo lưu mọi quyền.',
     badge: 'Nhà sản xuất đồ uống OEM / ODM tại Việt Nam'
+  },
+  step6: {
+    subtitle:"How We Make It:",
+    title6:"6 Steps to Quality Beverage",
+    stepNumber1:"Kiểm tra nguyên liệu đầu vào: Nguyên liệu và bao bì được kiểm soát nghiêm ngặt ngay khi nhập kho, đảm bảo chỉ những vật tư đạt chuẩn mới được đưa vào dây chuyền sản xuất.",
+    stepNumber2:"Phối trộn theo công thức: Các thành phần được định lượng và phối trộn chính xác theo công thức tiêu chuẩn nhằm duy trì hương vị đồng nhất và chất lượng ổn định.",
+    stepNumber3:"Chiết rót (Filling): Thành phẩm đồ uống được chiết rót vào lon hoặc chai trên hệ thống dây chuyền tự động được kiểm soát chặt chẽ.",
+    stepNumber4:"Kiểm soát chất lượng: Các quy trình kiểm tra và giám sát nghiêm ngặt đảm bảo mỗi sản phẩm đều đáp ứng các tiêu chuẩn cao của chúng tôi.",
+    stepNumber5:"Xử lý nhiệt và tiệt trùng: Quá trình xử lý nhiệt giúp đảm bảo an toàn vệ sinh thực phẩm và kéo dài thời hạn sử dụng ổn định.",
+    stepNumber6:"Đóng gói và xuất hàng: Sản phẩm được đóng thùng carton, xếp pallet và bốc xếp lên phương tiện vận chuyển, sẵn sàng phân phối nội địa hoặc xuất khẩu."
   },
   home: {
     highlights: 'Điểm nổi bật công ty',

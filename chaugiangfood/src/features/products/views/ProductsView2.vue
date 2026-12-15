@@ -490,8 +490,11 @@ onUnmounted(() => {
   margin: 0 auto 4rem;
 }
 
-/* Lưới 5 sản phẩm / hàng, không khung viền */
+/* Lưới 5 sản phẩm / hàng, tối đa 1300px */
 .product-grid {
+  width: 100%;
+  max-width: 1300px;
+  margin-inline: auto;
   border: 12px #000;
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -514,7 +517,7 @@ onUnmounted(() => {
   align-items: center;
   justify-content: center;
   width: 100%;
-  aspect-ratio: 4 / 5;
+  aspect-ratio: 4 / 5;  
   padding: 0.5rem;
   overflow: hidden;
   background: transparent;
@@ -523,10 +526,10 @@ onUnmounted(() => {
 
 .product-thumb-img {
   display: block;
-  width: 100%;
-  height: 100%;
-  max-width: 100%;
-  max-height: 100%;
+  width: 70%;
+  height: 70%;
+  max-width: 80%;
+  max-height: 80%;
   object-fit: contain;
   object-position: center;
   transition: transform 0.25s ease;
