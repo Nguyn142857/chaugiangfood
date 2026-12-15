@@ -157,7 +157,7 @@ onUnmounted(() => {
 .footer-product-media {
   position: relative;
   width: 100%;
-  max-width: 1440px;
+  max-width: 1440px;  
   margin: 0 auto;
   aspect-ratio: 16 / 9;
   overflow: hidden;

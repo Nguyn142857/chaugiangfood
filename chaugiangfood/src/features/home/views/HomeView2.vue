@@ -1,19 +1,6 @@
 <script setup lang="ts">
-import { computed, reactive, ref } from 'vue'
+import { computed, onMounted, onUnmounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import product1 from '../../../assets/4.jpg'
-import product2 from '../../../assets/2.jpg'
-import product3 from '../../../assets/3.jpg'
-import product4 from '../../../assets/4.jpg'
-import product5 from '../../../assets/5.png'
-import product6 from '../../../assets/6.jpg'
-import product7 from '../../../assets/7.jpg'
-import product8 from '../../../assets/9.jpg'
-import product9 from '../../../assets/10.jpg'
-import product10 from '../../../assets/11.jpg'
-import product11 from '../../../assets/12.jpg'
-import product12 from '../../../assets/13.jpg'
-import teaCategoryImage from '../../../assets/10.jpg'
 import aboutImage1 from '../../../assets/social image - square/aboutushome1.jpg'
 import aboutImage2 from '../../../assets/social image - square/aboutushome2.jpg'
 import aboutImage3 from '../../../assets/social image - square/aboutushome3.jpg'
@@ -23,66 +10,96 @@ import directorImage from '../../../assets/social image - square/cô Tứ.jpg'
 import SlideBanner from '../components/Slidesbanner.vue'
 
 const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '')
-const { t } = useI18n()
-
-const categories = [
-  'All Products',
-  'Coconut Juice',
-  'Sparkling Juice',
-  'Fruit Juice',
-  'Milk Drink',
-  'Tea Drink',
-  'Aloe Vera Drink',
-  "Bird's Nest Drink",
-  'Kombucha Drink',
-  'Basil Seed Drink',
-  'Coffee Drink',
-  'Energy Drink'
-] as const
-
-type CategoryName = (typeof categories)[number]
-type ProductCategory = Exclude<CategoryName, 'All Products'>
+const { locale, t } = useI18n()
 
 interface CategoryItem {
-  id: string
-  name: ProductCategory
-  image: string
-}
-
-interface ProductItem {
   id: number
   name: string
-  category: ProductCategory
-  image: string
+  nameEn: string | null
+  imageUrl: string | null
+  sortOrder: number | null
 }
 
-const featuredProducts: ProductItem[] = [
-  { id: 1, name: 'Roasted Coconut Milk Drink', category: 'Milk Drink', image: product5 },
-  { id: 5, name: 'Pure Coconut Juice 330ml', category: 'Coconut Juice', image: product1 },
-  { id: 2, name: 'Mango Nectar Juice', category: 'Fruit Juice', image: product2 },
-  { id: 3, name: 'Aloe Vera Original Drink', category: 'Aloe Vera Drink', image: product3 },
-  { id: 4, name: 'Passion Fruit Sparkling', category: 'Sparkling Juice', image: product4 },
-  { id: 6, name: 'Vietnamese Iced Milk Coffee', category: 'Coffee Drink', image: product6 },
-  { id: 7, name: 'Pineapple Tropical Juice', category: 'Fruit Juice', image: product7 },
-  { id: 8, name: 'Lychee Aloe Vera Drink', category: 'Aloe Vera Drink', image: product8 },
-  { id: 9, name: 'Bird’s Nest Beverage', category: "Bird's Nest Drink", image: product9 },
-  { id: 10, name: 'Kombucha Tropical Blend', category: 'Kombucha Drink', image: product10 },
-  { id: 11, name: 'Basil Seed Fruit Drink', category: 'Basil Seed Drink', image: product11 },
-  { id: 12, name: 'Energy Boost Drink', category: 'Energy Drink', image: product12 }
-]
+function isCategoryItem(value: unknown): value is CategoryItem {
+  if (typeof value !== 'object' || value === null) return false
+  return 'id' in value
+    && typeof value.id === 'number'
+    && 'name' in value
+    && typeof value.name === 'string'
+    && 'nameEn' in value
+    && (typeof value.nameEn === 'string' || value.nameEn === null)
+    && 'imageUrl' in value
+    && (typeof value.imageUrl === 'string' || value.imageUrl === null)
+    && 'sortOrder' in value
+    && (typeof value.sortOrder === 'number' || value.sortOrder === null)
+}
 
-const categoryItems = categories.reduce<CategoryItem[]>((items, category) => {
-  if (category === 'All Products') return items
+function resolveCategoryImageUrl(url: string | null) {
+  if (!url?.trim()) return null
+  const imageUrl = url.trim()
+  if (/^https?:\/\//i.test(imageUrl)) return imageUrl
 
-  const image = category === 'Tea Drink'
-    ? teaCategoryImage
-    : featuredProducts.find((product) => product.category === category)?.image
+  const normalizedUrl = imageUrl.startsWith('uploads/') ? `/${imageUrl}` : imageUrl
+  return normalizedUrl.startsWith('/uploads/')
+    ? `${apiBaseUrl}${normalizedUrl}`
+    : normalizedUrl
+}
 
-  if (image) items.push({ id: category, name: category, image })
-  return items
-}, [])
+const categoryItems = ref<CategoryItem[]>([])
+const categoryLoading = ref(false)
+const categoryError = ref('')
+const failedCategoryImageIds = ref<number[]>([])
+let categoryController: AbortController | null = null
 
-categoryItems.push({ id: 'kombucha-extra', name: 'Kombucha Drink', image: product10 })
+async function loadCategoryItems() {
+  categoryController?.abort()
+  const controller = new AbortController()
+  categoryController = controller
+  categoryLoading.value = true
+  categoryError.value = ''
+
+  try {
+    const response = await fetch(`${apiBaseUrl}/api/categories`, { signal: controller.signal })
+    if (!response.ok) {
+      throw new Error(`Không thể tải danh mục sản phẩm (HTTP ${response.status}).`)
+    }
+
+    const result: unknown = await response.json()
+    if (!Array.isArray(result) || !result.every(isCategoryItem)) {
+      throw new Error('Dữ liệu danh mục sản phẩm không hợp lệ.')
+    }
+
+    categoryItems.value = result
+      .sort((first, second) => (first.sortOrder ?? 0) - (second.sortOrder ?? 0))
+      .slice(0, 12)
+      .map((category) => ({
+        ...category,
+        imageUrl: resolveCategoryImageUrl(category.imageUrl)
+      }))
+    failedCategoryImageIds.value = []
+  } catch (requestError) {
+    if (requestError instanceof DOMException && requestError.name === 'AbortError') return
+    categoryError.value = requestError instanceof Error
+      ? requestError.message
+      : 'Đã xảy ra lỗi khi tải danh mục sản phẩm.'
+  } finally {
+    if (categoryController === controller) categoryLoading.value = false
+  }
+}
+
+function handleCategoryImageError(categoryId: number) {
+  if (!failedCategoryImageIds.value.includes(categoryId)) {
+    failedCategoryImageIds.value.push(categoryId)
+  }
+}
+
+onMounted(() => {
+  void loadCategoryItems()
+})
+
+onUnmounted(() => {
+  categoryController?.abort()
+})
 
 const stats = computed(() => [
   { value: '36+', label: t('home.experience') },
@@ -241,16 +258,29 @@ async function handleSubmit() {
           </div>
         </div>
 
-        <div class="category-grid">
-          <article
-            v-for="category in categoryItems"
-            :key="category.id"
-            class="category-card"
-            :class="{ 'category-card--tea': category.name === 'Tea Drink' }"
-          >
-            <img :src="category.image" :alt="category.name" />
+        <p v-if="categoryLoading" class="category-load-state" role="status">
+          Đang tải danh mục sản phẩm...
+        </p>
+        <p v-else-if="categoryError" class="category-load-state category-load-state--error" role="alert">
+          {{ categoryError }}
+          <button type="button" @click="loadCategoryItems">Thử lại</button>
+        </p>
+        <p v-else-if="categoryItems.length === 0" class="category-load-state" role="status">
+          Chưa có danh mục sản phẩm.
+        </p>
+
+        <div v-else class="category-grid">
+          <article v-for="category in categoryItems" :key="category.id" class="category-card">
+            <img
+              v-if="category.imageUrl && !failedCategoryImageIds.includes(category.id)"
+              :src="category.imageUrl"
+              :alt="locale === 'en' && category.nameEn ? category.nameEn : category.name"
+              loading="lazy"
+              @error="handleCategoryImageError(category.id)"
+            />
+            <div v-else class="category-image-placeholder" aria-hidden="true">CG FOOD</div>
             <div class="category-overlay">
-              <h3>{{ category.name }}</h3>
+              <h3>{{ locale === 'en' && category.nameEn ? category.nameEn : category.name }}</h3>
             </div>
           </article>
         </div>
@@ -595,6 +625,28 @@ async function handleSubmit() {
   gap: 22px;
 }
 
+.category-load-state {
+  margin: 0;
+  color: var(--muted);
+  text-align: center;
+}
+
+.category-load-state--error {
+  color: #a52c2c;
+}
+
+.category-load-state button {
+  margin-left: 8px;
+  padding: 4px 10px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
 .category-card {
   position: relative;
   aspect-ratio: 1 / 1;
@@ -617,9 +669,16 @@ async function handleSubmit() {
   transition: transform 0.45s ease;
 }
 
-.category-card--tea img {
-  object-fit: contain;
-  padding: 12px;
+.category-image-placeholder {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  place-items: center;
+  background: linear-gradient(145deg, #f3f8ed, #e1efda);
+  color: var(--green);
+  font-size: 1.1rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
 }
 
 .category-card:hover img {
@@ -674,7 +733,7 @@ async function handleSubmit() {
   display: grid;
   grid-template-columns: minmax(0, 40%) minmax(0, 1fr);
   gap: 56px;
-  align-items: center;
+  align-items: stretch;
 }
 
 .about-gallery {
@@ -685,7 +744,7 @@ async function handleSubmit() {
   gap: 14px;
   align-items: start;
   align-content: start;
-  justify-self: center;
+  justify-self: stretch;
 }
 
 .gallery-col {
