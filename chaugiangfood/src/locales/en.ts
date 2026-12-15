@@ -100,6 +100,28 @@ const en = {
     eyebrow: 'GET IN TOUCH',
     title: 'Contact Us',
     lead: 'Looking for a reliable beverage manufacturer or OEM/ODM private label partner? Contact Chau Giang Food for catalogs, samples and bulk quotations.',
+    banner: {
+      kicker: 'CHAU GIANG FOOD · CONTACT',
+      slidesLabel: 'Banner slides',
+      slide1: {
+        alt: 'Chau Giang Food banner 1',
+        tag: 'CHAU GIANG BEVERAGE',
+        title: 'Chau Giang Food Processing Trade Co., Ltd.',
+        description: 'Trusted beverage manufacturer & OEM/ODM private label partner in Vietnam.'
+      },
+      slide2: {
+        alt: 'Chau Giang Food banner 2',
+        tag: 'GLOBAL QUALITY',
+        title: 'Tropical Vibes in Every Sip',
+        description: 'Delivering quality coconut water, fruit juices, and specialty drinks to global markets.'
+      },
+      slide3: {
+        alt: 'Chau Giang Food banner 3',
+        tag: 'OEM / ODM & EXPORT',
+        title: 'Direct B2B Partnership',
+        description: 'HACCP & ISO 22000 certified production at Tan Phu Trung Industrial Park, Cu Chi.'
+      }
+    },
     export:'Export',
     feedback:'FEEDBACK',
     language:'LANGUAGE',

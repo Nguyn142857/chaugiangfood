@@ -31,32 +31,32 @@ const props = withDefaults(defineProps<Props>(), {
 
 const { t } = useI18n()
 
-const defaultSlides: ContactBannerSlide[] = [
+const defaultSlides = computed<ContactBannerSlide[]>(() => [
   {
     image: BanneImageNews1,
-    alt: 'Chau Giang Food Banner 1',
-    tag: 'CHAU GIANG BEVERAGE',
-    title: 'Chau Giang Food Processing Trade Co., Ltd.',
-    description: 'Trusted beverage manufacturer & OEM/ODM private label partner in Vietnam.'
+    alt: t('contact.banner.slide1.alt'),
+    tag: t('contact.banner.slide1.tag'),
+    title: t('contact.banner.slide1.title'),
+    description: t('contact.banner.slide1.description')
   },
   {
     image: BanneImageNews2,
-    alt: 'Chau Giang Food Banner 2',
-    tag: 'GLOBAL QUALITY',
-    title: 'Tropical Vibes in Every Sip',
-    description: 'Delivering quality coconut water, fruit juices, and specialty drinks to global markets.'
+    alt: t('contact.banner.slide2.alt'),
+    tag: t('contact.banner.slide2.tag'),
+    title: t('contact.banner.slide2.title'),
+    description: t('contact.banner.slide2.description')
   },
   {
     image: BanneImageNews3,
-    alt: 'Chau Giang Food Banner 3',
-    tag: 'OEM / ODM & EXPORT',
-    title: 'Direct B2B Partnership',
-    description: 'HACCP & ISO 22000 certified production at Tan Phu Trung Industrial Park, Cu Chi.'
+    alt: t('contact.banner.slide3.alt'),
+    tag: t('contact.banner.slide3.tag'),
+    title: t('contact.banner.slide3.title'),
+    description: t('contact.banner.slide3.description')
   }
-]
+])
 
 const activeSlides = computed<ContactBannerSlide[]>(() =>
-  props.slides && props.slides.length ? props.slides : defaultSlides
+  props.slides && props.slides.length ? props.slides : defaultSlides.value
 )
 
 const currentIndex = ref(0)
@@ -65,7 +65,7 @@ let timerId: number | null = null
 
 const activeSlide = computed<ContactBannerSlide>(() => {
   const list = activeSlides.value
-  return list[currentIndex.value % list.length] || defaultSlides[0]
+  return list[currentIndex.value % list.length] || defaultSlides.value[0]
 })
 
 function goToSlide(index: number) {
@@ -123,7 +123,7 @@ onUnmounted(() => {
       <div class="news-hero-text">
         <p class="news-kicker">
           <span class="dot"></span>
-          {{ props.kicker || t('contact.banner.kicker', 'CHÂU GIANG FOOD · CONTACT') }}
+          {{ props.kicker || t('contact.banner.kicker') }}
         </p>
         <h1>
           {{ props.heading || activeSlide.title }}
@@ -133,7 +133,12 @@ onUnmounted(() => {
           {{ props.subtitle || activeSlide.description }}
         </p>
 
-        <div v-if="activeSlides.length > 1" class="banner-slide-controls" role="tablist" aria-label="Banner slides">
+        <div
+          v-if="activeSlides.length > 1"
+          class="banner-slide-controls"
+          role="tablist"
+          :aria-label="t('contact.banner.slidesLabel')"
+        >
           <button
             v-for="(slide, index) in activeSlides"
             :key="`ctrl-${index}`"

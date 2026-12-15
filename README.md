@@ -1,65 +1,63 @@
 # Châu Giang Food
 
-Website giới thiệu và quản lý sản phẩm, dịch vụ, tin tức, tuyển dụng và liên hệ của Châu Giang Food.
+Website full-stack giới thiệu doanh nghiệp và sản phẩm Châu Giang Food, đồng thời cung cấp khu vực quản trị nội dung. Repository gồm frontend Vue, backend Spring Boot và các script MySQL để khởi tạo dữ liệu.
 
-## Công nghệ
+## Mục lục
 
-- Frontend: Vue.js 3, TypeScript, Vite
-- Backend: Java 25, Spring Boot 4, Spring Security, JWT
-- Database: MySQL 8.0+
-- Tài liệu API: Swagger/OpenAPI
+- [Tính năng](#tính-năng)
+- [Công nghệ và yêu cầu](#công-nghệ-và-yêu-cầu)
+- [Cấu trúc repository](#cấu-trúc-repository)
+- [Chạy dự án trên Windows](#chạy-dự-án-trên-windows)
+- [Cấu hình môi trường](#cấu-hình-môi-trường)
+- [Các trang và API chính](#các-trang-và-api-chính)
+- [Ngôn ngữ và nội dung](#ngôn-ngữ-và-nội-dung)
+- [Kiểm tra và build](#kiểm-tra-và-build)
+- [Xử lý sự cố](#xử-lý-sự-cố)
+- [Ghi chú khi triển khai](#ghi-chú-khi-triển-khai)
 
-## Cấu trúc dự án
+## Tính năng
 
-```text
-.
-├── chaugiangfood/             # Mã nguồn Vue.js
-│   ├── src/
-│   │   ├── components/
-│   │   │   ├── common/        # Thành phần dùng chung
-│   │   │   └── layout/        # Header, footer, widget
-│   │   ├── features/          # Mã giao diện nhóm theo tính năng
-│   │   │   ├── about/
-│   │   │   ├── admin/        # applications, categories, contacts, news,
-│   │   │   │                 # overview, products, recruitments, shared, views
-│   │   │   ├── certificates/
-│   │   │   ├── contact/
-│   │   │   ├── home/
-│   │   │   ├── news/
-│   │   │   ├── products/
-│   │   │   └── recruitment/
-│   │   ├── router/
-│   │   ├── App.vue
-│   │   └── main.ts
-│   ├── public/
-│   └── package.json
-├── chaugiangfoodbackend/      # Mã nguồn Spring Boot
-│   ├── src/main/java/com/example/chaugiangfoodbackend/
-│   │   ├── module/            # Controller, DTO, service theo tính năng
-│   │   ├── entity/
-│   │   ├── repository/
-│   │   ├── security/
-│   │   └── config/
-│   ├── src/main/resources/
-│   └── pom.xml
-├── database/
-│   ├── chaugiang_food_database.sql
-│   ├── chaugiang_food_database_dulieumau.sql
-│   └── backend.md
-└── README.md
-```
+### Website công khai
 
-## Yêu cầu môi trường
+- Trang chủ, giới thiệu doanh nghiệp, nhà máy, hồ sơ công ty và catalogue.
+- Danh sách sản phẩm, lọc theo danh mục, tìm kiếm và trang chi tiết sản phẩm.
+- Tin tức và sự kiện; trang chi tiết và bài viết đề xuất theo thể loại.
+- Trang chứng nhận, dịch vụ, tuyển dụng và liên hệ.
+- Form gửi yêu cầu liên hệ và form ứng tuyển, có hỗ trợ gửi CV.
+- Giao diện đa ngôn ngữ tiếng Việt, tiếng Anh và tiếng Trung.
 
-Cài đặt và xác nhận các công cụ sau:
+### Khu vực quản trị
 
-- Node.js 20 trở lên và npm
-- JDK 25
-- MySQL 8.0 trở lên
-- Maven không bắt buộc vì dự án có Maven Wrapper
-- Git
+Trang quản trị tại `/admin` dùng để quản lý nội dung và dữ liệu website:
 
-Kiểm tra phiên bản:
+- Tổng quan báo cáo.
+- Sản phẩm và danh mục sản phẩm.
+- Tin tức, sự kiện và danh mục bài viết.
+- Vị trí tuyển dụng và hồ sơ ứng viên.
+- Yêu cầu liên hệ.
+- Tải ảnh nội dung và xem/tải CV ứng viên theo quyền được cấp.
+
+## Công nghệ và yêu cầu
+
+| Thành phần | Công nghệ |
+|---|---|
+| Frontend | Vue 3, TypeScript, Vite 8, Vue Router, Vue I18n |
+| Giao diện | Bootstrap, CSS/Sass |
+| Backend | Java 25, Spring Boot 4.2, Spring MVC, Spring Data JPA |
+| Bảo mật | Spring Security, JWT, BCrypt |
+| Database | MySQL 8.0.19 trở lên |
+| Tài liệu API | Springdoc OpenAPI / Swagger UI |
+
+Cài các công cụ sau trước khi chạy dự án:
+
+- Node.js `^20.19.0` hoặc `>=22.12.0` và npm.
+- JDK 25.
+- MySQL 8.0.19 trở lên.
+- Git.
+
+Backend đã có Maven Wrapper (`mvnw` / `mvnw.cmd`), không bắt buộc cài Maven riêng.
+
+Kiểm tra phiên bản trong PowerShell:
 
 ```powershell
 node --version
@@ -68,243 +66,299 @@ java -version
 mysql --version
 ```
 
-## 1. Tải mã nguồn
-
-```powershell
-git clone https://github.com/Nguyn142857/chaugiangfood.git
-cd chaugiangfood
-```
-
-Nếu máy chưa tải Git LFS cho tệp TIFF dung lượng lớn:
+Một số ảnh TIFF lớn được quản lý bằng Git LFS. Nếu clone về mà các ảnh đó không mở được:
 
 ```powershell
 git lfs install
 git lfs pull
 ```
 
-## 2. Tạo và nạp database
+## Cấu trúc repository
 
-Database mặc định được cấu hình là `chaugiang_food`.
-
-### Cách 1: Chạy bằng MySQL Workbench
-
-1. Mở MySQL Workbench.
-2. Kết nối tới MySQL Server.
-3. Mở `database/chaugiang_food_database.sql`.
-4. Thực thi toàn bộ file để tạo database và cấu trúc bảng.
-5. Mở `database/chaugiang_food_database_dulieumau.sql`.
-6. Thực thi file này để nạp dữ liệu mẫu.
-
-### Cách 2: Chạy bằng MySQL CLI
-
-```powershell
-mysql -u root -p -e "source D:/chaugiangfood/database/chaugiang_food_database.sql"
-mysql -u root -p -e "source D:/chaugiangfood/database/chaugiang_food_database_dulieumau.sql"
+```text
+.
+├── chaugiangfood/                 # Frontend Vue
+│   ├── public/                    # Tài nguyên phục vụ trực tiếp
+│   ├── src/
+│   │   ├── components/
+│   │   │   ├── common/            # Component dùng chung
+│   │   │   └── layout/            # Header, footer, điều hướng
+│   │   ├── features/              # Mã nguồn theo nhóm tính năng
+│   │   │   ├── about/
+│   │   │   ├── admin/
+│   │   │   ├── certificates/
+│   │   │   ├── contact/
+│   │   │   ├── home/
+│   │   │   ├── news/
+│   │   │   ├── products/
+│   │   │   ├── recruitment/
+│   │   │   └── Services/
+│   │   ├── locales/               # Bản dịch vi, en, cn
+│   │   ├── router/                # Định nghĩa các route
+│   │   ├── i18n.ts                # Khởi tạo Vue I18n
+│   │   ├── App.vue
+│   │   └── main.ts
+│   ├── package.json
+│   └── README.md                  # Hướng dẫn riêng cho frontend
+├── chaugiangfoodbackend/          # Backend Spring Boot
+│   ├── src/main/java/com/example/chaugiangfoodbackend/
+│   │   ├── common/
+│   │   ├── config/
+│   │   ├── entity/
+│   │   ├── module/                # admin, auth, product, news, ...
+│   │   ├── repository/
+│   │   └── security/
+│   ├── src/main/resources/
+│   │   └── application.properties
+│   ├── mvnw.cmd
+│   └── pom.xml
+├── database/
+│   ├── chaugiang_food_schema.sql  # Tạo lại schema database
+│   ├── chaugiang_food_seed.sql    # Dữ liệu mẫu
+│   ├── chaugiang_food_reset_dev.sql
+│   └── *.sql                     # Các bản dump theo ngày
+└── README.md
 ```
 
-Thay `D:/chaugiangfood` bằng đường dẫn thực tế của thư mục dự án nếu máy của bạn lưu ở vị trí khác.
+## Chạy dự án trên Windows
 
-> `chaugiang_food_database.sql` chỉ tạo cấu trúc. `chaugiang_food_database_dulieumau.sql` bổ sung dữ liệu mẫu. Với database đã có dữ liệu, chỉ chạy lại khi muốn khởi tạo lại môi trường local.
+Các lệnh bên dưới dùng PowerShell và giả sử bạn đang ở thư mục gốc repository.
 
-## 3. Cấu hình backend
-
-Backend đọc cấu hình qua biến môi trường trong PowerShell.
+### 1. Lấy mã nguồn
 
 ```powershell
-$env:DB_USERNAME="root"
-$env:DB_PASSWORD="mat_khau_mysql_cua_ban"
-$env:JWT_SECRET="chuoi_ngau_nhien_it_nhat_32_byte"
-$env:JWT_EXPIRATION_SECONDS="518400"
-$env:CORS_ALLOWED_ORIGIN="http://localhost:5173"
-$env:UPLOAD_DIR="D:/chaugiangfood/chaugiangfoodbackend/src/main/resources/static/uploads"
-$env:GOOGLE_TRANSLATE_API_KEY="api_key_google_cloud"
+git clone https://github.com/Nguyn142857/chaugiangfood.git
+Set-Location .\chaugiangfood
 ```
 
-Để bật dịch nội dung toàn trang, tạo API key trong Google Cloud, bật Cloud Translation API và cấu hình billing theo yêu cầu của Google. Giới hạn key chỉ dùng Cloud Translation API và giữ key ở backend; không đặt key trong frontend. Nếu chưa cấu hình key, chọn English/中文 sẽ hiện thông báo lỗi dịch.
+### 2. Khởi tạo database local
 
-Tạo JWT secret ngẫu nhiên trong PowerShell:
+1. Khởi động MySQL Server.
+2. Mở MySQL Workbench và kết nối tới server local.
+3. Mở, chạy `database/chaugiang_food_schema.sql`.
+4. Mở, chạy `database/chaugiang_food_seed.sql` để nạp dữ liệu mẫu.
+
+**Cảnh báo:** `chaugiang_food_schema.sql` có lệnh `DROP DATABASE IF EXISTS chaugiang_food` trước khi tạo schema. Chỉ chạy trên database local mới hoặc sau khi đã sao lưu; chạy lại sẽ xóa database hiện tại.
+
+Có thể chạy bằng MySQL CLI. Mở terminal từ thư mục repository:
 
 ```powershell
+mysql -u root -p
+```
+
+Sau khi đăng nhập vào dấu nhắc MySQL, dùng đường dẫn tuyệt đối của repository (đổi `D:/duong-dan/chaugiangfood` cho đúng máy của bạn):
+
+```sql
+SOURCE D:/duong-dan/chaugiangfood/database/chaugiang_food_schema.sql;
+SOURCE D:/duong-dan/chaugiangfood/database/chaugiang_food_seed.sql;
+```
+
+Ghi chú về các file SQL:
+
+- `chaugiang_food_schema.sql`: tạo database và bảng; thao tác phá hủy dữ liệu cũ như cảnh báo ở trên.
+- `chaugiang_food_seed.sql`: dữ liệu mẫu; chạy sau schema.
+- `chaugiang_food_reset_dev.sql`: xóa dữ liệu nghiệp vụ để reset môi trường phát triển. Không chạy trên production.
+- Các file `.sql` có tên kèm ngày là bản dump/snapshot; chỉ dùng khi chủ đích khôi phục bản dữ liệu tương ứng, không chạy cùng quy trình khởi tạo mới.
+
+### 3. Cấu hình và chạy backend
+
+Mở **cửa sổ PowerShell thứ nhất**:
+
+```powershell
+Set-Location .\chaugiangfoodbackend
+
+$env:DB_USERNAME = "root"
+$env:DB_PASSWORD = "mat_khau_MySQL_cua_ban"
+$env:CORS_ALLOWED_ORIGIN = "http://localhost:5173"
+
 $bytes = New-Object byte[] 32
-[Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes)
-$env:JWT_SECRET=[Convert]::ToBase64String($bytes)
-Write-Output $env:JWT_SECRET
-```
+$rng = [Security.Cryptography.RandomNumberGenerator]::Create()
+$rng.GetBytes($bytes)
+$env:JWT_SECRET = [Convert]::ToBase64String($bytes)
+$rng.Dispose()
 
-Các biến này chỉ tồn tại trong cửa sổ PowerShell đang mở. Mỗi khi mở cửa sổ mới, cần đặt lại hoặc cấu hình trong môi trường hệ điều hành.
+$dataRoot = Join-Path $env:LOCALAPPDATA "ChauGiangFood"
+$env:UPLOAD_DIR = Join-Path $dataRoot "uploads"
+$env:APP_CV_STORAGE_DIR = Join-Path $dataRoot "private-cvs"
+New-Item -ItemType Directory -Force -Path $env:UPLOAD_DIR, $env:APP_CV_STORAGE_DIR | Out-Null
 
-Cấu hình database mặc định:
-
-```properties
-spring.datasource.url=jdbc:mysql://localhost:3306/chaugiang_food?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Ho_Chi_Minh&characterEncoding=UTF-8
-spring.datasource.username=${DB_USERNAME:root}
-spring.datasource.password=${DB_PASSWORD}
-```
-
-## 4. Chạy backend
-
-Mở PowerShell từ thư mục gốc dự án:
-
-```powershell
-cd .\chaugiangfoodbackend
 .\mvnw.cmd spring-boot:run
 ```
 
-Hoặc chạy bằng Maven nếu đã cài Maven:
-
-```powershell
-mvn spring-boot:run
-```
-
-Backend mặc định chạy tại:
+Giữ cửa sổ này mở khi sử dụng frontend. Backend mặc định chạy tại:
 
 - API: `http://localhost:8080`
 - Swagger UI: `http://localhost:8080/swagger-ui/index.html`
 - OpenAPI JSON: `http://localhost:8080/v3/api-docs`
 
-Nếu muốn chạy từ thư mục gốc bằng Maven Wrapper:
+Các biến `$env:...` chỉ tồn tại trong cửa sổ PowerShell hiện tại. Nếu mở cửa sổ mới hoặc khởi động lại backend, hãy thiết lập lại biến môi trường.
+
+### 4. Cài đặt và chạy frontend
+
+Mở **cửa sổ PowerShell thứ hai** từ thư mục gốc repository:
 
 ```powershell
-.\chaugiangfoodbackend\mvnw.cmd -f .\chaugiangfoodbackend\pom.xml spring-boot:run
+Set-Location .\chaugiangfood
+npm ci
+npm run dev
 ```
 
-## 5. Chạy frontend
+Mở website tại `http://localhost:5173`.
 
-Mở cửa sổ PowerShell mới tại thư mục gốc:
+Vite đã proxy các request `/api` và `/uploads` tới `http://localhost:8080`, vì vậy cấu hình local mặc định không cần `.env.local`.
 
-```powershell
-cd .\chaugiangfood
-npm install
-```
-
-Tạo file `.env.local` trong thư mục `chaugiangfood`:
+Nếu backend chạy ở địa chỉ khác, tạo `chaugiangfood/.env.local`:
 
 ```text
 VITE_API_BASE_URL=http://localhost:8080
 ```
 
-Sau đó khởi động frontend:
+Sau khi đổi file môi trường Vite, khởi động lại dev server. Khi frontend gọi backend khác origin, cấu hình `CORS_ALLOWED_ORIGIN` trên backend phải khớp chính xác với origin của frontend.
 
-```powershell
-npm run dev
-```
+## Cấu hình môi trường
 
-Mặc định mở tại `http://localhost:5173`.
+| Biến | Dùng ở | Mục đích |
+|---|---|---|
+| `DB_USERNAME` | Backend | Tên user MySQL |
+| `DB_PASSWORD` | Backend | Mật khẩu MySQL |
+| `JWT_SECRET` | Backend | Secret ký JWT; đặt giá trị ngẫu nhiên riêng |
+| `JWT_EXPIRATION_SECONDS` | Backend | Thời hạn token; mặc định hiện tại là `518400` giây |
+| `CORS_ALLOWED_ORIGIN` | Backend | Origin được phép gọi API; local mặc định `http://localhost:5173` |
+| `UPLOAD_DIR` | Backend | Thư mục lưu ảnh upload; ảnh được phục vụ qua `/uploads/**` |
+| `APP_CV_STORAGE_DIR` | Backend | Thư mục riêng tư lưu CV; mặc định ở thư mục temp của hệ điều hành |
+| `GOOGLE_TRANSLATE_API_KEY` | Backend | API key Google Cloud Translation; tùy chọn |
+| `VITE_API_BASE_URL` | Frontend | Base URL API; để trống dùng Vite proxy ở môi trường local |
 
-Nếu chạy backend hoặc frontend ở domain/cổng khác, đổi `VITE_API_BASE_URL` và `CORS_ALLOWED_ORIGIN` cho khớp.
+`application.properties` có giá trị mặc định phục vụ cấu hình phát triển. Hãy tự đặt mật khẩu database và `JWT_SECRET` trong môi trường của bạn; không dùng giá trị mặc định khi triển khai thật. Không đưa API key, mật khẩu hoặc secret vào mã frontend hay commit lên Git. Các biến bắt đầu bằng `VITE_` được đưa vào bundle frontend và không được xem là bí mật.
 
-## 6. Build và kiểm tra
+Nếu không cấu hình `GOOGLE_TRANSLATE_API_KEY`, các tính năng gọi API dịch nội dung bằng Google Cloud Translation sẽ không hoạt động.
 
-Kiểm tra frontend:
+## Các trang và API chính
 
-```powershell
-cd .\chaugiangfood
-npm run build
-npm run preview
-```
+### Đường dẫn frontend
 
-Kiểm tra backend:
+| Đường dẫn | Nội dung |
+|---|---|
+| `/` | Trang chủ |
+| `/about` | Giới thiệu |
+| `/who-we-are` | Chúng tôi là ai |
+| `/our-factory` | Nhà máy |
+| `/company-profile` | Hồ sơ công ty |
+| `/catalog` | Catalogue |
+| `/products` hoặc `/products2` | Danh sách sản phẩm |
+| `/products2/:slug` | Chi tiết sản phẩm |
+| `/certificate` | Chứng nhận |
+| `/service/beverage-products-development` | Phát triển sản phẩm đồ uống |
+| `/service/beverage-packaging-design` | Thiết kế bao bì |
+| `/service/beverage-private-label` | Private label |
+| `/home/blog` | Tin tức và sự kiện |
+| `/home/blog/:category/:slug` | Chi tiết bài viết |
+| `/contact` | Liên hệ |
+| `/recruitment` | Tuyển dụng |
+| `/admin` | Khu vực quản trị |
 
-```powershell
-cd .\chaugiangfoodbackend
-.\mvnw.cmd test
-.\mvnw.cmd package
-```
+### API công khai thường dùng
 
-Sau khi build, backend có thể chạy bằng:
+| Method | Endpoint | Mô tả |
+|---|---|---|
+| `GET` | `/api/products` | Danh sách sản phẩm; hỗ trợ `keyword`, `status`, `featured`, `categoryId`, `page`, `size`, `direction` |
+| `GET` | `/api/products/{id}` | Lấy sản phẩm theo ID |
+| `GET` | `/api/products/slug/{slug}` | Lấy sản phẩm theo slug |
+| `GET` | `/api/categories` | Danh mục sản phẩm đang hoạt động |
+| `GET` | `/api/news?type=NEWS&page=0&size=10` | Danh sách tin tức hoặc sự kiện (`type=EVENT`) |
+| `GET` | `/api/news/{slug}` | Chi tiết bài viết đã xuất bản |
+| `GET` | `/api/services` | Danh sách dịch vụ |
+| `GET` | `/api/recruitments` | Vị trí đang tuyển |
+| `POST` | `/api/contacts` | Gửi yêu cầu liên hệ |
+| `POST` | `/api/recruitments/{id}/applications` | Gửi hồ sơ ứng tuyển; hỗ trợ JSON hoặc multipart có trường `cv` |
+| `POST` | `/api/translations` | Gọi dịch nội dung qua Google Cloud Translation |
+| `POST` | `/api/auth/login` | Đăng nhập và nhận JWT |
 
-```powershell
-java -jar .\target\chaugiangfoodbackend-0.0.1-SNAPSHOT.jar
-```
-
-## 7. API công khai
-
-Backend cho phép truy cập công khai một số API:
-
-- `GET /api/products`
-- `GET /api/products/{id}`
-- `GET /api/products/slug/{slug}`
-- `GET /api/categories`
-- `GET /api/news`
-- `GET /api/news/{slug}`
-- `GET /api/services`
-- `GET /api/recruitments`
-- `POST /api/contacts`
-- `POST /api/recruitments/{id}/applications`
-- `POST /api/translations` (dùng Cloud Translation API; giới hạn kích thước và lưu lượng)
-
-API đăng nhập:
-
-```http
-POST http://localhost:8080/api/auth/login
-Content-Type: application/json
-
-{
-  "email": "dia_chi_email_nguoi_quan_tri",
-  "password": "mat_khau"
-}
-```
-
-Sử dụng JWT trong header cho API cần xác thực:
+Các API quản trị nằm dưới `/api/admin`, bao gồm báo cáo, upload ảnh, quản lý danh mục, tin tức, tuyển dụng, hồ sơ ứng viên và liên hệ. Ngoại trừ các API được cấu hình công khai ở backend, request tới `/api/**` cần JWT với quyền phù hợp. Gửi token theo header:
 
 ```http
 Authorization: Bearer <JWT_TOKEN>
 ```
 
-## 8. Tài khoản quản trị
+Tài liệu Swagger là nguồn tham khảo chính xác cho request/response và các query parameter của từng endpoint. Backend cho phép upload một file tối đa 10 MB và tổng multipart request tối đa 20 MB theo cấu hình hiện tại.
 
-File dữ liệu mẫu có các tài khoản quản trị với các role `SUPER_ADMIN`, `ADMIN` và `EDITOR`.
+## Ngôn ngữ và nội dung
 
-- Không có mật khẩu dạng rõ trong database.
-- Dữ liệu `password_hash` phải được tạo bằng BCrypt trước khi đăng nhập.
-- Khi sử dụng dữ liệu mẫu, cập nhật `password_hash` cho tài khoản cần thiết bằng công cụ BCrypt hoặc tạo tài khoản qua luồng quản trị của hệ thống.
-- Không sử dụng tài khoản mẫu với mật khẩu mặc định trên môi trường production.
+- Các locale hiện có: `vi`, `en`, `cn`.
+- Locale được khởi tạo trong `chaugiangfood/src/i18n.ts`; lựa chọn ngôn ngữ được lưu trong `localStorage` với key `lang`.
+- Thêm hoặc chỉnh nội dung giao diện trong cả ba file `chaugiangfood/src/locales/vi.ts`, `en.ts`, `cn.ts`.
+- Dùng `useI18n()` và `t('...')` trong component thay vì hard-code chữ hiển thị.
+- Nội dung sản phẩm, tin tức và một số dữ liệu khác lấy từ backend; bản dịch locale giao diện không tự dịch nội dung database.
 
-## 9. Xử lý lỗi thường gặp
+## Kiểm tra và build
 
-### `Access denied for user`
+### Frontend
 
-- Kiểm tra `DB_USERNAME` và `DB_PASSWORD`.
-- Kiểm tra tài khoản MySQL đang truy cập được database `chaugiang_food`.
+Chạy tại `chaugiangfood/`:
 
-### `Unknown database 'chaugiang_food'`
+```powershell
+npm run build
+npm run preview
+```
 
-- Chạy lại file `database/chaugiang_food_database.sql`.
+`npm run build` chạy kiểm tra TypeScript bằng `vue-tsc` trước khi build Vite. Dev server dùng `npm run dev`. Các script frontend hiện có không khai báo riêng lệnh lint hoặc test.
 
-### Backend không khởi động do JWT
+### Backend
 
-- Đảm bảo `JWT_SECRET` đã được đặt và có độ dài tối thiểu hợp lệ.
-- Mở lại cửa sổ PowerShell rồi đặt lại toàn bộ biến môi trường.
+Chạy tại `chaugiangfoodbackend/`:
 
-### Frontend không gọi được API
+```powershell
+.\mvnw.cmd test
+.\mvnw.cmd package
+```
 
-- Kiểm tra backend đang chạy tại cổng 8080.
-- Kiểm tra file `chaugiangfood/.env.local`.
-- Kiểm tra `CORS_ALLOWED_ORIGIN=http://localhost:5173`.
+JAR sau khi package nằm trong `target/`. Cần cấu hình database và các biến môi trường cần thiết trước khi chạy ứng dụng.
 
-### Schema database không khớp Entity
+## Xử lý sự cố
 
-- Kiểm tra đã nạp cả hai file SQL.
-- `spring.jpa.hibernate.ddl-auto=validate` không tự tạo hoặc sửa bảng.
-- So sánh thay đổi bằng migration hoặc cập nhật database có chủ đích.
+### Backend báo không kết nối được MySQL
 
-## 10. Trang quản trị
+- Kiểm tra MySQL Server đang chạy và lắng nghe ở cổng `3306`.
+- Kiểm tra `DB_USERNAME`, `DB_PASSWORD` và database `chaugiang_food`.
+- Kiểm tra đã chạy schema trên database local mới.
 
-Khởi động backend và frontend theo các bước trên, sau đó mở:
+### `Unknown database` hoặc lỗi thiếu bảng
 
-- Trang quản trị: `http://localhost:5173/admin`
-- Đăng nhập bằng tài khoản có role `SUPER_ADMIN`, `ADMIN` hoặc `EDITOR` trong database.
+Chạy `chaugiang_food_schema.sql`, sau đó `chaugiang_food_seed.sql`. Lưu ý schema sẽ drop và tạo lại database; không chạy trên dữ liệu cần giữ.
 
-Trang quản trị gồm:
+### Lỗi Hibernate schema validation
 
-- Tổng quan báo cáo sản phẩm, bài viết, vị trí tuyển dụng, hồ sơ và liên hệ; biểu đồ hoạt động 6 tháng.
-- Tạo, sửa, tìm kiếm và lưu trữ sản phẩm/bài viết; quản lý trạng thái tuyển dụng.
-- Xem hồ sơ ứng tuyển, tải CV, cập nhật trạng thái và ghi chú nội bộ.
-- Xem liên hệ khách hàng, cập nhật trạng thái và ghi chú phản hồi.
+Backend đang dùng `spring.jpa.hibernate.ddl-auto=validate`: Hibernate chỉ kiểm tra cấu trúc database, không tự tạo hoặc migrate bảng. Đối chiếu schema SQL với entity thay vì kỳ vọng ứng dụng tự sửa database.
 
-CV ứng viên được lưu riêng tư ngoài thư mục static uploads; chỉ người dùng đã đăng nhập có quyền mới tải được. Mặc định file nằm trong thư mục tạm của hệ điều hành. Có thể đặt biến môi trường `APP_CV_STORAGE_DIR` để chỉ định vị trí lưu trữ khác.
+### Frontend không tải được dữ liệu
+
+- Đảm bảo backend đang chạy tại `http://localhost:8080`.
+- Nếu dùng Vite proxy mặc định, không cần đặt `VITE_API_BASE_URL`.
+- Nếu đặt `VITE_API_BASE_URL`, kiểm tra URL và cấu hình CORS.
+- Mở Swagger UI để kiểm tra endpoint và dữ liệu mẫu.
+
+### Ảnh upload hoặc CV không truy cập được
+
+- Kiểm tra `UPLOAD_DIR` tồn tại và backend có quyền ghi.
+- URL ảnh upload được phục vụ qua `/uploads/...`.
+- CV được lưu riêng trong `APP_CV_STORAGE_DIR` và tải qua API có xác thực; không được public như ảnh.
+
+### Lỗi Java hoặc Maven
+
+Kiểm tra `java -version` trả về JDK 25 và chạy Maven Wrapper từ thư mục `chaugiangfoodbackend`.
+
+## Ghi chú khi triển khai
+
+- Chạy `npm run build` và triển khai nội dung `chaugiangfood/dist/` lên static hosting. Hosting cần hỗ trợ history fallback về `index.html` cho các route Vue Router.
+- `npm run preview` chỉ để kiểm tra bản build local, không thay thế web server production.
+- Đặt `VITE_API_BASE_URL` phù hợp trước khi build frontend; cấu hình backend CORS theo đúng domain frontend.
+- Dùng secret JWT và thông tin database riêng cho production; giới hạn quyền database, bật HTTPS và không commit secrets.
+- Dùng ổ lưu trữ bền vững cho ảnh upload và CV; thiết lập backup database và file.
+- Không sử dụng dữ liệu mẫu hoặc tài khoản seed làm tài khoản production. Tạo/đặt mật khẩu quản trị an toàn và chỉ cấp quyền cần thiết.
 
 ## Tài liệu liên quan
 
-- Cấu hình database chi tiết: [database/backend.md](database/backend.md)
-- Giải thích cấu trúc database: [database/t_i_li_u_gi_i_th_ch_database_ch_u_giang_food.md](database/t_i_li_u_gi_i_th_ch_database_ch_u_giang_food.md)
+- [Hướng dẫn frontend](./chaugiangfood/README.md)
+- [Giải thích schema database](./database/t_i_li_u_gi_i_th_ch_database_ch_u_giang_food.md)
+- [Script schema](./database/chaugiang_food_schema.sql)
+- [Dữ liệu mẫu](./database/chaugiang_food_seed.sql)
