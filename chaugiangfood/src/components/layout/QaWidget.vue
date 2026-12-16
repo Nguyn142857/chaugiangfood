@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import brochure from '../../assets/CG BROCHURE 2026.pdf'
 
 const isOpen = ref(false)
+const isBrochureMenuOpen = ref(false)
 
 const channels = [
   {
@@ -29,11 +31,19 @@ const channels = [
 
 function toggleChannels() {
   isOpen.value = !isOpen.value
+  if (!isOpen.value) {
+    isBrochureMenuOpen.value = false
+  }
+}
+
+function toggleBrochureMenu() {
+  isBrochureMenuOpen.value = !isBrochureMenuOpen.value
 }
 </script>
 
 <template>
   <div class="qa-widget">
+    <!-- 1. Nhóm kênh liên hệ bung ra khi bấm Hỏi đáp -->
     <Transition name="qa-channels-fade">
       <div v-if="isOpen" class="qa-channels" role="menu" aria-label="Kênh liên hệ nhanh">
         <a
@@ -52,19 +62,63 @@ function toggleChannels() {
           </span>
 
           <span class="qa-channel-icon" aria-hidden="true">
-            <!-- Icon Điện thoại -->
             <i v-if="item.type === 'phone'" class="bi bi-telephone-fill" />
-
-            <!-- Icon Zalo -->
             <span v-else-if="item.type === 'zalo'" class="zalo-badge">Zalo</span>
-
-            <!-- Icon Messenger -->
             <i v-else class="bi bi-messenger" />
           </span>
         </a>
       </div>
     </Transition>
 
+    <!-- 2. Icon Brochure riêng + Hỏi chọn Xem trước hoặc Tải xuống -->
+    <div class="qa-brochure-group">
+      <Transition name="qa-channels-fade">
+        <div
+          v-if="isBrochureMenuOpen"
+          class="qa-brochure-popover"
+          role="dialog"
+          aria-label="Tùy chọn Brochure PDF"
+        >
+          <div class="qa-brochure-title">CG Brochure 2026</div>
+          <div class="qa-brochure-actions">
+            <a
+              :href="brochure"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="qa-action-btn is-preview"
+              @click="isBrochureMenuOpen = false"
+            >
+              <i class="bi bi-eye-fill" aria-hidden="true" />
+              <span>Xem trước</span>
+            </a>
+
+            <a
+              :href="brochure"
+              download="CG-BROCHURE-2026.pdf"
+              class="qa-action-btn is-download"
+              @click="isBrochureMenuOpen = false"
+            >
+              <i class="bi bi-download" aria-hidden="true" />
+              <span>Tải xuống</span>
+            </a>
+          </div>
+        </div>
+      </Transition>
+
+      <button
+        type="button"
+        class="qa-brochure-fab"
+        :class="{ 'is-active': isBrochureMenuOpen }"
+        aria-label="Brochure PDF - Xem trước hoặc tải xuống"
+        :aria-expanded="isBrochureMenuOpen"
+        title="Brochure PDF"
+        @click="toggleBrochureMenu"
+      >
+        <i class="bi bi-file-earmark-pdf-fill" aria-hidden="true" />
+      </button>
+    </div>
+
+    <!-- 3. Nút viên nang Hỏi đáp chính -->
     <button
       type="button"
       class="qa-fab-pill"
@@ -96,10 +150,10 @@ function toggleChannels() {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 14px;
+  gap: 12px;
 }
 
-/* Danh sách 3 nút kênh liên hệ */
+/* Danh sách kênh liên hệ */
 .qa-channels {
   display: flex;
   flex-direction: column;
@@ -176,7 +230,96 @@ function toggleChannels() {
   background: linear-gradient(135deg, #00b2ff 0%, #006aff 55%, #a033ff 100%);
 }
 
-/* Nút viên nang chính */
+/* Cụm icon Brochure riêng + Popover lựa chọn */
+.qa-brochure-group {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.qa-brochure-fab {
+  width: 52px;
+  height: 52px;
+  border-radius: 999px;
+  border: 2px solid #ffffff;
+  background: linear-gradient(135deg, #c62828 0%, #e53935 100%);
+  color: #ffffff;
+  font-size: 1.35rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 10px 24px rgba(198, 40, 40, 0.3);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.qa-brochure-fab:hover,
+.qa-brochure-fab.is-active {
+  transform: translateY(-2px) scale(1.05);
+  box-shadow: 0 14px 28px rgba(198, 40, 40, 0.38);
+}
+
+.qa-brochure-popover {
+  position: absolute;
+  right: 62px;
+  bottom: 0;
+  width: 224px;
+  padding: 12px;
+  border-radius: 16px;
+  background: #ffffff;
+  border: 1.5px solid #cde4b4;
+  box-shadow: 0 14px 32px rgba(5, 115, 59, 0.2);
+}
+
+.qa-brochure-title {
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: var(--cg-ink);
+  margin-bottom: 8px;
+}
+
+.qa-brochure-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.qa-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
+}
+
+.qa-action-btn.is-preview {
+  background: var(--cg-green);
+  color: #ffffff;
+}
+
+.qa-action-btn.is-preview:hover {
+  background: var(--cg-green-dark);
+  color: #ffffff;
+}
+
+.qa-action-btn.is-download {
+  background: #f2f8ec;
+  color: var(--cg-green);
+  border: 1px solid #b9dc96;
+}
+
+.qa-action-btn.is-download:hover {
+  background: #e3f2d5;
+  color: var(--cg-green-dark);
+}
+
+/* Nút viên nang Hỏi đáp chính */
 .qa-fab-pill {
   display: inline-flex;
   align-items: center;
@@ -232,6 +375,6 @@ function toggleChannels() {
 .qa-channels-fade-enter-from,
 .qa-channels-fade-leave-to {
   opacity: 0;
-  transform: translateY(12px) scale(0.95);
+  transform: translateY(10px) scale(0.96);
 }
 </style>

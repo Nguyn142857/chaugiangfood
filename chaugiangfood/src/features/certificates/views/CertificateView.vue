@@ -7,7 +7,7 @@ import banner2 from '../../../assets/social image - square/signature mail 2.jpg'
 import banner3 from '../../../assets/social image - square/signature mail 3.jpg'
 import SlideCertificate from '../components/SlideCertificate.vue'
 import CatalogCG from '../../about/components/CatalogCG.vue'
-import ContactBackground from '../../home/components/ContactBackground.vue'
+import ContactBackground from '../../home/components/ContactBackground2.vue'
 import FeaturedProductsSection from '../../products/components/FeaturedProductsSection.vue'
 import ApprovedBYCOSTCOWINMARt from '../components/ApprovedBYCOSTCOWINMARt.vue'
 import { useI18n } from 'vue-i18n'
@@ -16,29 +16,17 @@ const { t } = useI18n()
 
 interface BannerSlide {
   image: string
-  alt: string
-  title: string
-  description: string
 }
 
 const slides: BannerSlide[] = [
   {
-    image: banner1,
-    alt: 'Chau Giang Food Banner 1',
-    title: 'Chau Giang Food Processing Trade Co., Ltd.',
-    description: 'Trusted beverage manufacturer & OEM/ODM private label partner in Vietnam.'
+    image: banner1
   },
   {
-    image: banner2,
-    alt: 'Chau Giang Food Banner 2',
-    title: 'Tropical Vibes in Every Sip',
-    description: 'Delivering quality coconut water, fruit juices, and specialty drinks to global markets.'
+    image: banner2
   },
   {
-    image: banner3,
-    alt: 'Chau Giang Food Banner 3',
-    title: 'News & Events',
-    description: 'Latest updates, exhibitions, and milestones from Chau Giang Beverage.'
+    image: banner3
   }
 ]
 </script>
@@ -57,11 +45,7 @@ const slides: BannerSlide[] = [
       <!-- Danh sách ảnh -->
       <div class="carousel-inner">
         <div v-for="(slide, index) in slides" :key="index" class="carousel-item" :class="{ active: index === 0 }">
-          <img :src="slide.image" class="d-block w-100 cg-carousel-img" :alt="slide.alt" />
-          <div class="carousel-caption d-none d-md-block cg-carousel-caption">
-            <h5>{{ slide.title }}</h5>
-            <p>{{ slide.description }}</p>
-          </div>
+          <img :src="slide.image" class="d-block w-100 cg-carousel-img" />
         </div>
       </div>
 

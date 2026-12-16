@@ -3,7 +3,7 @@ import banner1 from '../../../assets/services/can.png'
 import danhmuc from "../../../assets/services/service4.png"
 import BannerSlide from '../components/ServicesBanners.vue'
 import ArrowSV from '../components/ArrowSV.vue'
-import ContactBackground from '../../home/components/ContactBackground.vue'
+import ContactBackground from '../../home/components/ContactBackground2.vue'
 import { useI18n } from 'vue-i18n'
 
 const { t } = useI18n()

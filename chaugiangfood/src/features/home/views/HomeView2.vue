@@ -1,17 +1,16 @@
 <script setup lang="ts">
-import { computed, reactive, ref } from 'vue'
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import aboutImage1 from '../../../assets/social image - square/aboutushome1.jpg'
 import aboutImage2 from '../../../assets/social image - square/aboutushome2.jpg'
 import aboutImage3 from '../../../assets/social image - square/aboutushome3.jpg'
 import aboutImage4 from '../../../assets/social image - square/aboutushome4.jpg'
-import contactBackground from '../../../assets/social image - square/Artboard 1-100.jpg'
 import directorImage from '../../../assets/social image - square/cô Tứ.jpg'
 import SlideBanner from '../components/Slidesbanner.vue'
 import FeaturedProductsSection from '../../products/components/FeaturedProductsSection.vue'
+import ContactBackground from '../../home/components/ContactBackground.vue'
 
-const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '')
-const { locale, t } = useI18n()
+const { t } = useI18n()
 
 const stats = computed(() => [
   { value: '36+', label: t('home.experience') },
@@ -19,115 +18,6 @@ const stats = computed(() => [
   { value: '50+', label: t('home.markets') },
   { value: '100+', label: t('home.brands') }
 ])
-
-interface ContactForm {
-  fullName: string
-  companyName: string
-  email: string
-  phone: string
-  inquiryType: string
-  message: string
-}
-
-const form = reactive<ContactForm>({
-  fullName: '',
-  companyName: '',
-  email: '',
-  phone: '',
-  inquiryType: 'OEM / ODM Private Label',
-  message: ''
-})
-
-const submitting = ref(false)
-const submitted = ref(false)
-const submissionId = ref<number | null>(null)
-const errorMessage = ref('')
-
-const isValidEmail = (email: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
-
-async function handleSubmit() {
-  errorMessage.value = ''
-  submitted.value = false
-  submissionId.value = null
-
-  if (!form.fullName.trim() || !form.phone.trim() || !form.email.trim() || !form.message.trim()) {
-    errorMessage.value = 'Vui lòng nhập họ tên, số điện thoại, email và nội dung lời nhắn.'
-    return
-  }
-
-  if (!isValidEmail(form.email.trim())) {
-    errorMessage.value = 'Vui lòng nhập địa chỉ email hợp lệ.'
-    return
-  }
-
-  submitting.value = true
-  try {
-    const payload = {
-      fullName: form.fullName.trim(),
-      phone: form.phone.trim(),
-      email: form.email.trim(),
-      subject: form.inquiryType,
-      supportInfo: [
-        form.companyName.trim() ? `Company / Brand: ${form.companyName.trim()}` : '',
-        `Inquiry type: ${form.inquiryType}`,
-        form.message.trim()
-      ]
-        .filter(Boolean)
-        .join('\n\n'),
-      sourcePage: '/'
-    }
-
-    const response = await fetch(`${apiBaseUrl}/api/contacts`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-    })
-
-    if (!response.ok) {
-      const responseText = await response.text()
-      let serverMessage = ''
-      if (responseText) {
-        try {
-          const body = JSON.parse(responseText) as { message?: string; detail?: string }
-          serverMessage = body.message || body.detail || ''
-        } catch {
-          serverMessage = ''
-        }
-      }
-      throw new Error(
-        serverMessage ||
-        (response.status === 400
-          ? 'Thông tin gửi lên chưa hợp lệ. Vui lòng kiểm tra lại các trường bắt buộc.'
-          : `Gửi liên hệ thất bại (HTTP ${response.status}). Vui lòng thử lại sau.`)
-      )
-    }
-
-    const result = (await response.json()) as { id?: number }
-    if (typeof result.id !== 'number' || !Number.isInteger(result.id)) {
-      throw new Error(
-        'Máy chủ chưa xác nhận mã liên hệ. Vui lòng liên hệ trực tiếp với chúng tôi.'
-      )
-    }
-
-    submitted.value = true
-    submissionId.value = result.id
-    form.fullName = ''
-    form.companyName = ''
-    form.email = ''
-    form.phone = ''
-    form.inquiryType = 'OEM / ODM Private Label'
-    form.message = ''
-  } catch (error) {
-    errorMessage.value =
-      error instanceof TypeError
-        ? 'Không thể kết nối đến máy chủ. Vui lòng kiểm tra backend và thử lại.'
-        : error instanceof Error
-          ? error.message
-          : 'Không thể gửi lời nhắn lúc này. Vui lòng thử lại sau.'
-  } finally {
-    submitting.value = false
-  }
-}
 </script>
 
 <template>
@@ -138,7 +28,6 @@ async function handleSubmit() {
       <div class="container">
         <div class="intro-grid">
           <div class="intro-copy">
-
             <h1>{{ t('home.title') }}</h1>
             <!-- <span class="eyebrow">{{ t('home.eyebrow') }}</span>
             <p>
@@ -154,7 +43,6 @@ async function handleSubmit() {
 
             <div class="intro-actions">
               <a href="#featured-products" class="primary-button">{{ t('home.explore') }}</a>
-              <a href="#contact-section" class="text-link">{{ t('home.inquiry') }} <span>→</span></a>
             </div> -->
           </div>
         </div>
@@ -229,82 +117,17 @@ async function handleSubmit() {
     <section class="director-section section-padding">
       <div class="container">
         <div class="video-card">
-          <iframe src="https://www.youtube.com/embed/lYsEiGUrlJY?rel=0" title="Chau Giang Food Company Profile"
+          <iframe
+            src="https://www.youtube.com/embed/lYsEiGUrlJY?rel=0"
+            title="Chau Giang Food Company Profile"
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-            allowfullscreen></iframe>
+            allowfullscreen
+          ></iframe>
         </div>
       </div>
     </section>
 
-    <section id="contact-section" class="contact-section section-padding">
-      <div class="contact-background" :style="{ backgroundImage: `url(${contactBackground})` }"></div>
-      <div class="container contact-container">
-        <div class="contact-copy">
-          <span class="eyebrow light">{{ t('home.work') }}</span>
-          <h2>{{ t('home.idea') }}</h2>
-          <p>
-            {{ t('home.ideaText') }}
-          </p>
-        </div>
-
-        <form class="contact-form" @submit.prevent="handleSubmit" novalidate>
-          <div class="form-row">
-            <label for="home-contact-fullname">
-              <span>{{ t('contact.fullName') }} <strong class="required">*</strong></span>
-              <input id="home-contact-fullname" v-model="form.fullName" type="text" placeholder="Enter your name"
-                maxlength="255" autocomplete="name" required />
-            </label>
-
-            <label for="home-contact-company">
-              <span>{{ t('contact.companyName') }}</span>
-              <input id="home-contact-company" v-model="form.companyName" type="text"
-                placeholder="Enter your company name" />
-            </label>
-          </div>
-
-          <div class="form-row">
-            <label for="home-contact-email">
-              <span>{{ t('contact.email') }} <strong class="required">*</strong></span>
-              <input id="home-contact-email" v-model="form.email" type="email" placeholder="name@company.com"
-                maxlength="190" autocomplete="email" required />
-            </label>
-
-            <label for="home-contact-phone">
-              <span>{{ t('contact.phone') }} <strong class="required">*</strong></span>
-              <input id="home-contact-phone" v-model="form.phone" type="tel" placeholder="+1 234 567 890" maxlength="25"
-                autocomplete="tel" required />
-            </label>
-          </div>
-
-          <label for="home-contact-inquiry">
-            <span>{{ t('contact.inquiryType') }}</span>
-            <select id="home-contact-inquiry" v-model="form.inquiryType">
-              <option value="OEM / ODM Private Label">OEM / ODM Private Label</option>
-              <option value="Wholesale & Bulk Distribution">Wholesale &amp; Bulk Distribution</option>
-              <option value="Product Catalog & Samples">Product Catalog &amp; Samples</option>
-              <option value="Other Inquiry">Other Inquiry</option>
-            </select>
-          </label>
-
-          <label for="home-contact-message">
-            <span>{{ t('contact.message') }} <strong class="required">*</strong></span>
-            <textarea id="home-contact-message" v-model="form.message" rows="5" placeholder="Tell us about your project"
-              required></textarea>
-          </label>
-
-          <p v-if="errorMessage" class="form-feedback error-feedback" role="alert">
-            {{ errorMessage }}
-          </p>
-          <p v-if="submitted" class="form-feedback success-feedback" role="status">
-            {{ t('contact.success', { id: submissionId }) }}
-          </p>
-
-          <button type="submit" :disabled="submitting">
-            {{ submitting ? t('contact.sending') : t('contact.send') }}
-          </button>
-        </form>
-      </div>
-    </section>
+    <ContactBackground />
   </main>
 </template>
 
@@ -333,10 +156,9 @@ async function handleSubmit() {
 .eyebrow {
   display: inline-block;
   font-size: 1.25rem;
-  font-weight: 800;
+  font-weight: 500;
   line-height: 1.5;
   letter-spacing: 0.16em;
-  text-transform: uppercase;
 }
 
 .intro-strip {
@@ -492,6 +314,12 @@ async function handleSubmit() {
   padding-bottom: 24px;
 }
 
+.about-section .eyebrow,
+.about-section .eyebrow.light {
+  color: var(--lime-dark);
+  font-weight: 700;
+}
+
 .director-section.section-padding {
   padding-top: 24px;
   max-width: 1440px;
@@ -499,26 +327,27 @@ async function handleSubmit() {
   margin-inline: auto;
 }
 
+/* Tỷ lệ 3 phần ảnh - 7 phần chữ trên desktop, kéo khung ảnh cao bằng chữ */
 .about-grid {
   display: grid;
-  grid-template-columns: minmax(0, 40%) minmax(0, 1fr);
-  gap: 56px;
+  grid-template-columns: minmax(0, 3.5fr) minmax(0, 6.5fr);
+  gap: 40px;
   align-items: stretch;
 }
 
 .about-gallery {
   width: 100%;
+  height: 100%;
   min-width: 0;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px;
-  align-items: start;
-  align-content: start;
-  justify-self: stretch;
+  align-items: stretch;
 }
 
 .gallery-col {
   width: 100%;
+  height: 100%;
   min-width: 0;
   display: flex;
   flex-direction: column;
@@ -527,49 +356,60 @@ async function handleSubmit() {
 
 .gallery-col img {
   width: 100%;
-  height: auto;
+  min-height: 0;
   display: block;
   border-radius: 18px;
+  border: 1px solid #cce3d3;
   object-fit: cover;
+  box-shadow: 0 14px 32px rgba(5, 115, 59, 0.08);
 }
 
 .ratio-3-4 {
-  aspect-ratio: 3 / 4;
+  flex: 4 1 0%;
 }
 
 .ratio-4-3 {
-  aspect-ratio: 4 / 3;
+  flex: 3 1 0%;
 }
 
 .about-copy {
   height: 100%;
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  justify-content: left;
+  justify-content: center;
   align-items: flex-start;
   text-align: left;
-  padding: clamp(36px, 6vw, 72px) clamp(36px, 6vw, 72px) clamp(36px, 6vw, 72px) 0;
+  padding: clamp(28px, 4vw, 48px);
   border-radius: 28px;
   color: var(--body-copy);
   line-height: 1.5;
+  background: rgba(140, 197, 64, 0.3);
+  border: 1px solid #cce3d3;
+  box-shadow: 0 18px 40px rgba(5, 115, 59, 0.08);
 }
 
 .about-copy h2 {
   margin: 12px 0 20px;
   color: var(--green);
-  font-size: clamp(2.2rem, 4vw, 3.5rem);
+  font-size: clamp(2.2rem, 4vw, 3.1rem);
+  font-weight: 800;
   line-height: 1.2;
   letter-spacing: -0.035em;
 }
 
 .about-copy p {
   width: 100%;
-  max-width: 700px;
-  margin: 0 0 16px;
+  max-width: 820px;
+  margin: 0 0 18px;
   color: var(--body-copy);
-  font-size: 1.08rem;
-  font-weight: 400;
-  line-height: 1.75;
+  font-size: clamp(1.05rem, 1.45vw, 1.4rem);
+  font-weight: 500;
+  line-height: 1.55;
+}
+
+.about-copy p:last-child {
+  margin-bottom: 0;
 }
 
 .feature-list {
@@ -608,7 +448,7 @@ async function handleSubmit() {
 
 .director-card {
   min-height: 620px;
-  margin-top: 12px;
+  margin-top: 24px;
   display: grid;
   grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.75fr);
   gap: 36px;
@@ -644,7 +484,7 @@ async function handleSubmit() {
   width: 100%;
   max-width: 100%;
   margin: 0 0 22px;
-  color: var(--green);
+  color: var(--lime-dark);
   font-family: var(--font-sans);
   font-size: clamp(1rem, 1.25vw, 1.2rem);
   font-style: italic;
@@ -675,6 +515,7 @@ async function handleSubmit() {
   min-height: 440px;
   overflow: hidden;
   border-radius: 28px;
+  border: 1px solid #cce3d3;
   box-shadow: 0 18px 40px rgba(5, 115, 59, 0.12);
 }
 
@@ -684,80 +525,6 @@ async function handleSubmit() {
   object-fit: cover;
   object-position: center top;
   display: block;
-}
-
-.contact-section {
-  position: relative;
-  overflow: hidden;
-  min-height: 1260px;
-  display: flex;
-  align-items: flex-start;
-  padding-top: 48px;
-  padding-bottom: 96px;
-  background: transparent;
-  border-radius: 40px;
-}
-
-.contact-background {
-  position: absolute;
-  inset: 0;
-  background-position: center;
-  background-size: cover;
-  background-repeat: no-repeat;
-  opacity: 1;
-}
-
-.contact-container {
-  position: relative;
-  z-index: 1;
-  width: 100%;
-  display: grid;
-  grid-template-columns: minmax(280px, 0.75fr) minmax(440px, 1fr);
-  gap: 72px;
-  align-items: start;
-}
-
-.contact-copy {
-  padding-top: 96px;
-  color: #ffffff;
-  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.45);
-}
-
-.contact-copy h2 {
-  margin: 12px 0 20px;
-  color: #ffffff;
-  font-size: clamp(2.4rem, 5vw, 4.8rem);
-  font-weight: 800;
-  line-height: 1.12;
-  letter-spacing: -0.035em;
-}
-
-.contact-copy p {
-  color: #ffffff;
-  font-size: 1.08rem;
-  line-height: 1.75;
-}
-
-.contact-form {
-  display: grid;
-  gap: 18px;
-  padding: clamp(24px, 4vw, 42px);
-  border-radius: 24px;
-}
-
-.form-row {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px;
-}
-
-.contact-form label {
-  display: grid;
-  gap: 8px;
-  color: #ffffff;
-  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.65);
-  font-size: 0.85rem;
-  font-weight: 800;
 }
 
 .founder-quote-section {
@@ -782,7 +549,7 @@ async function handleSubmit() {
   margin: 0;
   padding: 0;
   border: 0;
-  color: #05733b;
+  color: #8CC540;
   font-family: 'Fz Poppins', sans-serif;
   font-size: 36px;
   font-style: italic;
@@ -805,77 +572,6 @@ async function handleSubmit() {
   line-height: 1;
 }
 
-.required {
-  color: #ff8a7a;
-}
-
-.contact-form input,
-.contact-form select,
-.contact-form textarea {
-  width: 100%;
-  padding: 13px 14px;
-  border: 1px solid #cad8cb;
-  border-radius: 10px;
-  outline: none;
-  background: #ffffff;
-  color: var(--ink);
-  font: inherit;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-.contact-form input:focus,
-.contact-form select:focus,
-.contact-form textarea:focus {
-  border-color: var(--green);
-  box-shadow: 0 0 0 3px rgba(5, 115, 59, 0.14);
-}
-
-.contact-form textarea {
-  resize: vertical;
-  min-height: 120px;
-}
-
-.contact-form button {
-  padding: 14px 22px;
-  border: 0;
-  border-radius: 999px;
-  color: #ffffff;
-  background: var(--green);
-  font-weight: 800;
-  cursor: pointer;
-  transition: background-color 0.2s ease, transform 0.2s ease;
-}
-
-.contact-form button:hover:not(:disabled) {
-  background: #045d31;
-  transform: translateY(-1px);
-}
-
-.contact-form button:disabled {
-  opacity: 0.7;
-  cursor: not-allowed;
-}
-
-.form-feedback {
-  margin: 0;
-  padding: 12px 14px;
-  border-radius: 10px;
-  font-size: 0.88rem;
-  font-weight: 700;
-}
-
-.error-feedback {
-  color: #8e1c1c;
-  background: rgba(254, 233, 233, 0.96);
-  border: 1px solid #f2c7c2;
-}
-
-.success-feedback {
-  color: #155c30;
-  background: rgba(229, 246, 233, 0.96);
-  border: 1px solid #c7e2be;
-}
-
 @media (max-width: 991.98px) {
   .section-padding {
     padding: 72px 0;
@@ -883,14 +579,27 @@ async function handleSubmit() {
 
   .section-heading,
   .about-grid,
-  .director-card,
-  .contact-container {
+  .director-card {
     grid-template-columns: 1fr;
   }
 
-  .about-grid,
-  .contact-container {
+  .about-grid {
     gap: 40px;
+  }
+
+  .about-gallery,
+  .gallery-col {
+    height: auto;
+  }
+
+  .ratio-3-4 {
+    flex: none;
+    aspect-ratio: 3 / 4;
+  }
+
+  .ratio-4-3 {
+    flex: none;
+    aspect-ratio: 4 / 3;
   }
 
   .about-copy {
@@ -922,13 +631,8 @@ async function handleSubmit() {
     aspect-ratio: 3 / 4;
   }
 
-  .stats-grid,
-  .form-row {
+  .stats-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .contact-copy {
-    padding-top: 0;
   }
 }
 
@@ -945,8 +649,7 @@ async function handleSubmit() {
     padding: 24px 0;
   }
 
-  .stats-grid,
-  .form-row {
+  .stats-grid {
     grid-template-columns: 1fr;
   }
 
@@ -960,6 +663,7 @@ async function handleSubmit() {
     aspect-ratio: 4 / 3;
   }
 
+  .about-copy,
   .director-copy {
     padding: 24px 20px;
     border-radius: 20px;

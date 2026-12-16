@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import banner1 from '../../../assets/services/service4.png'
 import ServicesBanners from '../components/ServicesBanners.vue';
-import ContactBackground from '../../home/components/ContactBackground.vue';
+import ContactBackground from '../../home/components/ContactBackground2.vue';
 import { useI18n } from 'vue-i18n'
 
 const { t } = useI18n()
@@ -18,11 +18,11 @@ const { t } = useI18n()
           <div class="text-center">
             <h1 class="cg-service-title mb-3 is-active">
               <span class="cg-service-title-text">{{ t('services.development') }}</span>
-              <svg class="brush-stroke" viewBox="0 0 240 16" preserveAspectRatio="none" aria-hidden="true">
+              <!-- <svg class="brush-stroke" viewBox="0 0 240 16" preserveAspectRatio="none" aria-hidden="true">
                 <path
                   d="M3 10.5C68 4.2 152 3.8 237 9.2C239 9.4 239 12.6 236 12.9C151 9.5 69 10.4 4 14.3C1 14.5 1 10.7 3 10.5Z"
                   fill="currentColor" />
-              </svg>
+              </svg> -->
             </h1>
           </div>
 

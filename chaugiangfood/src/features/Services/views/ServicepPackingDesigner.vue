@@ -2,7 +2,7 @@
 import banner1 from '../../../assets/services/can.png'
 import designGuidelineImage from '../../../../public/public/images/services/service2.png'
 import BannerSlide from '../components/ServicesBanners.vue'
-import ContactBackground from '../../home/components/ContactBackground.vue'
+import ContactBackground from '../../home/components/ContactBackground2.vue'
 import { useI18n } from 'vue-i18n'
 
 const { t } = useI18n()
@@ -146,6 +146,8 @@ const packagingTips: DesignTip[] = [
                 </div>
               </div>
             </div>
+            <div class="cg-service-text mt-4 tip6text">
+            {{ t('services.tip6Text') }}</div>
           </div>
 
           <!-- Cột phải: Hình ảnh minh họa -->
@@ -279,22 +281,21 @@ const packagingTips: DesignTip[] = [
 }
 
 .cg-pillar-item {
-  border: 1px solid #dcead6;
+  /* border: 1px solid #dcead6; */
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .cg-pillar-item:hover {
   transform: translateY(-3px);
-  box-shadow: 0 8px 20px rgba(5, 115, 59, 0.08);
+  /* box-shadow: 0 8px 20px rgba(5, 115, 59, 0.08); */
 }
 
 .cg-pillar-num {
   display: inline-block;
   font-size: 0.85rem;
   font-weight: 800;
-  color: #ffffff;
-  background: linear-gradient(135deg, #05733b 0%, #8cc540 100%);
-  padding: 4px 10px;
+  /* background: linear-gradient(135deg, #05733b 0%, #8cc540 100%);
+  padding: 4px 10px; */
   border-radius: 6px;
 }
 
@@ -317,5 +318,11 @@ const packagingTips: DesignTip[] = [
   border: 1px solid #dcead6;
   background-color: #ffffff;
   box-shadow: 0 12px 28px rgba(5, 115, 59, 0.1);
+}
+.tip6text {
+  color: #05733b;
+  font-size: 1rem;
+  line-height: 1.7;
+  font-weight: 600;
 }
 </style>

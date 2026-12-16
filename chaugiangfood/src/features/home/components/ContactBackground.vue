@@ -195,10 +195,10 @@ async function handleSubmit() {
           <label for="contact-inquiry">
             <span>{{ t('contact.inquiryType') }}</span>
             <select id="contact-inquiry" v-model="form.inquiryType">
-              <option value="OEM / ODM Private Label">OEM / ODM Private Label</option>
-              <option value="Wholesale & Bulk Distribution">Wholesale &amp; Bulk Distribution</option>
-              <option value="Product Catalog & Samples">Product Catalog &amp; Samples</option>
-              <option value="Other Inquiry">Other Inquiry</option>
+              <option value="OEM / ODM Private Label">{{ t('contact.inquiryOptions.privateLabel') }}</option>
+              <option value="Wholesale & Bulk Distribution">{{ t('contact.inquiryOptions.wholesale') }}</option>
+              <option value="Product Catalog & Samples">{{ t('contact.inquiryOptions.catalog') }}</option>
+              <option value="Other Inquiry">{{ t('contact.inquiryOptions.other') }}</option>
             </select>
           </label>
 

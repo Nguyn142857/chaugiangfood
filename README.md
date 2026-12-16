@@ -373,9 +373,10 @@ Kiểm tra `java -version` trả về JDK 25 và chạy Maven Wrapper từ thư 
 
 ## Tài liệu liên quan
 
+- [Cấu hình database chi tiết](database/backend.md)
+- [Giải thích cấu trúc database](database/t_i_li_u_gi_i_th_ch_database_ch_u_giang_food.md)
 - [Hướng dẫn frontend](./chaugiangfood/README.md)
-- [Giải thích schema database](./database/t_i_li_u_gi_i_th_ch_database_ch_u_giang_food.md)
-- [Script schema](./database/chaugiang_food_schema.sql)
-- [Dữ liệu mẫu](./database/chaugiang_food_seed.sql)
-
--Số Liên hệ của dev chính dự án (0347454707) gặp trực tiếp nếu muốn
+- [Script schema](./database/chau_giang_food_schema.sql)
+- [Dữ liệu mẫu](./database/chau_giang_food_seed.sql)
+- [Dữ liệu mẫu 2](./database/chau_giang_food_20261215_2.sql)
+- Số liên hệ của dev chính dự án: 0347454707 (gặp trực tiếp nếu muốn)

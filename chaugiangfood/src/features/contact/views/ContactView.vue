@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { reactive, ref } from 'vue'
+import { computed, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import ContactBackground from '../components/Contactbanner.vue'
 const { t } = useI18n()
@@ -14,12 +14,12 @@ interface InquiryOption {
     icon: 'factory' | 'truck' | 'catalog' | 'chat'
 }
 
-const inquiryOptions: InquiryOption[] = [
-    { value: 'OEM / ODM Private Label', label: 'OEM / ODM Private Label', icon: 'factory' },
-    { value: 'Product Catalog & Samples', label: 'Product Catalog & Samples', icon: 'catalog' },
-    { value: 'Wholesale & Bulk Distribution', label: 'Wholesale & Bulk Distribution', icon: 'truck' },
-    { value: 'Other Inquiry', label: 'Other Inquiry', icon: 'chat' }
-]
+const inquiryOptions = computed<InquiryOption[]>(() => [
+    { value: 'OEM / ODM Private Label', label: t('contact.inquiryOptions.privateLabel'), icon: 'factory' },
+    { value: 'Product Catalog & Samples', label: t('contact.inquiryOptions.catalog'), icon: 'catalog' },
+    { value: 'Wholesale & Bulk Distribution', label: t('contact.inquiryOptions.wholesale'), icon: 'truck' },
+    { value: 'Other Inquiry', label: t('contact.inquiryOptions.other'), icon: 'chat' }
+])
 
 interface ContactForm {
     fullName: string
@@ -35,7 +35,7 @@ const form = reactive<ContactForm>({
     companyName: '',
     email: '',
     phone: '',
-    inquiryType: inquiryOptions[0].value,
+    inquiryType: inquiryOptions.value[0].value,
     message: ''
 })
 
@@ -110,7 +110,7 @@ async function handleSubmit() {
         form.companyName = ''
         form.email = ''
         form.phone = ''
-        form.inquiryType = inquiryOptions[0].value
+        form.inquiryType = inquiryOptions.value[0].value
         form.message = ''
     } catch (error) {
         errorMessage.value = error instanceof TypeError
@@ -348,8 +348,7 @@ async function handleSubmit() {
                                 <div class="info-body">
                                     <strong>{{ t('contact.factory') }}</strong>
                                     <a href="https://maps.app.goo.gl/G2pHNDFjTDsPnRrZ7" target="_blank" rel="noopener">
-                                        Factory Block 1, Lot C1-1/X6-X7, Road D4,<br />
-                                        Tan Phu Trung Industrial Park, Cu Chi, HCMC, Vietnam
+                                        {{ t('contact.locate') }}
                                     </a>
                                 </div>
                             </li>
