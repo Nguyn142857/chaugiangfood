@@ -82,9 +82,9 @@ async function handleSubmit() {
       }
       throw new Error(
         serverMessage ||
-          (response.status === 400
-            ? 'Thông tin gửi lên chưa hợp lệ. Vui lòng kiểm tra lại các trường bắt buộc.'
-            : `Gửi liên hệ thất bại (HTTP ${response.status}). Vui lòng thử lại sau.`)
+        (response.status === 400
+          ? 'Thông tin gửi lên chưa hợp lệ. Vui lòng kiểm tra lại các trường bắt buộc.'
+          : `Gửi liên hệ thất bại (HTTP ${response.status}). Vui lòng thử lại sau.`)
       )
     }
 
@@ -142,53 +142,28 @@ async function handleSubmit() {
           <div class="form-row">
             <label for="contact-fullname">
               <span>{{ t('contact.fullName') }} <strong class="required">*</strong></span>
-              <input
-                id="contact-fullname"
-                v-model="form.fullName"
-                type="text"
-                placeholder="Enter your name"
-                maxlength="255"
-                autocomplete="name"
-                required
-              />
+              <input id="contact-fullname" v-model="form.fullName" type="text"
+                :placeholder="t('contact.fullnameplaceholder')" maxlength="255" autocomplete="name" required />
             </label>
 
             <label for="contact-company">
               <span>{{ t('contact.companyName') }}</span>
-              <input
-                id="contact-company"
-                v-model="form.companyName"
-                type="text"
-                placeholder="Enter your company name"
-              />
+              <input id="contact-company" v-model="form.companyName" type="text"
+                :placeholder="t('contact.companyNameplaceholder')" />
             </label>
           </div>
 
           <div class="form-row">
             <label for="contact-email">
               <span>{{ t('contact.email') }} <strong class="required">*</strong></span>
-              <input
-                id="contact-email"
-                v-model="form.email"
-                type="email"
-                placeholder="name@company.com"
-                maxlength="190"
-                autocomplete="email"
-                required
-              />
+              <input id="contact-email" v-model="form.email" type="email" :placeholder="t('contact.emailplaceholder')"
+                maxlength="190" autocomplete="email" required />
             </label>
 
             <label for="contact-phone">
               <span>{{ t('contact.phone') }} <strong class="required">*</strong></span>
-              <input
-                id="contact-phone"
-                v-model="form.phone"
-                type="tel"
-                placeholder="+1 234 567 890"
-                maxlength="25"
-                autocomplete="tel"
-                required
-              />
+              <input id="contact-phone" v-model="form.phone" type="tel" :placeholder="t('contact.phoneplaceholder')"
+                maxlength="25" autocomplete="tel" required />
             </label>
           </div>
 
@@ -204,13 +179,8 @@ async function handleSubmit() {
 
           <label for="contact-message">
             <span>{{ t('contact.message') }} <strong class="required">*</strong></span>
-            <textarea
-              id="contact-message"
-              v-model="form.message"
-              rows="5"
-              placeholder="Tell us about your project"
-              required
-            ></textarea>
+            <textarea id="contact-message" v-model="form.message" rows="5"
+              :placeholder="t('contact.messageplaceholder')" required></textarea>
           </label>
 
           <p v-if="errorMessage" class="form-feedback error-feedback" role="alert">
@@ -545,6 +515,7 @@ async function handleSubmit() {
 }
 
 @media (max-width: 991.98px) {
+
   .contact-container,
   .contact-details-grid {
     grid-template-columns: 1fr;

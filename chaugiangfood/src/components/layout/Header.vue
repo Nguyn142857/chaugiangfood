@@ -345,9 +345,26 @@ onUnmounted(() => {
     box-shadow 0.25s ease;
 }
 
-.custom-navbar.is-scrolled {
-  min-height: 78px;
+/* Thu nhỏ thanh navbar và padding dọc khi scroll */
+.custom-navbar.py-3.is-scrolled {
+  padding-top: 0.35rem !important;
+  padding-bottom: 0.35rem !important;
+  min-height: 68px;
   box-shadow: 0 8px 26px rgba(21, 67, 38, 0.12);
+}
+
+.custom-navbar.is-scrolled .cg-header-inner {
+  min-height: 68px;
+}
+
+.custom-navbar.is-scrolled .cg-brand-logo {
+  height: 54px;
+}
+
+.custom-navbar.is-scrolled .cg-search-button {
+  width: 34px;
+  height: 34px;
+  font-size: 1.05rem;
 }
 
 :global(#app > .custom-navbar) {

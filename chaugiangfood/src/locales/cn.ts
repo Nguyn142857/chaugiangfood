@@ -144,6 +144,10 @@ const cn = {
         hotline: '热线 / WhatsApp',
         success: '提交成功。您的联系编号是 #{id}，销售团队将尽快联系您。'
       },
+      step6: {
+        subtitle: '我们的生产方式：',
+        title6: '6 步打造优质饮品'
+      },
       footer: {
         description: '越南可信赖的饮料制造商及 OEM/ODM 合作伙伴，为全球市场提供优质饮品。',
         contact: '联系信息',

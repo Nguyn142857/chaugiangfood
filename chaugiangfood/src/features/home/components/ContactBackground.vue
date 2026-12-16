@@ -146,7 +146,7 @@ async function handleSubmit() {
                 id="contact-fullname"
                 v-model="form.fullName"
                 type="text"
-                placeholder="Enter your name"
+                :placeholder="t('contact.fullnameplaceholder')"
                 maxlength="255"
                 autocomplete="name"
                 required
@@ -159,7 +159,7 @@ async function handleSubmit() {
                 id="contact-company"
                 v-model="form.companyName"
                 type="text"
-                placeholder="Enter your company name"
+                :placeholder="t('contact.companyNameplaceholder')"
               />
             </label>
           </div>
@@ -171,7 +171,7 @@ async function handleSubmit() {
                 id="contact-email"
                 v-model="form.email"
                 type="email"
-                placeholder="name@company.com"
+                :placeholder="t('contact.emailplaceholder')"
                 maxlength="190"
                 autocomplete="email"
                 required
@@ -184,7 +184,7 @@ async function handleSubmit() {
                 id="contact-phone"
                 v-model="form.phone"
                 type="tel"
-                placeholder="+1 234 567 890"
+                :placeholder="t('contact.phoneplaceholder')"
                 maxlength="25"
                 autocomplete="tel"
                 required
@@ -208,7 +208,7 @@ async function handleSubmit() {
               id="contact-message"
               v-model="form.message"
               rows="5"
-              placeholder="Tell us about your project"
+              :placeholder="t('contact.messageplaceholder')"
               required
             ></textarea>
           </label>

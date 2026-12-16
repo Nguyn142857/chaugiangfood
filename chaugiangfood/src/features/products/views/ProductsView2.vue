@@ -64,20 +64,6 @@ function resolveThumbnailUrl(url: string | null) {
     : normalizedUrl
 }
 
-function primaryCategory(product: Product) {
-  return product.categories?.find((category) => category.isPrimary) || product.categories?.[0]
-}
-
-function categoryName(category: ProductCategory | undefined) {
-  if (!category) return ''
-  const categoryData = categories.value.find((item) => item.id === category.categoryId)
-  if (locale.value === 'en') {
-    return categoryData?.nameEn || category.categoryNameEn || category.categoryName || ''
-  }
-  return categoryData?.name
-    || category.categoryName
-    || ''
-}
 
 function productName(product: Product) {
   return locale.value === 'en' && product.nameEn ? product.nameEn : product.name

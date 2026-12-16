@@ -58,7 +58,7 @@ const steps = computed<StepItem[]>(() =>
         <!-- Cột phải: Hình ảnh sơ đồ quy trình -->
         <div class="col-12 col-xl-7">
           <div class="steps-img-box">
-            <img :src="Steps6" :alt="`${t('step6.subtitle')} ${t('step6.title')}`" class="steps-image" />
+            <img :src="Steps6" :alt="`${t('step6.subtitle')} ${t('step6.title6')}`" class="steps-image" />
           </div>
         </div>
       </div>

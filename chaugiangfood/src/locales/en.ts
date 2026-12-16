@@ -157,9 +157,13 @@ const en = {
     formTitle: 'Send Us a Message',
     formSubtitle: 'Tell us about your target market, packaging format or estimated order volume.',
     fullName: 'Full Name',
+    fullnameplaceholder:'Enter your full name',
     companyName: 'Company / Brand Name',
+    companyNameplaceholder:'Enter your company / brand name',
     email: 'Email Address',
+    emailplaceholder:'Enter your email address',
     phone: 'Phone / WhatsApp',
+    phoneplaceholder:'Enter your phone / WhatsApp number',
     inquiryType: 'Inquiry Type',
     inquiryOptions: {
       privateLabel: 'OEM / ODM Private Label',
@@ -168,6 +172,7 @@ const en = {
       other: 'Other Inquiry'
     },
     message: 'Message',
+    messageplaceholder:'Tell us about your project',
     send: 'Send Inquiry',
     sending: 'Sending...',
     direct: 'Direct Contact',
@@ -193,14 +198,14 @@ const en = {
     badge: 'OEM / ODM Beverage Manufacturer in Vietnam'
   },
   step6: {
-    subtitle: "How We Make It:",
-    title6: "6 Steps to Quality Beverage",
-    stepNumber1: "Raw Material Inspection: Ingredients and packaging are checked on arrival so only approved materials enter production.",
-    stepNumber2: "Formulation and Mixing: Ingredients are blended precisely to the agreed recipe for consistent taste and quality.",
-    stepNumber3: "Filling and Packaging: Beverages are filled into containers and sealed to ensure freshness and safety.",
-    stepNumber4: "Quality Control: Rigorous testing and inspection processes ensure each product meets our high standards.",
-    stepNumber5: "Storage and Distribution: Finished products are stored in optimal conditions and shipped to customers efficiently.",
-    stepNumber6: "Customer Support: We provide ongoing support and service to our partners, ensuring satisfaction and long-term collaboration."
+    subtitle: 'How We Make It:',
+    title6: '6 Steps to Quality Beverage',
+    stepNumber1: 'Raw Material Inspection: Ingredients and packaging are checked on arrival so only approved materials enter production.',
+    stepNumber2: 'Formulation and Mixing: Ingredients are blended precisely to the agreed recipe for consistent taste and quality.',
+    stepNumber3: 'Filling and Packaging: Beverages are filled into containers and sealed to ensure freshness and safety.',
+    stepNumber4: 'Quality Control: Rigorous testing and inspection processes ensure each product meets our high standards.',
+    stepNumber5: 'Storage and Distribution: Finished products are stored in optimal conditions and shipped to customers efficiently.',
+    stepNumber6: 'Customer Support: We provide ongoing support and service to our partners, ensuring satisfaction and long-term collaboration.'
   },
   home: {
     highlights: 'Company highlights',
@@ -231,7 +236,7 @@ const en = {
     idea: 'Have a beverage idea?',
     ideaText: 'Tell us what you need and our team will help you explore the right formula, packaging and production solution.',
     locate: 'Factory 1, Lot C1-1/X1, Road D4, Tan Phu Trung Industrial Park, Cu Chi District, Ho Chi Minh City 74000, Viet Nam',
-    locate2: 'Lot A5-6, D2 Street, Area A5, National Highway 22, Tan Phu Trung Commune, Cu Chi District, Ho Chi Minh City, Vietnam',
+    locate2: 'Lot A5-6, D2 Street, Area A5, National Highway 22, Tan Phu Trung Commune, Cu Chi District, Ho Chi Minh City, Vietnam'
   },
   about: {
     title: 'Chau Giang Food Processing Trade Co., Ltd.',

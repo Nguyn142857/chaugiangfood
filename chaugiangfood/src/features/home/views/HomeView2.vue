@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import aboutImage1 from '../../../assets/social image - square/aboutushome1.jpg'
 import aboutImage2 from '../../../assets/social image - square/aboutushome2.jpg'
@@ -12,12 +11,6 @@ import ContactBackground from '../../home/components/ContactBackground.vue'
 
 const { t } = useI18n()
 
-const stats = computed(() => [
-  { value: '36+', label: t('home.experience') },
-  { value: '4+', label: t('home.factories') },
-  { value: '50+', label: t('home.markets') },
-  { value: '100+', label: t('home.brands') }
-])
 </script>
 
 <template>
@@ -67,7 +60,7 @@ const stats = computed(() => [
           </div>
 
           <div class="about-copy">
-            <span class="eyebrow light">{{ t('home.about') }}</span>
+            <span class="eyebrow light" style="color: #5a635e;">{{ t('home.about') }}</span>
             <h2>{{ t('home.companyname') }}</h2>
             <p>
               {{ t('home.aboutP1') }}

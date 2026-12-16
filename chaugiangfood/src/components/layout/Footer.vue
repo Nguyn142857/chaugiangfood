@@ -126,11 +126,11 @@ const { t } = useI18n()
 
       <nav class="cg-quick-links-box position-relative z-1" aria-label="Footer navigation">
         <ul class="cg-quick-links-list list-unstyled d-flex flex-wrap mb-0">
-          <li><router-link class="cg-nav-link" to="/#">{{ t('nav.home') }}</router-link></li>
-          <li><router-link class="cg-nav-link" to="/#">{{ t('nav.about') }}</router-link></li>
-          <li><router-link class="cg-nav-link" to="/#">{{ t('nav.products') }}</router-link></li>
+          <li><router-link class="cg-nav-link" to="/">{{ t('nav.home') }}</router-link></li>
+          <li><router-link class="cg-nav-link" to="/about">{{ t('nav.about') }}</router-link></li>
+          <li><router-link class="cg-nav-link" to="/products">{{ t('nav.products') }}</router-link></li>
           <!-- <li><router-link class="cg-nav-link" to="/certificate">{{ t('nav.certificate') }}</router-link></li> -->
-          <li><router-link class="cg-nav-link" to="/#">{{ t('nav.contact') }}</router-link></li>
+          <li><router-link class="cg-nav-link" to="/contact">{{ t('nav.contact') }}</router-link></li>
         </ul>
       </nav>
     </div>

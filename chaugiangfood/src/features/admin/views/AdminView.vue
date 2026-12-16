@@ -81,6 +81,7 @@ const loading = ref(false)
 const errorMessage = ref('')
 const successMessage = ref('')
 const activeSection = ref<Section>('overview')
+const sidebarCollapsed = ref(localStorage.getItem('cgf-admin-sidebar-collapsed') === 'true')
 const currentPage = ref(0)
 const totalPages = ref(0)
 const totalElements = ref(0)
@@ -105,6 +106,26 @@ const sectionLabels: Record<Section, string> = {
   recruitments: 'Tuyển dụng',
   applications: 'Hồ sơ ứng tuyển',
   contacts: 'Phản hồi khách hàng'
+}
+const sectionIcons: Record<Section, string> = {
+  overview: '⌂',
+  products: '◆',
+  'product-categories': '▦',
+  news: '▤',
+  'news-categories': '≡',
+  recruitments: '♢',
+  applications: '♙',
+  contacts: '◌'
+}
+const sectionDescriptions: Record<Section, string> = {
+  overview: 'Theo dõi hiệu suất và hoạt động mới nhất',
+  products: 'Quản lý danh mục và thông tin sản phẩm',
+  'product-categories': 'Tổ chức các nhóm sản phẩm',
+  news: 'Quản lý tin tức và sự kiện',
+  'news-categories': 'Quản lý danh mục nội dung',
+  recruitments: 'Quản lý vị trí tuyển dụng',
+  applications: 'Xem và xử lý hồ sơ ứng tuyển',
+  contacts: 'Theo dõi và phản hồi khách hàng'
 }
 const sections: Section[] = [
   'overview', 'products', 'product-categories', 'news', 'news-categories',
@@ -356,6 +377,11 @@ function logout() {
   report.value = null
 }
 
+function toggleSidebar() {
+  sidebarCollapsed.value = !sidebarCollapsed.value
+  localStorage.setItem('cgf-admin-sidebar-collapsed', String(sidebarCollapsed.value))
+}
+
 async function loadSection(section: Section, page = 0) {
   activeSection.value = section
   const sectionRoutes: Record<Section, string> = {
@@ -377,7 +403,26 @@ async function loadSection(section: Section, page = 0) {
   loading.value = true
   try {
     if (section === 'overview') {
-      report.value = await request<Report>('/api/admin/reports')
+      const [nextReport, applicationResult, contactResult, articleResult, recruitmentResult, productResult] = await Promise.all([
+        request<Report>('/api/admin/reports'),
+        request<PageResult<Applicant>>('/api/admin/applications?page=0&size=5'),
+        request<PageResult<Contact>>('/api/admin/contacts?page=0&size=5'),
+        request<PageResult<Article>>('/api/admin/news?page=0&size=4'),
+        request<PageResult<Recruitment>>('/api/admin/recruitments?page=0&size=4'),
+        request<PageResult<Product>>('/api/products?page=0&size=4')
+      ])
+      report.value = nextReport
+      applicants.value = applicationResult.content
+      contacts.value = contactResult.content
+      articles.value = articleResult.content
+      recruitments.value = recruitmentResult.content
+      products.value = productResult.content.map((item) => ({
+        ...item,
+        thumbnailUrl: resolveAdminImageUrl(item.thumbnailUrl || item.additionalImageUrls?.[0]),
+        additionalImageUrls: (item.additionalImageUrls || [])
+          .map((url) => resolveAdminImageUrl(url))
+          .filter((url): url is string => Boolean(url))
+      }))
     } else if (section === 'products') {
       await loadProductCategoryOptions()
       const params = new URLSearchParams({ page: String(page), size: String(PAGE_SIZE) })
@@ -447,6 +492,10 @@ function filterProductsByCategory(categoryId: number | null) {
   if (productCategoryFilter.value === categoryId) return
   productCategoryFilter.value = categoryId
   void loadSection('products', 0)
+}
+
+function openDashboardSection(section: 'products' | 'news' | 'recruitments' | 'applications' | 'contacts') {
+  void loadSection(section)
 }
 
 function resetProductForm() {
@@ -966,18 +1015,20 @@ onBeforeUnmount(closeCvPreview)
     </form>
   </div>
 
-  <div v-else class="admin-shell">
+  <div v-else class="admin-shell" :class="{ 'sidebar-collapsed': sidebarCollapsed }">
     <aside class="admin-sidebar">
-      <a class="sidebar-brand" href="/" aria-label="Châu Giang Food">
+      <button type="button" class="sidebar-brand"
+        :aria-label="sidebarCollapsed ? 'Mở rộng thanh điều hướng' : 'Thu gọn thanh điều hướng'"
+        :title="sidebarCollapsed ? 'Mở rộng' : 'Thu gọn'" @click="toggleSidebar">
         <span class="brand-mark small"><img :src="CGlogo" alt="Châu Giang Food"></span>
         <span><strong>CHÂU GIANG</strong><small>ADMIN CONSOLE</small></span>
-      </a>
+      </button>
       <p class="nav-caption">QUẢN LÝ</p>
       <nav class="admin-nav" aria-label="Điều hướng quản trị">
         <button v-for="section in sections" :key="section" type="button" :class="{ active: activeSection === section }"
           @click="loadSection(section)">
-          <span class="nav-dot"></span>
-          {{ sectionLabels[section] }}
+          <span class="nav-icon" aria-hidden="true">{{ sectionIcons[section] }}</span>
+          <span class="nav-label">{{ sectionLabels[section] }}</span>
           <span v-if="section === 'applications' && report?.newApplications" class="nav-count">
             {{ report.newApplications }}
           </span>
@@ -997,6 +1048,7 @@ onBeforeUnmount(closeCvPreview)
         <div>
           <p class="eyebrow">BẢNG ĐIỀU KHIỂN</p>
           <h1>{{ sectionLabels[activeSection] }}</h1>
+          <p class="topbar-description">{{ sectionDescriptions[activeSection] }}</p>
         </div>
         <div class="topbar-right">
           <span class="user-chip"><span class="user-avatar">Q</span> Quản trị viên</span>
@@ -1013,7 +1065,9 @@ onBeforeUnmount(closeCvPreview)
       </div>
 
       <AdminOverviewPage v-if="activeSection === 'overview'" :report="report" :loading="loading"
-        :max-monthly-activity="maxMonthlyActivity" @refresh="loadSection('overview')" />
+        :max-monthly-activity="maxMonthlyActivity" :applicants="applicants"
+        :contacts="contacts" :articles="articles" :recruitments="recruitments" :products="products"
+        @refresh="loadSection('overview')" @navigate="openDashboardSection" />
       <AdminProductsPage v-else-if="activeSection === 'products'" :items="products"
         :category-options="productCategoryOptions" :selected-category-id="productCategoryFilter" :loading="loading"
         :total-elements="totalElements" :current-page="currentPage" :total-pages="totalPages" @add="openNewProduct"
@@ -1241,7 +1295,7 @@ onBeforeUnmount(closeCvPreview)
   top: 0;
   display: flex;
   flex-direction: column;
-  height: 100vh;
+  height: 100%;
   padding: 24px 15px 18px;
   background: #10251a;
   color: #d8e6dc;
@@ -1251,9 +1305,15 @@ onBeforeUnmount(closeCvPreview)
   display: flex;
   align-items: center;
   gap: 11px;
+  width: 100%;
   padding: 0 7px 27px;
+  border: 0;
+  background: transparent;
   color: #fff;
   text-decoration: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
 }
 
 .sidebar-brand strong,
@@ -1950,6 +2010,506 @@ tbody tr:last-child td {
 
   .chart-legend {
     gap: 12px;
+  }
+}
+
+/* Refined admin workspace */
+:global(body) {
+  background: #f3f5f2;
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+}
+
+.admin-login {
+  background:
+    radial-gradient(circle at 18% 18%, rgba(153, 206, 138, .22), transparent 28rem),
+    linear-gradient(135deg, #edf3eb 0%, #dfe9df 55%, #edf2eb 100%);
+}
+
+.login-card {
+  position: relative;
+  overflow: hidden;
+  width: min(100%, 420px);
+  border: 1px solid rgba(255, 255, 255, .8);
+  border-radius: 24px;
+  background: rgba(255, 255, 255, .94);
+  box-shadow: 0 30px 90px rgba(27, 62, 40, .16);
+  backdrop-filter: blur(14px);
+}
+
+.login-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 5px;
+  background: linear-gradient(90deg, #69a84d, #08733c);
+}
+
+.admin-shell {
+  grid-template-columns: 264px minmax(0, 1fr);
+  transition: grid-template-columns .22s ease;
+  background:
+    radial-gradient(circle at 92% 8%, rgba(213, 229, 210, .42), transparent 20rem),
+    #f4f6f3;
+}
+
+.admin-sidebar {
+  position: fixed;
+  z-index: 40;
+  left: 0;
+  top: 0;
+  width: 264px;
+  height: 100vh;
+  overflow-y: auto;
+  padding: 22px 16px 16px;
+  border-right: 1px solid rgba(255, 255, 255, .06);
+  background:
+    linear-gradient(180deg, rgba(20, 49, 34, .98), rgba(12, 34, 23, 1)),
+    #10251a;
+  box-shadow: 12px 0 35px rgba(21, 52, 34, .05);
+  transition: width .22s ease, padding .22s ease;
+}
+
+.sidebar-brand {
+  margin: 0 3px 22px;
+  padding: 5px 7px 20px;
+  border-bottom: 1px solid rgba(202, 221, 208, .1);
+}
+
+.brand-mark.small {
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgba(255, 255, 255, .22);
+  background: #fff;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, .12);
+}
+
+.sidebar-brand strong {
+  font-size: 13px;
+  letter-spacing: .12em;
+}
+
+.nav-caption {
+  margin: 0 0 8px;
+  padding-inline: 14px;
+  color: #86a091;
+  font-size: 8px;
+}
+
+.admin-nav {
+  gap: 4px;
+}
+
+.admin-nav button {
+  min-height: 46px;
+  padding: 7px 9px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  color: #b1c2b6;
+  font-size: 12px;
+  transition: border-color .18s ease, background .18s ease, color .18s ease, transform .18s ease;
+}
+
+.admin-nav button:hover {
+  border-color: rgba(197, 223, 205, .08);
+  background: rgba(255, 255, 255, .055);
+  color: #fff;
+  transform: translateX(2px);
+}
+
+.admin-nav button.active {
+  border-color: rgba(180, 220, 188, .12);
+  background: linear-gradient(90deg, rgba(121, 180, 105, .24), rgba(255, 255, 255, .07));
+  color: #fff;
+  box-shadow: inset 3px 0 0 #91c86f;
+}
+
+.nav-icon {
+  display: grid;
+  flex: 0 0 30px;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, .07);
+  color: #b7cbbd;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.admin-nav button.active .nav-icon {
+  background: #a0cf7f;
+  color: #173923;
+  box-shadow: 0 5px 14px rgba(120, 180, 101, .18);
+}
+
+.nav-dot {
+  display: none;
+}
+
+.nav-count {
+  min-width: 20px;
+  padding: 3px 6px;
+  background: #b9dba7;
+  color: #153b24;
+  text-align: center;
+  font-size: 9px;
+}
+
+.sidebar-bottom {
+  margin: 12px 4px 0;
+  padding: 12px 8px 0;
+  border-top-color: rgba(202, 221, 208, .1);
+}
+
+.admin-main {
+  grid-column: 2;
+  padding: 0 38px 44px;
+}
+
+.topbar {
+  min-height: 116px;
+  margin-bottom: 28px;
+  border-bottom: 1px solid #dde5dd;
+}
+
+.topbar h1 {
+  color: #173522;
+  font-size: 29px;
+  letter-spacing: -.045em;
+}
+
+.topbar-description {
+  margin: 6px 0 0;
+  color: #819087;
+  font-size: 12px;
+}
+
+.topbar-right {
+  padding: 7px 8px 7px 12px;
+  border: 1px solid #e2e8e1;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .72);
+}
+
+.admin-shell.sidebar-collapsed {
+  grid-template-columns: 76px minmax(0, 1fr);
+}
+
+.admin-shell.sidebar-collapsed .admin-sidebar {
+  width: 76px;
+  padding-inline: 10px;
+}
+
+.admin-shell.sidebar-collapsed .sidebar-brand {
+  justify-content: center;
+  margin-inline: 0;
+  padding-inline: 0;
+}
+
+.admin-shell.sidebar-collapsed .sidebar-brand > span:last-child,
+.admin-shell.sidebar-collapsed .nav-caption,
+.admin-shell.sidebar-collapsed .nav-label,
+.admin-shell.sidebar-collapsed .nav-count,
+.admin-shell.sidebar-collapsed .sidebar-bottom {
+  display: none;
+}
+
+.admin-shell.sidebar-collapsed .admin-nav {
+  justify-items: center;
+}
+
+.admin-shell.sidebar-collapsed .admin-nav button {
+  justify-content: center;
+  width: 48px;
+  padding-inline: 9px;
+}
+
+.user-avatar {
+  width: 36px;
+  height: 36px;
+  background: #dceadb;
+  color: #25643a;
+}
+
+.section-content,
+.admin-main {
+  --admin-green: #08733c;
+}
+
+.stat-grid {
+  gap: 16px;
+}
+
+.stat-card,
+.report-panel,
+.table-panel {
+  border: 1px solid #e4eae3;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, .94);
+  box-shadow: 0 10px 30px rgba(34, 66, 43, .045);
+}
+
+.stat-card {
+  position: relative;
+  min-height: 132px;
+  padding: 19px;
+  overflow: hidden;
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+
+.stat-card::after {
+  content: "";
+  position: absolute;
+  right: -18px;
+  bottom: -24px;
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  background: rgba(126, 170, 111, .07);
+}
+
+.stat-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 34px rgba(34, 66, 43, .08);
+}
+
+.stat-icon {
+  width: 42px;
+  height: 42px;
+  flex-basis: 42px;
+  border-radius: 13px;
+  font-size: 10px;
+}
+
+.stat-card p {
+  color: #718078;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.stat-card strong {
+  margin-top: 7px;
+  color: #183a27;
+  font-size: 29px;
+  letter-spacing: -.04em;
+}
+
+.stat-card small {
+  color: #929f96;
+  font-size: 10px;
+}
+
+.report-panel {
+  margin-top: 18px;
+  padding: 24px;
+}
+
+.panel-heading h2 {
+  font-size: 17px;
+  letter-spacing: -.02em;
+}
+
+.panel-heading p {
+  font-size: 11px;
+}
+
+.table-toolbar {
+  margin-bottom: 14px;
+}
+
+.search-box {
+  height: 44px;
+  border-radius: 12px;
+  border-color: #dde6de;
+  box-shadow: 0 5px 16px rgba(34, 66, 43, .025);
+}
+
+.search-box input {
+  height: 42px;
+  font-size: 13px;
+}
+
+.admin-shell .primary-button,
+.admin-shell .secondary-button {
+  min-height: 44px;
+  border-radius: 12px;
+  font-size: 12px;
+}
+
+.admin-shell .primary-button {
+  border: 0;
+  background: linear-gradient(135deg, #16844c, #08733c);
+  box-shadow: 0 8px 18px rgba(8, 115, 60, .14);
+}
+
+.table-panel {
+  overflow: hidden;
+  border-radius: 16px;
+}
+
+.table-panel table {
+  font-size: 12px;
+}
+
+.table-panel th {
+  height: 44px;
+  background: #f7f9f6;
+  color: #87948c;
+  font-size: 9px;
+  letter-spacing: .08em;
+}
+
+.table-panel td {
+  height: 64px;
+  border-bottom-color: #edf1ec;
+  color: #526259;
+}
+
+.table-panel tbody tr {
+  transition: background .15s ease;
+}
+
+.table-panel tbody tr:hover {
+  background: #fafcf9;
+}
+
+.item-cell strong,
+.text-cell strong {
+  color: #263d30;
+  font-size: 12px;
+}
+
+.status-pill {
+  border: 1px solid transparent;
+  padding: 5px 9px;
+  font-size: 10px;
+}
+
+.actions button,
+.table-link {
+  min-height: 32px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: #eff5f0;
+  color: #24643e;
+  font-size: 11px;
+}
+
+.actions .danger-text {
+  background: #fff1ef;
+  color: #a54b42;
+}
+
+.editor-modal,
+.detail-modal,
+.cv-preview-modal {
+  border: 1px solid rgba(255, 255, 255, .7);
+  border-radius: 20px;
+  box-shadow: 0 30px 100px rgba(20, 49, 31, .28);
+}
+
+.modal-backdrop,
+.position-detail-backdrop,
+.cv-preview-backdrop {
+  background: rgba(12, 31, 21, .56);
+  backdrop-filter: blur(7px);
+}
+
+@media (max-width: 800px) {
+  .admin-shell {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-sidebar {
+    position: static;
+    width: 100%;
+    height: auto;
+    height: auto;
+    padding: 10px;
+  }
+
+  .admin-shell.sidebar-collapsed {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-shell.sidebar-collapsed .admin-sidebar {
+    width: 100%;
+  }
+
+  .sidebar-brand {
+    display: none;
+  }
+
+  .admin-nav {
+    width: 100%;
+  }
+
+  .admin-nav button {
+    min-height: 42px;
+    border-radius: 10px;
+  }
+
+  .admin-nav button.active {
+    box-shadow: inset 0 -2px 0 #91c86f;
+  }
+
+  .nav-icon {
+    flex-basis: 28px;
+    width: 28px;
+    height: 28px;
+  }
+
+  .admin-main {
+    padding: 0 16px 32px;
+  }
+
+  .topbar {
+    min-height: 96px;
+    margin-bottom: 20px;
+  }
+
+  .topbar h1 {
+    font-size: 24px;
+  }
+
+  .topbar-description {
+    font-size: 11px;
+  }
+
+  .topbar-right {
+    border: 0;
+  }
+
+  .stat-card {
+    min-height: 112px;
+  }
+}
+
+@media (max-width: 520px) {
+  .nav-label {
+    display: none;
+  }
+
+  .admin-nav button {
+    width: 42px;
+    justify-content: center;
+  }
+
+  .nav-count {
+    position: absolute;
+  }
+
+  .topbar-description,
+  .topbar-right {
+    display: none;
+  }
+
+  .topbar {
+    min-height: 82px;
+  }
+
+  .stat-card {
+    min-height: 104px;
   }
 }
 </style>

@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import credentialbook from '../../../assets/social image - square/cer book copy.png'
-import Appoved from '../../../assets/social image - square/approved by costo walmart.gif'
 import GlobalABrand from '../../../assets/social image - square/globalbrands.png'
 import banner1 from '../../../assets/social image - square/signature mail 1.jpg'
 import banner2 from '../../../assets/social image - square/signature mail 2.jpg'
