@@ -21,7 +21,7 @@
   width: 100%;
   max-width: 1920px;
   aspect-ratio: 16 / 9;
-  min-height: 960px;
+  max-height: 1080px;
   margin: 0 auto;
   border-radius: 14px;
   overflow: hidden;

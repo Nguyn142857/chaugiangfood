@@ -79,7 +79,7 @@ const whyChooseItems: WhyChooseItem[] = [
           <div>
             <h2>{{ t('about.founder') }}</h2>
             <p>{{ t('about.founderP1') }}</p>
-            <p>{{ t('about.founderP2') }}</p>
+            <!-- <p>{{ t('about.founderP2') }}</p> -->
             <p>{{ t('about.founderP3') }}</p>
             <p class="mb-0">
               <em>"{{ t('about.founderQuote') }}"</em>

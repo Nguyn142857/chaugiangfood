@@ -98,7 +98,7 @@ const slides: BannerSlide[] = [
         </div>
       </div>
       <SlideCertificate />
-      <div style="width: 1250px;">
+      <div style="width: 1250px;" class="quote-container">
         <span style="color: #8CC540; font-size: 3REM;">"{{ t('certificates.quote') }}"</span>
       </div>
       <FeaturedProductsSection />
@@ -111,6 +111,10 @@ const slides: BannerSlide[] = [
 </template>
 
 <style scoped>
+.quote-container{
+  padding: 0 0 4rem;
+}
+
 .credentials-section {
   padding: 2 .5rem 0 3.5rem;
   color: #23332a;

@@ -280,14 +280,19 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   return response.json() as Promise<T>
 }
 
-async function uploadAdminImage(file: File, folder: 'news' | 'products' | 'categories') {
+async function uploadAdminImage(
+  file: File,
+  folder: 'news' | 'products' | 'categories',
+  updateForm = true
+): Promise<string | null> {
+  errorMessage.value = ''
   if (!file.type.startsWith('image/')) {
     errorMessage.value = 'Vui lòng chọn một tập tin ảnh.'
-    return
+    return null
   }
   if (file.size > 10 * 1024 * 1024) {
     errorMessage.value = 'Kích thước ảnh không được vượt quá 10 MB.'
-    return
+    return null
   }
 
   const payload = new FormData()
@@ -299,14 +304,24 @@ async function uploadAdminImage(file: File, folder: 'news' | 'products' | 'categ
       method: 'POST',
       body: payload
     })
-    if (folder === 'news') articleForm.imageUrl = result.url
-    if (folder === 'products') productForm.thumbnailUrl = result.url
-    if (folder === 'categories') categoryForm.imageUrl = result.url
+    if (updateForm) {
+      if (folder === 'news') articleForm.imageUrl = result.url
+      if (folder === 'products') productForm.thumbnailUrl = result.url
+      if (folder === 'categories') categoryForm.imageUrl = result.url
+    }
+    return result.url
   } catch (error) {
     errorMessage.value = error instanceof Error ? error.message : 'Không thể tải ảnh lên.'
+    return null
   } finally {
     if (folder === 'categories') categoryImageUploading.value = false
   }
+}
+
+async function uploadCroppedArticleImage(file: File): Promise<string> {
+  const url = await uploadAdminImage(file, 'news', false)
+  if (!url) throw new Error(errorMessage.value || 'Không thể tải ảnh đã cắt lên.')
+  return url
 }
 
 async function uploadAdditionalProductImages(files: File[]) {
@@ -1102,7 +1117,8 @@ onBeforeUnmount(closeCvPreview)
       @upload-image="uploadAdminImage($event, 'products')"
       @upload-additional-images="uploadAdditionalProductImages" />
     <AdminArticleEditorModal v-else-if="editor === 'article'" v-model:form="articleForm"
-      :category-options="newsCategories" @close="editor = null" @save="saveArticle"
+      :category-options="newsCategories" :upload-cropped-image="uploadCroppedArticleImage"
+      @close="editor = null" @save="saveArticle"
       @upload-image="uploadAdminImage($event, 'news')" />
     <AdminCategoryEditorModal v-else-if="editor === 'category'" :form="categoryForm"
       :kind="categoryEditorKind" :image-uploading="categoryImageUploading"

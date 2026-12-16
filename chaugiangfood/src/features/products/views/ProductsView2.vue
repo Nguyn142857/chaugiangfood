@@ -5,7 +5,7 @@ import { useI18n } from 'vue-i18n'
 import bannerImage from '../../../assets/social image - square/signature mail 2.jpg'
 import steps6makeit from '../components/6StepsMake.vue'
 import SearchProduct from '../../../components/common/SearchProduct.vue'
-import ContactBackground from '../../home/components/ContactBackground.vue'
+import ContactBackground from '../../home/components/ContactBackground2.vue'
 import { breadcrumbState } from '../../../utils/breadcrumbState'
 
 import footerproductAPV from '../components/FooterProductAPV.vue'

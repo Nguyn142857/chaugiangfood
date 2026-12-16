@@ -122,33 +122,6 @@ const en = {
         description: 'HACCP & ISO 22000 certified production at Tan Phu Trung Industrial Park, Cu Chi.'
       }
     },
-    export:'Export',
-    feedback:'FEEDBACK',
-    language:'LANGUAGE',
-    moq:'Flexible',
-    global100:'Chau Giang Food Processing Trade - A trusted partner for 100+ global brands',
-    banner: {
-      kicker: 'CHAU GIANG FOOD · CONTACT',
-      slidesLabel: 'Banner slides',
-      slide1: {
-        alt: 'Chau Giang Food banner 1',
-        tag: 'CHAU GIANG BEVERAGE',
-        title: 'Chau Giang Food Processing Trade Co., Ltd.',
-        description: 'Trusted beverage manufacturer & OEM/ODM private label partner in Vietnam.'
-      },
-      slide2: {
-        alt: 'Chau Giang Food banner 2',
-        tag: 'GLOBAL QUALITY',
-        title: 'Tropical Vibes in Every Sip',
-        description: 'Delivering quality coconut water, fruit juices, and specialty drinks to global markets.'
-      },
-      slide3: {
-        alt: 'Chau Giang Food banner 3',
-        tag: 'OEM / ODM & EXPORT',
-        title: 'Direct B2B Partnership',
-        description: 'HACCP & ISO 22000 certified production at Tan Phu Trung Industrial Park, Cu Chi.'
-      }
-    },
     export: 'Export',
     feedback: 'FEEDBACK',
     language: 'LANGUAGE',
@@ -221,7 +194,7 @@ const en = {
     ourProducts: 'Our products',
     flavors: 'Flavors made for every market',
     about: 'About Us',
-    companyname: 'Chau Giang Food Processing Trade Co., Ltd.',
+    companyname: 'Chau Giang Food Processing Trade Company Limited.',
     aboutTitle: 'Built on experience. Designed for global growth.',
     aboutP1: 'Built on decades of hands-on experience in food and beverage manufacturing, Chau Giang has grown from a trusted Vietnamese producer into a reliable OEM & ODM partner for brands around the world. We continuously invest in modern production lines and strict quality control, so every product leaves our factories with consistent quality and a dependable supply. From concept and formulation to packaging and export, we turn our partners` ideas into market-ready beverages, backed by dedicated service at every step.',
     aboutP2: '',
@@ -248,7 +221,7 @@ const en = {
     design: 'FREE LABEL DESIGN',
     quality: 'HIGH QUALITY',
     delivery: 'FLASH DELIVERY',
-    family: 'Our family',
+    family: 'Chau Giang Food Processing Trade Co., Ltd.',
     familyIntro: 'Established in 1990 with over 35 years of beverage manufacturing experience, Chau Giang continues expanding production lines and improving processes to meet international standards.',
     products: 'Our Products',
     productsIntro: 'With more than 35 years of leadership in food and beverage, coconut water, brown rice milk, soy milk, oat milk, fruit juice, aloe vera and energy drinks are our best-selling products.',

@@ -503,16 +503,28 @@ onUnmounted(() => {
 }
 
 .hero-banner {
+  position: relative;
   width: 100%;
-  max-height: 440px;
+  max-height: 640px;
   overflow: hidden;
-  background: #f1f5f9;
+  background: #ffffff;
 }
-
+.hero-banner::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0) 58%,
+    rgba(255, 255, 255, 0.72) 85%,
+    #ffffff 100%
+  );
+}
 .hero-banner img {
   display: block;
   width: 100%;
-  height: 440px;
+  height: 640px;
   object-fit: cover;
 }
 

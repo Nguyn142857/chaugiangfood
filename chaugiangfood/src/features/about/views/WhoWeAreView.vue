@@ -103,9 +103,9 @@ const whyChooseItems: WhyChooseItem[] = [
       </div>
 
       <!-- Lớp 3: Số 35th nằm đè lên mặt biển & bãi cát -->
-      <div class="hero-35th">
+      <!-- <div class="hero-35th">
         <img :src="_35th" alt="35th Anniversary" />
-      </div>
+      </div> -->
     </section>
 
     <section class="story-section">
@@ -301,9 +301,13 @@ const whyChooseItems: WhyChooseItem[] = [
 }
 
 .story-section {
+  text-align: left;
   background: #ffffff;
 }
-
+.story-section h2 {
+  text-align: Center;
+  background: #ffffff;
+}
 
 .story-grid {
   display: grid;
