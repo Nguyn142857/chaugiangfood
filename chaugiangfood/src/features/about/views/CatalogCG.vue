@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
-import brochure from '../../../assets/CG BROCHURE 2026.pdf'
 
 const { t } = useI18n()
 </script>
@@ -9,7 +8,7 @@ const { t } = useI18n()
   <section id="contact-section" class="py-4 pb-5">
     <div class="container">
       <!-- Thanh nút thao tác phía trên -->
-      <div class="catalog-actions d-flex justify-content-end gap-2 mb-3">
+      <!-- <div class="catalog-actions d-flex justify-content-end gap-2 mb-3">
         <a
           :href="brochure"
           target="_blank"
@@ -27,7 +26,7 @@ const { t } = useI18n()
           <i class="bi bi-download"></i>
           Tải xuống
         </a>
-      </div>
+      </div> -->
 
       <!-- Khung Flipbook -->
       <div class="Catalog">

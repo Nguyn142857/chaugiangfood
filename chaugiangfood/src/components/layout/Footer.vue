@@ -164,8 +164,7 @@ const { t } = useI18n()
   overflow-x: clip;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  border-radius: 20px;
+  justify-content: space-between; 
 }
 
 .cg-footer-content.container {

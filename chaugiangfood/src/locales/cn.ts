@@ -107,6 +107,12 @@ const cn = {
         email: '电子邮箱',
         phone: '电话 / WhatsApp',
         inquiryType: '咨询类型',
+        inquiryOptions: {
+          privateLabel: 'OEM / ODM 自有品牌',
+          catalog: '产品目录与样品',
+          wholesale: '批发与大宗分销',
+          other: '其他咨询'
+        },
         message: '留言',
         send: '发送询价',
         sending: '发送中...',

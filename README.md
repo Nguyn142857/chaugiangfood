@@ -306,5 +306,13 @@ CV ứng viên được lưu riêng tư ngoài thư mục static uploads; chỉ 
 
 ## Tài liệu liên quan
 
+<<<<<<< feat/update-language-switcher
 - Cấu hình database chi tiết: [database/backend.md](database/backend.md)
 - Giải thích cấu trúc database: [database/t_i_li_u_gi_i_th_ch_database_ch_u_giang_food.md](database/t_i_li_u_gi_i_th_ch_database_ch_u_giang_food.md)
+=======
+- [Hướng dẫn frontend](./chaugiangfood/README.md)
+- [Giải thích schema database](./database/t_i_li_u_gi_i_th_ch_database_ch_u_giang_food.md)
+- [Script schema](./database/chaugiang_food_schema.sql)
+- [Dữ liệu mẫu](./database/chaugiang_food_seed.sql)
+- [Dữ liệu mẫu2](./database/chaugiang_food_20261215_2.sql)
+>>>>>>> local

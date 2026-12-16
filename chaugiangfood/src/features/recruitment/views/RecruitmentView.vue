@@ -4,6 +4,9 @@ import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 // Đổi đường dẫn này thành ảnh banner nhà máy / sản phẩm của bạn nếu có
 import heroBannerBg from '../../../assets/social image - square/aboutushome3.jpg'
+const googleMapsUrl =
+    'https://www.google.com/maps/place/C%C3%B4ng+ty+TNHH+Ch%E1%BA%BF+Bi%E1%BA%BFn+L%C6%B0%C6%A1ng+Th%E1%BB%B1c+Th%E1%BB%B1c+Ph%E1%BA%A9m+Th%C6%B0%C6%A1ng+M%E1%BA%A1i+Ch%C3%A2u+Giang/@10.9255145,106.5359885,17z'
+const mapSrc = 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3917.4977238616325!2d106.5376515!3d10.925725199999999!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3174d54f5b284dd9%3A0x8a2b57778172399f!2zQ8O0bmcgdHkgVE5ISCBDaOG6vyBCaeG6v24gTMawxqFuZyBUaOG7sWMgVGjhu7FjIFBo4bqpbSBUaMawxqFuZyBN4bqhaSBDaMOidSBHaWFuZw!5e0!3m2!1svi!2s!4v1796633510320!5m2!1svi!2s'
 
 interface JobItem {
   id: string
@@ -589,7 +592,91 @@ onUnmounted(() => {
         </aside>
       </div>
     </div>
+
+  <!-- KHỐI 3: CONTACT DETAILS: info trái nhỏ, map phải lớn -->
+  <section class="contact-details" aria-label="Company contact details">
+    <div class="contact-container">
+      <div class="details-grid">
+        <aside class="contact-info-card">
+          <header class="info-header">
+            <span class="info-eyebrow">{{ t('contact.direct') }}</span>
+            <h2>{{ t('contact.department') }}</h2>
+          </header>
+
+          <ul class="info-list">
+            <li class="info-item">
+              <span class="info-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" stroke-linecap="round"
+                    stroke-linejoin="round" />
+                  <circle cx="12" cy="10" r="3" />
+                </svg>
+              </span>
+              <div class="info-body">
+                <strong>{{ t('contact.factory') }}</strong>
+                <a href="https://maps.app.goo.gl/G2pHNDFjTDsPnRrZ7" target="_blank" rel="noopener">
+                  {{ t('contact.locate') }}
+                </a>
+              </div>
+            </li>
+
+            <li class="info-item">
+              <span class="info-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path
+                    d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"
+                    stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </span>
+              <div class="info-body">
+                <strong>{{ t('contact.hotline') }}</strong>
+                <p>
+                  <a href="tel:+84903722771">+(84) 903 722 771</a> · Mrs. Tứ<br />
+                  <a href="tel:+84353960786">+(84) 353 960 786</a> · Mr. Gray
+                </p>
+              </div>
+            </li>
+
+            <li class="info-item">
+              <span class="info-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect width="20" height="16" x="2" y="4" rx="2" />
+                  <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </span>
+              <div class="info-body">
+                <strong>Email</strong>
+                <p><a href="mailto:chaugiangfood@gmail.com">chaugiangfood@gmail.com</a></p>
+              </div>
+            </li>
+          </ul>
+        </aside>
+
+        <div class="map-card">
+          <!-- Badge vị trí phía trên -->
+          <div class="map-card__overlay">
+            <span class="map-pin" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" stroke-linecap="round"
+                  stroke-linejoin="round" />
+                <circle cx="12" cy="10" r="3" />
+              </svg>
+            </span>
+            <span>Tan Phu Trung Industrial Park, Cu Chi, HCMC</span>
+          </div>
+
+          <!-- Bản đồ iframe -->
+          <iframe title="Chau Giang Food Processing Trade Location" loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade" :src="mapSrc" />
+
+          <!-- Lớp phủ khóa thao tác map & mở Google Maps khi click -->
+          <a :href="googleMapsUrl" target="_blank" rel="noopener noreferrer" class="map-card__click-lock"
+            aria-label="Mở vị trí trong Google Maps"></a>
+        </div>
+      </div>
+    </div>
   </section>
+</section>
 </template>
 
 <style scoped>
@@ -1487,6 +1574,185 @@ onUnmounted(() => {
   text-decoration: underline;
 }
 
+.contact-details {
+  padding: 0 0 5rem;
+  background: #ffffff;
+}
+
+.contact-container {
+  width: min(1180px, calc(100% - 48px));
+  margin: 0 auto;
+}
+
+.details-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: clamp(1.25rem, 3vw, 2rem);
+  align-items: stretch;
+}
+
+.contact-info-card {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  text-align: left;
+  padding: clamp(1.5rem, 3vw, 2rem);
+  border: 1px solid #dcead6;
+  border-radius: 20px;
+  background: linear-gradient(180deg, #f8fbf6 0%, #eff7eb 100%);
+  box-shadow: 0 10px 26px rgba(5, 115, 59, 0.06);
+}
+
+.info-header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.info-eyebrow {
+  color: #05733b;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.contact-info-card h2 {
+  margin: 0;
+  color: #0b3f24;
+  font-size: 1.2rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.info-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.info-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.85rem;
+}
+
+.info-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  background: #ffffff;
+  border: 1px solid #d5e2d2;
+  color: #05733b;
+  box-shadow: 0 2px 6px rgba(5, 115, 59, 0.06);
+  transition: transform 0.25s ease, background-color 0.25s ease;
+}
+
+.info-item:hover .info-icon {
+  background: #e6f3df;
+  transform: rotate(-6deg) scale(1.05);
+}
+
+.info-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.info-body strong {
+  color: #19332a;
+  font-size: 0.85rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.info-body p {
+  margin: 0;
+  color: #42584c;
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+.info-body a {
+  color: #05733b;
+  font-weight: 600;
+  text-decoration: none;
+  line-height: 1.55;
+  font-size: 0.9rem;
+  word-break: break-word;
+}
+
+.info-body a:hover {
+  text-decoration: underline;
+}
+
+.map-card {
+  position: relative;
+  min-height: 440px;
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid #dcead6;
+  border-radius: 20px;
+  background: #ffffff;
+  box-shadow: 0 10px 26px rgba(5, 115, 59, 0.06);
+}
+
+.map-card iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  min-height: inherit;
+  pointer-events: none;
+}
+
+.map-card__overlay {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.85rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid #dcead6;
+  box-shadow: 0 6px 16px rgba(5, 115, 59, 0.14);
+  color: #0b3f24;
+  font-size: 0.82rem;
+  font-weight: 700;
+  max-width: calc(100% - 28px);
+}
+
+.map-pin {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #05733b;
+  color: #ffffff;
+  flex-shrink: 0;
+}
+
+.map-card__click-lock {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  cursor: pointer;
+}
+
 @media (max-width: 960px) {
   .banner-grid {
     grid-template-columns: 1fr;
@@ -1521,6 +1787,14 @@ onUnmounted(() => {
   .hr-direct-box {
     grid-column: 1;
   }
+
+  .details-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .map-card {
+    min-height: 340px;
+  }
 }
 
 @media (max-width: 600px) {
@@ -1533,7 +1807,8 @@ onUnmounted(() => {
   }
 
   .recruitment-banner-inner,
-  .recruitment-container {
+  .recruitment-container,
+  .contact-container {
     width: calc(100% - 32px);
   }
 
