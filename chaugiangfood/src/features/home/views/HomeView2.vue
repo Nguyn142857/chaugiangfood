@@ -110,12 +110,9 @@ const { t } = useI18n()
     <section class="director-section section-padding">
       <div class="container">
         <div class="video-card">
-          <iframe
-            src="https://www.youtube.com/embed/lYsEiGUrlJY?rel=0"
-            title="Chau Giang Food Company Profile"
+          <iframe src="https://www.youtube.com/embed/lYsEiGUrlJY?rel=0" title="Chau Giang Food Company Profile"
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-            allowfullscreen
-          ></iframe>
+            allowfullscreen></iframe>
         </div>
       </div>
     </section>
@@ -492,7 +489,7 @@ const { t } = useI18n()
   margin: 0 0 18px;
   color: var(--body-copy);
   font-family: var(--font-sans);
-  font-size: clamp(1.05rem, 1.45vw, 1.4rem);
+  font-size: clamp(1.05rem, 1.75vw, 1.45rem);
   font-weight: 500;
   line-height: 1.55;
   text-align: right;
@@ -547,7 +544,7 @@ const { t } = useI18n()
   font-size: 36px;
   font-style: italic;
   font-weight: 600;
-  line-height: 100%;
+  line-height: 1.5;
   letter-spacing: 0;
   text-align: center;
 }

@@ -69,9 +69,9 @@ const whyChooseItems: WhyChooseItem[] = [
       </div>
 
       <!-- Lớp 3: Số 35th nằm đè lên mặt biển & bãi cát -->
-      <div class="hero-35th">
+      <!-- <div class="hero-35th">
         <img :src="_35th" alt="35th Anniversary" />
-      </div>
+      </div> -->
     </section>
 
     <!-- Why choose us -->

@@ -3,7 +3,10 @@ import AdminRichTextField from '../shared/AdminRichTextField.vue'
 import type { ArticleEditorForm } from '../shared/form-types'
 import type { AdminCategory } from '../shared/types'
 
-defineProps<{ categoryOptions: AdminCategory[] }>()
+defineProps<{
+  categoryOptions: AdminCategory[]
+  uploadCroppedImage: (file: File) => Promise<string>
+}>()
 
 const form = defineModel<ArticleEditorForm>('form', { required: true })
 const emit = defineEmits<{
@@ -49,10 +52,14 @@ function onImageSelected(event: Event) {
             </option>
           </select>
         </label>
-        <AdminRichTextField v-model="form.summary" label="Tóm tắt" height="summary" />
-        <AdminRichTextField v-model="form.content" label="Nội dung bài viết" height="content" required />
-        <AdminRichTextField v-model="form.summaryEn" label="Tóm tắt tiếng Anh" height="summary" />
-        <AdminRichTextField v-model="form.contentEn" label="Nội dung bài viết tiếng Anh" height="content" />
+        <AdminRichTextField v-model="form.summary" label="Tóm tắt" height="summary"
+          :upload-cropped-image="uploadCroppedImage" />
+        <AdminRichTextField v-model="form.content" label="Nội dung bài viết" height="content" required
+          :upload-cropped-image="uploadCroppedImage" />
+        <AdminRichTextField v-model="form.summaryEn" label="Tóm tắt tiếng Anh" height="summary"
+          :upload-cropped-image="uploadCroppedImage" />
+        <AdminRichTextField v-model="form.contentEn" label="Nội dung bài viết tiếng Anh" height="content"
+          :upload-cropped-image="uploadCroppedImage" />
         <label class="full-field">
           Ảnh bài viết
           <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" @change="onImageSelected">

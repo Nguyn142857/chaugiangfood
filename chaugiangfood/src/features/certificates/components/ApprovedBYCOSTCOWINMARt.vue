@@ -3,7 +3,7 @@ import { ref } from 'vue'
 import Costco from '../../../assets/social image - square/costco.png'
 import Walmart from '../../../assets/social image - square/walmart.png'
 
-const speed = ref(18)
+const speed = ref(82)
 
 // Mỗi block gồm 1 chữ "Approved by" đi kèm các logo bên cạnh
 const blocks = [

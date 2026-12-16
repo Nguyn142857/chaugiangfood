@@ -42,7 +42,7 @@
 @media (prefers-color-scheme: dark) {
   :root {
     --text: #9ca3af;
-    --text-h: #f3f4f6;
+    --text-h: #2b2c31;
     --bg: #16171d;
     --border: #2e303a;
     --code-bg: #1f2028;
@@ -360,12 +360,12 @@ code {
   width: 100%;
   max-width: var(--page-max-width);
   margin: 0 auto;
-  text-align: center;
   /* border-inline: 1px solid var(--border); */
   min-height: 100svh;
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
+  text-align: center;
 }
 
 #app > .custom-navbar + .breadcrumbs,

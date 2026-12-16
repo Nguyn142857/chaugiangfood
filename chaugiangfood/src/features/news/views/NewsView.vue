@@ -402,7 +402,7 @@ onUnmounted(() => {
               </h3>
               <p class="news-card-summary">{{ summaryText(articleSummary(article)) }}</p>
               <RouterLink class="news-read-more" :to="articleRoute(article)">
-                <span>Đọc chi tiết</span>
+                <span>{{ t('common.readMore') }}</span>
                 <span class="arrow" aria-hidden="true">→</span>
               </RouterLink>
             </div>
@@ -413,7 +413,7 @@ onUnmounted(() => {
       <!-- Empty -->
       <div v-else class="news-state">
         <div class="empty-icon">📰</div>
-        <p>Chưa có bài viết nào phù hợp trong mục này.</p>
+        <p>{{ t('common.noResults') }}</p>
       </div>
 
       <!-- Pagination -->
@@ -876,6 +876,9 @@ onUnmounted(() => {
   background: var(--news-lime);
   color: #15331d;
   transform: translateX(3px);
+}
+.news-spotlight h2{
+  color:#fff;
 }
 
 /* ============ GRID (bento) ============ */

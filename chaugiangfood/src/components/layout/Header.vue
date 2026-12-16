@@ -241,7 +241,7 @@ onUnmounted(() => {
           </li>
 
           <!-- Dropdown Services -->
-          <li class="nav-item dropdown cg-nav-dropdown">
+          <!-- <li class="nav-item dropdown cg-nav-dropdown">
             <div class="d-flex align-items-center">
               <router-link class="nav-link text-nowrap py-2"
                 :class="{ active: route.path.startsWith('/services') || route.path.startsWith('/service/') }"
@@ -272,7 +272,7 @@ onUnmounted(() => {
                 </li>
               </ul>
             </div>
-          </li>
+          </li> -->
 
           <li class="nav-item">
             <router-link class="nav-link text-nowrap py-2" active-class="active" to="/certificate">
@@ -286,11 +286,11 @@ onUnmounted(() => {
             </router-link>
           </li>
 
-          <li class="nav-item">
+          <!-- <li class="nav-item">
             <router-link class="nav-link text-nowrap py-2" active-class="active" to="/contact">
               {{ t('nav.contact') }}
             </router-link>
-          </li>
+          </li> -->
 
           <li class="nav-item">
             <router-link class="nav-link text-nowrap py-2" active-class="active" to="/recruitment">

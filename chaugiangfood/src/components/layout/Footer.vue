@@ -26,12 +26,8 @@ const { t } = useI18n()
               <span class="cg-info-icon" aria-hidden="true">
                 <i class="bi bi-geo-alt-fill"></i>
               </span>
-              <a
-                href="https://maps.app.goo.gl/BZ3Sbkngh3mUtWuu8"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="cg-info-text"
-              >
+              <a href="https://maps.app.goo.gl/BZ3Sbkngh3mUtWuu8" target="_blank" rel="noopener noreferrer"
+                class="cg-info-text">
                 {{ t('home.locate') }}
               </a>
             </li>
@@ -40,12 +36,8 @@ const { t } = useI18n()
               <span class="cg-info-icon" aria-hidden="true">
                 <i class="bi bi-geo-alt-fill"></i>
               </span>
-              <a
-                href="https://maps.app.goo.gl/BZ3Sbkngh3mUtWuu8"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="cg-info-text"
-              >{{ t('home.locate2') }}
+              <a href="https://maps.app.goo.gl/BZ3Sbkngh3mUtWuu8" target="_blank" rel="noopener noreferrer"
+                class="cg-info-text">{{ t('home.locate2') }}
               </a>
             </li>
 
@@ -84,40 +76,20 @@ const { t } = useI18n()
 
           <!-- Social Links -->
           <div class="cg-social-list d-flex align-items-center flex-wrap">
-            <a
-              href="https://www.facebook.com/chaugiangfood.com.vn/"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="cg-social-btn"
-              aria-label="Facebook"
-            >
+            <a href="https://www.facebook.com/chaugiangfood.com.vn/" target="_blank" rel="noopener noreferrer"
+              class="cg-social-btn" aria-label="Facebook">
               <img src="../../assets/social image - square/Facebook.png" alt="Facebook" />
             </a>
-            <a
-              href="https://www.pinterest.com/cgbeverage/"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="cg-social-btn"
-              aria-label="Pinterest"
-            >
+            <a href="https://www.pinterest.com/cgbeverage/" target="_blank" rel="noopener noreferrer"
+              class="cg-social-btn" aria-label="Pinterest">
               <img src="../../assets/social image - square/Pinterest.png" alt="Pinterest" />
             </a>
-            <a
-              href="https://www.youtube.com/@chaugiangbeverage"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="cg-social-btn"
-              aria-label="YouTube"
-            >
+            <a href="https://www.youtube.com/@chaugiangbeverage" target="_blank" rel="noopener noreferrer"
+              class="cg-social-btn" aria-label="YouTube">
               <img src="../../assets/social image - square/Youtube.png" alt="YouTube" />
             </a>
-            <a
-              href="https://www.linkedin.com/company/chau-giang-co-ltd/"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="cg-social-btn"
-              aria-label="LinkedIn"
-            >
+            <a href="https://www.linkedin.com/company/chau-giang-co-ltd/" target="_blank" rel="noopener noreferrer"
+              class="cg-social-btn" aria-label="LinkedIn">
               <img src="../../assets/social image - square/Linkedin.png" alt="LinkedIn" />
             </a>
           </div>
@@ -126,11 +98,26 @@ const { t } = useI18n()
 
       <nav class="cg-quick-links-box position-relative z-1" aria-label="Footer navigation">
         <ul class="cg-quick-links-list list-unstyled d-flex flex-wrap mb-0">
-          <li><router-link class="cg-nav-link" to="/">{{ t('nav.home') }}</router-link></li>
-          <li><router-link class="cg-nav-link" to="/about">{{ t('nav.about') }}</router-link></li>
-          <li><router-link class="cg-nav-link" to="/products">{{ t('nav.products') }}</router-link></li>
-          <!-- <li><router-link class="cg-nav-link" to="/certificate">{{ t('nav.certificate') }}</router-link></li> -->
-          <li><router-link class="cg-nav-link" to="/contact">{{ t('nav.contact') }}</router-link></li>
+          <li>
+            <router-link class="cg-nav-link" active-class="active" exact-active-class="active" to="/">
+              {{ t('nav.home') }}
+            </router-link>
+          </li>
+          <li>
+            <router-link class="cg-nav-link" active-class="active" to="/about">
+              {{ t('nav.about') }}
+            </router-link>
+          </li>
+          <li>
+            <router-link class="cg-nav-link" active-class="active" to="/products">
+              {{ t('nav.products') }}
+            </router-link>
+          </li>
+          <li>
+            <router-link class="cg-nav-link" active-class="active" to="/contact">
+              {{ t('nav.contact') }}
+            </router-link>
+          </li>
         </ul>
       </nav>
     </div>
@@ -164,7 +151,7 @@ const { t } = useI18n()
   overflow-x: clip;
   display: flex;
   flex-direction: column;
-  justify-content: space-between; 
+  justify-content: space-between;
 }
 
 .cg-footer-content.container {
@@ -178,7 +165,7 @@ const { t } = useI18n()
   padding-bottom: 0.75rem;
 }
 
-.cg-footer-content > .row {
+.cg-footer-content>.row {
   width: 100%;
   flex: 1 1 auto;
 }
@@ -298,8 +285,12 @@ const { t } = useI18n()
   transition: color 0.2s ease;
 }
 
-.cg-nav-link:hover {
-  color: #08733c; 
+.cg-nav-link:hover,
+.cg-nav-link.active,
+.cg-nav-link.router-link-exact-active,
+.cg-nav-link.router-link-active {
+  color: #08733c;
+  font-weight: 700;
 }
 
 .cg-footer-bottom {
