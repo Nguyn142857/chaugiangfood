@@ -100,6 +100,9 @@ const vi = {
     eyebrow: 'LIÊN HỆ',
     title: 'Liên hệ với chúng tôi',
     lead: 'Bạn đang tìm nhà sản xuất đồ uống uy tín hoặc đối tác OEM/ODM? Hãy liên hệ Châu Giang Food để nhận catalogue, mẫu sản phẩm và báo giá.',
+    banner: {
+      kicker: 'CHÂU GIANG FOOD · CONTACT'
+    },
     export: 'Xuất Khẩu',
     feedback: 'Phản hồi',
     language: 'Ngôn ngữ',
@@ -108,9 +111,13 @@ const vi = {
     formTitle: 'Gửi lời nhắn',
     formSubtitle: 'Cho chúng tôi biết thị trường mục tiêu, bao bì hoặc số lượng dự kiến.',
     fullName: 'Họ và tên',
-    companyName: 'Tên công ty / thương hiệu',
+    fullnameplaceholder:'Nhập Họ và Tên Của bạn',
+    companyName: 'Tên công ty',
+    companyNameplaceholder:'Nhập Tên Công Ty Của bạn',
     email: 'Địa chỉ email',
+    emailplaceholder:'Nhập Địa Chỉ Email Của bạn',
     phone: 'Điện thoại / WhatsApp',
+    phoneplaceholder:'Nhập Số Điện Thoại / WhatsApp Của bạn',
     inquiryType: 'Loại yêu cầu',
     inquiryOptions: {
       privateLabel: 'Nhãn hàng riêng OEM/ODM',
@@ -119,6 +126,7 @@ const vi = {
       other: 'Yêu cầu khác'
     },
     message: 'Lời nhắn',
+    messageplaceholder:'Hãy nói cho chúng tôi về dự án của bạn.',
     send: 'Gửi yêu cầu',
     sending: 'Đang gửi...',
     direct: 'Liên hệ trực tiếp',
@@ -179,7 +187,7 @@ const vi = {
     founder: 'Nhà sáng lập & Giám đốc',
     founderQuote: 'Niềm tin được xây dựng từ sự tin cậy, minh bạch và trách nhiệm với từng đối tác.',
     work: 'Hãy cùng hợp tác',
-    idea: 'Bạn có ý tưởng đồ uống?',
+    idea: 'Bạn có ý tưởng về đồ uống?',
     ideaText: 'Hãy chia sẻ nhu cầu để đội ngũ chúng tôi tư vấn công thức, bao bì và giải pháp sản xuất phù hợp.',
     locate: 'Ô nhà xưởng số 1, lô C1-1/X1, Đường D4, KCN Tân Phú Trung TP, Củ Chi, Hồ Chí Minh 74000, Việt Nam',
     locate2: 'Lô A5- 6, Đường D2, Khu A5, Quốc lộ 22, xã Tân Phú Trung, huyện Củ Chi, TP.HCM, VietNam',

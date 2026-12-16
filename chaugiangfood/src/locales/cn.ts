@@ -100,6 +100,9 @@ const cn = {
         eyebrow: '联系我们',
         title: '联系我们',
         lead: '正在寻找可靠的饮料制造商或 OEM/ODM 合作伙伴？请联系 Chau Giang Food 获取目录、样品和批量报价。',
+        banner: {
+          kicker: 'CHAU GIANG FOOD · CONTACT'
+        },
         formTitle: '发送留言',
         formSubtitle: '请告诉我们目标市场、包装形式或预计订购量。',
         fullName: '姓名',
@@ -121,6 +124,10 @@ const cn = {
         factory: '工厂及办公室',
         hotline: '热线 / WhatsApp',
         success: '提交成功。您的联系编号是 #{id}，销售团队将尽快联系您。'
+      },
+      step6: {
+        subtitle: '我们的生产方式：',
+        title6: '6 步打造优质饮品'
       },
       footer: {
         description: '越南可信赖的饮料制造商及 OEM/ODM 合作伙伴，为全球市场提供优质饮品。',

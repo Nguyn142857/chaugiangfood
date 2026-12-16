@@ -1575,7 +1575,7 @@ onUnmounted(() => {
 }
 
 .contact-details {
-  padding: 0 0 5rem;
+  padding: 4rem 0 5rem;
   background: #ffffff;
 }
 
