@@ -100,6 +100,28 @@ const vi = {
     eyebrow: 'LIÊN HỆ',
     title: 'Liên hệ với chúng tôi',
     lead: 'Bạn đang tìm nhà sản xuất đồ uống uy tín hoặc đối tác OEM/ODM? Hãy liên hệ Châu Giang Food để nhận catalogue, mẫu sản phẩm và báo giá.',
+    banner: {
+      kicker: 'CHÂU GIANG FOOD · LIÊN HỆ',
+      slidesLabel: 'Các trang trình chiếu banner',
+      slide1: {
+        alt: 'Banner 1 của Châu Giang Food',
+        tag: 'CHÂU GIANG BEVERAGE',
+        title: 'Công ty Thương mại Chế biến Thực phẩm Châu Giang',
+        description: 'Nhà sản xuất đồ uống uy tín và đối tác OEM/ODM nhãn hàng riêng tại Việt Nam.'
+      },
+      slide2: {
+        alt: 'Banner 2 của Châu Giang Food',
+        tag: 'CHẤT LƯỢNG TOÀN CẦU',
+        title: 'Hương vị nhiệt đới trong từng ngụm',
+        description: 'Cung cấp nước dừa, nước ép trái cây và đồ uống đặc sản chất lượng đến các thị trường toàn cầu.'
+      },
+      slide3: {
+        alt: 'Banner 3 của Châu Giang Food',
+        tag: 'OEM / ODM & XUẤT KHẨU',
+        title: 'Hợp tác B2B trực tiếp',
+        description: 'Sản xuất đạt chứng nhận HACCP và ISO 22000 tại Khu công nghiệp Tân Phú Trung, Củ Chi.'
+      }
+    },
     export: 'Xuất Khẩu',
     feedback: 'Phản hồi',
     language: 'Ngôn ngữ',
