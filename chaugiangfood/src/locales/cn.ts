@@ -101,7 +101,26 @@ const cn = {
         title: '联系我们',
         lead: '正在寻找可靠的饮料制造商或 OEM/ODM 合作伙伴？请联系 Chau Giang Food 获取目录、样品和批量报价。',
         banner: {
-          kicker: 'CHAU GIANG FOOD · CONTACT'
+          kicker: 'CHÂU GIANG FOOD · 联系我们',
+          slidesLabel: '横幅幻灯片',
+          slide1: {
+            alt: 'Chau Giang Food 横幅 1',
+            tag: 'CHAU GIANG 饮料',
+            title: 'Chau Giang 食品加工贸易有限公司',
+            description: '越南值得信赖的饮料制造商及 OEM/ODM 自有品牌合作伙伴。'
+          },
+          slide2: {
+            alt: 'Chau Giang Food 横幅 2',
+            tag: '全球品质',
+            title: '每一口都充满热带风情',
+            description: '向全球市场提供优质椰子水、果汁及特色饮品。'
+          },
+          slide3: {
+            alt: 'Chau Giang Food 横幅 3',
+            tag: 'OEM / ODM 与出口',
+            title: '直接 B2B 合作',
+            description: '在越南胡志明市古芝县新富忠工业区进行符合 HACCP 和 ISO 22000 标准的生产。'
+          }
         },
         formTitle: '发送留言',
         formSubtitle: '请告诉我们目标市场、包装形式或预计订购量。',

@@ -122,12 +122,39 @@ const en = {
         description: 'HACCP & ISO 22000 certified production at Tan Phu Trung Industrial Park, Cu Chi.'
       }
     },
+    export:'Export',
+    feedback:'FEEDBACK',
+    language:'LANGUAGE',
+    moq:'Flexible',
+    global100:'Chau Giang Food Processing Trade - A trusted partner for 100+ global brands',
+    banner: {
+      kicker: 'CHAU GIANG FOOD · CONTACT',
+      slidesLabel: 'Banner slides',
+      slide1: {
+        alt: 'Chau Giang Food banner 1',
+        tag: 'CHAU GIANG BEVERAGE',
+        title: 'Chau Giang Food Processing Trade Co., Ltd.',
+        description: 'Trusted beverage manufacturer & OEM/ODM private label partner in Vietnam.'
+      },
+      slide2: {
+        alt: 'Chau Giang Food banner 2',
+        tag: 'GLOBAL QUALITY',
+        title: 'Tropical Vibes in Every Sip',
+        description: 'Delivering quality coconut water, fruit juices, and specialty drinks to global markets.'
+      },
+      slide3: {
+        alt: 'Chau Giang Food banner 3',
+        tag: 'OEM / ODM & EXPORT',
+        title: 'Direct B2B Partnership',
+        description: 'HACCP & ISO 22000 certified production at Tan Phu Trung Industrial Park, Cu Chi.'
+      }
+    },
     export: 'Export',
     feedback: 'FEEDBACK',
     language: 'LANGUAGE',
     moq: 'Flexible',
     global100: 'Chau Giang Food Processing Trade - A trusted partner for 100+ global brands',
-    globalTitle: 'Send Us a Message',
+    formTitle: 'Send Us a Message',
     formSubtitle: 'Tell us about your target market, packaging format or estimated order volume.',
     fullName: 'Full Name',
     fullnameplaceholder:'Enter your full name',
