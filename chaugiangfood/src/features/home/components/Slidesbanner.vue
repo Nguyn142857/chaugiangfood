@@ -104,7 +104,7 @@ function goToSlide(index: number) {
   overflow: hidden;
   width: 100%;
   max-width: 1920px;
-  height: 100                                                                 0px;
+  height: clamp(320px, 52vw, 900px);
   margin-inline: auto;
 }
 
@@ -130,12 +130,32 @@ function goToSlide(index: number) {
   height: 100%;
   object-fit: cover;
   object-position: center;
+  animation: cg-hero-image-drift 18s ease-in-out infinite alternate;
+}
+
+.cg-hero::after {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(180deg, transparent 62%, rgba(8, 38, 22, 0.14));
+  content: '';
+  pointer-events: none;
 }
 
 .cg-hero-overlay {
   position: absolute;
   inset: 0;
-  z-index: 1;
+  z-index: 2;
+}
+
+@keyframes cg-hero-image-drift {
+  from {
+    transform: scale(1);
+  }
+
+  to {
+    transform: scale(1.055);
+  }
 }
 
 .cg-hero-badge {
@@ -230,5 +250,17 @@ function goToSlide(index: number) {
 .cg-hero-dot.is-active {
   width: 26px;
   background: #8CC540;
+}
+
+@media (max-width: 575.98px) {
+  .cg-hero {
+    height: clamp(260px, 78vw, 440px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cg-hero-img {
+    animation: none;
+  }
 }
 </style>

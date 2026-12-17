@@ -7,11 +7,28 @@ const revealSelector = [
   'main:not(.admin-page) .story-section',
   'main:not(.admin-page) .profile-section',
   'main:not(.admin-page) .products-section',
+  'main:not(.admin-page) .category-card',
+  'main:not(.admin-page) .credential-book-img',
+  'main:not(.admin-page) .global-brands-img',
+  'main:not(.admin-page) .stat-item',
+  'main:not(.admin-page) .slide-item',
+  'main:not(.admin-page) .cg-pillar-item',
+  'main:not(.admin-page) .step-item',
+  'main:not(.admin-page) .collage-item',
+  'main:not(.admin-page) .news-spotlight',
   'main:not(.admin-page) .news-card',
+  'main:not(.admin-page) .recommended-card',
+  'main:not(.admin-page) .sidebar-card',
   'main:not(.admin-page) .product-card',
   'main:not(.admin-page) .product-item',
+  'main:not(.admin-page) .detail-image',
+  'main:not(.admin-page) .specs-panel',
+  'main:not(.admin-page) .related-item',
   'main:not(.admin-page) .why-card',
   'main:not(.admin-page) .job-card',
+  'main:not(.admin-page) .apply-form-card',
+  'main:not(.admin-page) .hr-info-card',
+  'main:not(.admin-page) .job-detail-section',
   'main:not(.admin-page) .contact-form-card',
   'main:not(.admin-page) .contact-info-card',
   'main:not(.admin-page) .map-card',
@@ -25,9 +42,9 @@ const revealSelector = [
 const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
 
 function getRevealVariant(element: Element) {
-  if (element.matches('.gallery-col, .director-media, .detail-image')) return 'left'
-  if (element.matches('.about-copy, .contact-form-card, .contact-info-card, .map-card')) return 'right'
-  if (element.matches('.product-card, .product-item, .news-card, .why-card, .job-card')) return 'scale'
+  if (element.matches('.gallery-col, .director-media, .detail-image, .credential-book-img, .global-brands-img')) return 'left'
+  if (element.matches('.about-copy, .contact-form-card, .contact-info-card, .map-card, .apply-form-card')) return 'right'
+  if (element.matches('.category-card, .product-card, .product-item, .news-card, .recommended-card, .news-spotlight, .why-card, .job-card, .cg-pillar-item, .stat-item, .slide-item, .step-item')) return 'scale'
   return 'up'
 }
 

@@ -7,7 +7,11 @@ const { t } = useI18n()
 </script>
 
 <template>
-  <footer class="cg-footer position-relative" :style="{ backgroundImage: `url('${FTbgimg}')` }">
+  <footer
+    class="cg-footer position-relative"
+    dir="ltr"
+    :style="{ backgroundImage: `url('${FTbgimg}')` }"
+  >
     <!-- Lớp phủ nền trên màn hình nhỏ để chữ luôn rõ trên ảnh -->
     <div class="cg-footer-overlay"></div>
 
@@ -26,8 +30,12 @@ const { t } = useI18n()
               <span class="cg-info-icon" aria-hidden="true">
                 <i class="bi bi-geo-alt-fill"></i>
               </span>
-              <a href="https://maps.app.goo.gl/BZ3Sbkngh3mUtWuu8" target="_blank" rel="noopener noreferrer"
-                class="cg-info-text">
+              <a
+                href="https://maps.app.goo.gl/BZ3Sbkngh3mUtWuu8"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="cg-info-text"
+              >
                 {{ t('home.locate') }}
               </a>
             </li>
@@ -36,8 +44,13 @@ const { t } = useI18n()
               <span class="cg-info-icon" aria-hidden="true">
                 <i class="bi bi-geo-alt-fill"></i>
               </span>
-              <a href="https://maps.app.goo.gl/BZ3Sbkngh3mUtWuu8" target="_blank" rel="noopener noreferrer"
-                class="cg-info-text">{{ t('home.locate2') }}
+              <a
+                href="https://maps.app.goo.gl/BZ3Sbkngh3mUtWuu8"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="cg-info-text"
+              >
+                {{ t('home.locate2') }}
               </a>
             </li>
 
@@ -54,7 +67,12 @@ const { t } = useI18n()
               <span class="cg-info-icon" aria-hidden="true">
                 <i class="bi bi-globe2"></i>
               </span>
-              <a href="https://chaugiangfood.com" target="_blank" rel="noopener noreferrer" class="cg-info-text">
+              <a
+                href="https://chaugiangfood.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="cg-info-text"
+              >
                 chaugiangfood.com
               </a>
             </li>
@@ -76,20 +94,40 @@ const { t } = useI18n()
 
           <!-- Social Links -->
           <div class="cg-social-list d-flex align-items-center flex-wrap">
-            <a href="https://www.facebook.com/chaugiangfood.com.vn/" target="_blank" rel="noopener noreferrer"
-              class="cg-social-btn" aria-label="Facebook">
+            <a
+              href="https://www.facebook.com/chaugiangfood.com.vn/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="cg-social-btn"
+              aria-label="Facebook"
+            >
               <img src="../../assets/social image - square/Facebook.png" alt="Facebook" />
             </a>
-            <a href="https://www.pinterest.com/cgbeverage/" target="_blank" rel="noopener noreferrer"
-              class="cg-social-btn" aria-label="Pinterest">
+            <a
+              href="https://www.pinterest.com/cgbeverage/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="cg-social-btn"
+              aria-label="Pinterest"
+            >
               <img src="../../assets/social image - square/Pinterest.png" alt="Pinterest" />
             </a>
-            <a href="https://www.youtube.com/@chaugiangbeverage" target="_blank" rel="noopener noreferrer"
-              class="cg-social-btn" aria-label="YouTube">
+            <a
+              href="https://www.youtube.com/@chaugiangbeverage"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="cg-social-btn"
+              aria-label="YouTube"
+            >
               <img src="../../assets/social image - square/Youtube.png" alt="YouTube" />
             </a>
-            <a href="https://www.linkedin.com/company/chau-giang-co-ltd/" target="_blank" rel="noopener noreferrer"
-              class="cg-social-btn" aria-label="LinkedIn">
+            <a
+              href="https://www.linkedin.com/company/chau-giang-co-ltd/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="cg-social-btn"
+              aria-label="LinkedIn"
+            >
               <img src="../../assets/social image - square/Linkedin.png" alt="LinkedIn" />
             </a>
           </div>
@@ -121,19 +159,6 @@ const { t } = useI18n()
         </ul>
       </nav>
     </div>
-
-    <!-- Bottom Copyright nằm dưới cùng -->
-    <!-- <div class="cg-footer-bottom position-relative z-2 py-3">
-      <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center gap-2 text-center text-md-start">
-        <p class="mb-0 small cg-bottom-text">
-          © {{ new Date().getFullYear() }} <strong>Chau Giang Food Processing Trade Co., Ltd.</strong>
-          {{ t('footer.rights') }}
-        </p>
-        <span class="small cg-bottom-badge">
-          {{ t('footer.badge') }}
-        </span>
-      </div>
-    </div> -->
   </footer>
 </template>
 
@@ -152,6 +177,7 @@ const { t } = useI18n()
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  direction: ltr;
 }
 
 .cg-footer-content.container {
@@ -165,7 +191,7 @@ const { t } = useI18n()
   padding-bottom: 0.75rem;
 }
 
-.cg-footer-content>.row {
+.cg-footer-content > .row {
   width: 100%;
   flex: 1 1 auto;
 }
@@ -173,6 +199,7 @@ const { t } = useI18n()
 .cg-footer-main-column {
   display: flex;
   flex-direction: column;
+  text-align: left;
 }
 
 .cg-footer-overlay {
@@ -226,6 +253,7 @@ const { t } = useI18n()
   line-height: 1.4;
   transition: color 0.2s ease;
   word-break: break-word;
+  unicode-bidi: plaintext;
 }
 
 .cg-info-text:hover {
@@ -251,6 +279,7 @@ const { t } = useI18n()
   width: 30px;
   height: 30px;
   border-radius: 10px;
+  flex-shrink: 0;
   transition: transform 0.2s ease;
 }
 
@@ -291,30 +320,6 @@ const { t } = useI18n()
 .cg-nav-link.router-link-active {
   color: #08733c;
   font-weight: 700;
-}
-
-.cg-footer-bottom {
-  width: 100%;
-  background: rgba(255, 255, 255, 0.94);
-  backdrop-filter: blur(6px);
-  border-top: 1px solid #cfe3c7;
-}
-
-.cg-bottom-text {
-  color: #3f5247;
-}
-
-.cg-bottom-text strong {
-  color: #05733B;
-}
-
-.cg-bottom-badge {
-  color: #05733B;
-  font-weight: 600;
-  background: rgba(140, 197, 64, 0.16);
-  border: 1px solid rgba(140, 197, 64, 0.45);
-  padding: 4px 12px;
-  border-radius: 999px;
 }
 
 @media (min-width: 992px) {
@@ -395,7 +400,13 @@ const { t } = useI18n()
   }
 
   .cg-footer-overlay {
-    background: linear-gradient(90deg, rgba(255, 255, 255, 0.94) 0%, rgba(255, 255, 255, 0.82) 40%, rgba(255, 255, 255, 0.45) 52%, rgba(255, 255, 255, 0) 68%);
+    background: linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.94) 0%,
+      rgba(255, 255, 255, 0.82) 40%,
+      rgba(255, 255, 255, 0.45) 52%,
+      rgba(255, 255, 255, 0) 68%
+    );
   }
 }
 

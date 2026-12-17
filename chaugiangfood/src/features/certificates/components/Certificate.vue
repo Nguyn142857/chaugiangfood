@@ -3,6 +3,7 @@ import { useI18n } from 'vue-i18n'
 import credentialbook from '../../../assets/social image - square/cer book copy.png'
 import ApprovedBYCOSTCOWINMARt from './ApprovedBYCOSTCOWINMARt.vue';
 import GlobalABrand from '../../../assets/social image - square/globalbrands.png'
+import AnimatedNumber from '../../../components/common/AnimatedNumber.vue'
 const { t } = useI18n()
 </script>
 
@@ -43,15 +44,15 @@ const { t } = useI18n()
 
         <div class="stats-row">
           <div class="stat-item">
-            <p class="stat-value">1990</p>
+            <p class="stat-value"><AnimatedNumber :value="1990" :duration="1800" /></p>
             <p class="stat-label">{{t('certificates.since') }}</p>
           </div>
           <div class="stat-item">
-            <p class="stat-value">04+</p>
+            <p class="stat-value"><AnimatedNumber :value="4" suffix="+" :pad-start="2" /></p>
             <p class="stat-label">{{t('certificates.factories') }}</p>
           </div>
           <div class="stat-item">
-            <p class="stat-value">100+</p>
+            <p class="stat-value"><AnimatedNumber :value="100" suffix="+" /></p>
             <p class="stat-label">{{t('certificates.nations') }}</p>
           </div>
         </div>

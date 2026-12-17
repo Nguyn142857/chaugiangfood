@@ -106,7 +106,7 @@ const en = {
       slide1: {
         alt: 'Chau Giang Food banner 1',
         tag: 'CHAU GIANG BEVERAGE',
-        title: 'Chau Giang Food Processing Trade Co., Ltd.',
+        title: 'Chau Giang Food Processing Trade Company Limited.',
         description: 'Trusted beverage manufacturer & OEM/ODM private label partner in Vietnam.'
       },
       slide2: {
@@ -157,7 +157,7 @@ const en = {
   },
   footer: {
     description: 'Trusted beverage manufacturer & OEM/ODM private label partner in Vietnam, delivering quality drinks to global markets.',
-    companyName: 'Chau Giang Food Processing Trade Co., Ltd.',
+    companyName: 'Chau Giang Food Processing Trade Company Limited.',
     companyTagline: 'A trusted partner for 100+ global brands',
     companyP1: 'Established in 1990, Chau Giang Food Processing Trade Co Ltd., has grown into a trusted beverage manufacturer in Vietnam.',
     companyP2: 'We carefully select premium-quality ingredients and apply modern production processes to ensure the highest standards in every product. Our portfolio includes pure coconut water, coconut water with pulp, fruit-infused coconut beverages, coconut milk, and a wide range of refreshing drinks.',
@@ -204,7 +204,7 @@ const en = {
     discover: 'Discover our company',
     foundername: 'Mrs. Le Thi Tu',
     founder: 'Founder and Director',
-    founderQuote: '"Trust is built on reliability, transparency and responsibility to every partner."',
+    founderQuote: 'Trust is built on reliability, transparency and responsibility to every partner.',
     work: 'Let’s work together',
     idea: 'Have a beverage idea?',
     ideaText: 'Tell us what you need and our team will help you explore the right formula, packaging and production solution.',
@@ -212,7 +212,7 @@ const en = {
     locate2: 'Lot A5-6, D2 Street, Area A5, National Highway 22, Tan Phu Trung Commune, Cu Chi District, Ho Chi Minh City, Vietnam'
   },
   about: {
-    title: 'Chau Giang Food Processing Trade Co., Ltd.',
+    title: 'Chau Giang Food Processing Trade Company Limited.',
     intro: 'Established in 1990 with more than 35 years of experience, Chau Giang continues expanding advanced production lines and international markets while delivering the highest service standards.',
     why: 'Why choose us?',
     sample: 'FREE SAMPLE',
@@ -221,10 +221,10 @@ const en = {
     design: 'FREE LABEL DESIGN',
     quality: 'HIGH QUALITY',
     delivery: 'FLASH DELIVERY',
-    family: 'Chau Giang Food Processing Trade Co., Ltd.',
+    family: 'Chau Giang Food Processing Trade Company Limited.',
     familyIntro: 'Established in 1990 with over 35 years of beverage manufacturing experience, Chau Giang continues expanding production lines and improving processes to meet international standards.',
     products: 'Our Products',
-    productsIntro: 'With more than 35 years of leadership in food and beverage, coconut water, brown rice milk, soy milk, oat milk, fruit juice, aloe vera and energy drinks are our best-selling products.',
+    productsIntro: 'With more than 35 years of leadership in food and beverage, coconut water, brown rice milk, soy milk, oat milk, fruit juice, aloe vera, and energy drinks are our best-selling products. Backed by modern facilities and strict quality control, we bring authentic Vietnamese flavors and reliable OEM/ODM solutions to customers around the world.',
     certifications: 'Certifications',
     factory: 'Our Factory',
     factoryIntro1: 'To meet international standards and market needs, Chau Giang prioritizes upgrading modern equipment and machinery. Our factory currently operates fully automatic can filling lines and PET bottle lines capable of handling products from hot-fill to cold-fill.',
@@ -237,7 +237,7 @@ const en = {
     founderP1: 'Born in 1955, Ms. Le Thi Tu built her career in manufacturing. Drawing on the experience she gained over the years, she founded the Chau Giang factory in 1990, and it has been in continuous operation ever since.',
     founderP2: 'Under her leadership, Chau Giang has grown into an OEM and ODM beverage manufacturing partner with 4+ factories, serving customers in 50+ countries and working with 100+ global brands.',
     founderP3: 'Her guiding goal is a life of "prosperity and happiness" (Ấm no - Hạnh phúc) for every employee and worker, which she regards as the foundation of the company`s success today. She firmly believes that trust comes first in this business.',
-    founderQuote: '"Trust is built on reliability, transparency and responsibility to every partner."',
+    founderQuote: 'Trust is built on reliability, transparency and responsibility to every partner.',
     employee: 'Employee System',
     employeeIntro: 'Behind every beverage exported to global markets is a passionate, multidisciplinary team of R&D food technologists, quality assurance engineers, and skilled production operators. Combining over three decades of beverage manufacturing expertise with continuous technical training, our workforce oversees every stage from raw fruit selection and formulation to automated filling, sterilization, and export packaging. Driven by strict hygiene discipline, workplace safety, and international quality standards, our people ensure consistent flavor, superior product stability, and reliable OEM/ODM fulfillment for partners worldwide.',
     advantages: 'OUR ADVANTAGES',
