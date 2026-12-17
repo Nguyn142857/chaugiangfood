@@ -29,7 +29,7 @@ public class AuthController {
 
     public AuthController(AuthenticationManager authenticationManager, UserRepository userRepository,
                           JwtTokenService tokenService,
-                          @Value("${app.jwt.expiration-seconds:518400}") long expirationSeconds) {
+                          @Value("${app.jwt.expiration-seconds:28800}") long expirationSeconds) {
         this.authenticationManager = authenticationManager;
         this.userRepository = userRepository;
         this.tokenService = tokenService;

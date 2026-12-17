@@ -38,8 +38,12 @@ class JwtTokenServiceTest {
     @Test
     void rejectsTokenWhoseSignatureWasChanged() {
         String token = tokenService.createToken("admin@example.com");
-        String tamperedToken = token.substring(0, token.length() - 1)
-                + (token.endsWith("a") ? "b" : "a");
+        // Sửa ký tự đầu của chữ ký: ký tự cuối base64url có bit thừa nên đổi nó có thể không đổi chữ ký
+        int signatureStart = token.lastIndexOf('.') + 1;
+        char original = token.charAt(signatureStart);
+        String tamperedToken = token.substring(0, signatureStart)
+                + (original == 'A' ? 'B' : 'A')
+                + token.substring(signatureStart + 1);
 
         assertThrows(BadCredentialsException.class, () -> tokenService.validateAndGetSubject(tamperedToken));
     }

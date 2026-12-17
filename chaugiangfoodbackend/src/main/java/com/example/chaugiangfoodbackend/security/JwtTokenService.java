@@ -22,7 +22,7 @@ public class JwtTokenService {
     private final ObjectMapper objectMapper;
 
     public JwtTokenService(@Value("${app.jwt.secret}") String secret,
-                           @Value("${app.jwt.expiration-seconds:518400}") long expirationSeconds,
+                           @Value("${app.jwt.expiration-seconds:28800}") long expirationSeconds,
                            ObjectMapper objectMapper) {
         this.secret = secret.getBytes(StandardCharsets.UTF_8);
         if (this.secret.length < 32) {
