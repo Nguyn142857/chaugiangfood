@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import CGlogo from '../../assets/logo.png'
 import LanguageDropdown from './LanguageDropdown.vue'
+import { apiBaseUrl } from '../../services/api'
 
 const router = useRouter()
 const route = useRoute()
@@ -20,7 +21,6 @@ interface ProductCategory {
 
 const categories = ref<ProductCategory[]>([])
 const categoryError = ref('')
-const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '')
 let categoryController: AbortController | null = null
 
 const searchFilters = reactive({
@@ -201,11 +201,11 @@ onUnmounted(() => {
                     {{ t('breadcrumb.profile') }}
                   </router-link>
                 </li>
-                <li>
-                  <router-link class="cg-fit-link" to="/catalog">
-                    {{ t('nav.catalog') }}
-                  </router-link>
-                </li>
+                  <!-- <li>
+                    <router-link class="cg-fit-link" to="/catalog">
+                      {{ t('nav.catalog') }}
+                    </router-link>
+                  </li> -->
               </ul>
             </div>
           </li>

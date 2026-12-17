@@ -1,5 +1,5 @@
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
-import HomeView from '../features/home/views/HomeView2.vue'
+import HomeView from '../features/home/views/HomeView.vue'
 
 const routes: RouteRecordRaw[] = [
   {
@@ -7,11 +7,6 @@ const routes: RouteRecordRaw[] = [
     name: 'home',
     component: HomeView
   },
-  // {
-  //   path: '/home2',
-  //   name: 'home2',
-  //   component: () => import('../features/home/views/HomeView2.vue')
-  // },
   {
     path: '/catalog',
     name: 'catalog',
@@ -58,13 +53,7 @@ const routes: RouteRecordRaw[] = [
     path: '/products',
     name: 'products',
     meta: { breadcrumb: 'PRODUCTS', breadcrumbSection: true },
-    component: () => import('../features/products/views/ProductsView2.vue')
-  },
-  {
-    path: '/products2',
-    name: 'products2',
-    meta: { breadcrumb: 'PRODUCTS', breadcrumbSection: true },
-    component: () => import('../features/products/views/ProductsView2.vue')
+    component: () => import('../features/products/views/ProductsView.vue')
   },
   {
     path: '/products/:slug',
@@ -75,14 +64,14 @@ const routes: RouteRecordRaw[] = [
     },
     component: () => import('../features/products/views/ProductDetailView.vue')
   },
+  // Giữ đường dẫn cũ /products2 để link đã chia sẻ không bị hỏng
+  {
+    path: '/products2',
+    redirect: (to) => ({ path: '/products', query: to.query })
+  },
   {
     path: '/products2/:slug',
-    name: 'product-detail2',
-    meta: {
-      breadcrumb: 'PRODUCT',
-      breadcrumbParents: [{ label: 'PRODUCTS', to: '/products2' }]
-    },
-    component: () => import('../features/products/views/ProductDetailView2.vue')
+    redirect: (to) => ({ name: 'product-detail', params: { slug: to.params.slug } })
   },
   {
     path: '/certificate',
@@ -212,7 +201,9 @@ const routes: RouteRecordRaw[] = [
   },
   {
     path: '/:pathMatch(.*)*',
-    redirect: '/'
+    name: 'not-found',
+    meta: { breadcrumb: '404', noindex: true },
+    component: () => import('../features/common/NotFoundView.vue')
   }
 ]
 

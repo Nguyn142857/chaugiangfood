@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.transaction.annotation.Transactional;
@@ -17,10 +18,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.http.MediaType.APPLICATION_JSON;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest
+@ActiveProfiles("dev")
 @AutoConfigureMockMvc
 class ChaugiangfoodbackendApplicationTests {
     @Autowired
@@ -54,6 +57,15 @@ class ChaugiangfoodbackendApplicationTests {
         mockMvc.perform(get("/api/admin/reports"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.monthlyActivity.length()").value(6));
+    }
+
+    @Test
+    void sitemapIsPublicAndListsMainPages() throws Exception {
+        mockMvc.perform(get("/sitemap.xml"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("/products</loc>")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("hreflang=\"vi\"")));
+        mockMvc.perform(get("/api/sitemap.xml")).andExpect(status().isOk());
     }
 
     @Test

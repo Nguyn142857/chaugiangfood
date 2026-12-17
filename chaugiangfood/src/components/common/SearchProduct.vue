@@ -34,7 +34,7 @@ function submitSearch() {
 
   if (props.navigateToProducts) {
     void router.push({
-      name: 'products2',
+      name: 'products',
       query: searchTerm ? { search: searchTerm } : {}
     })
   }

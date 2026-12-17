@@ -9,6 +9,7 @@ import BanneImageNews1 from '../../../assets/social image - square/signature mai
 import BanneImageNews2 from '../../../assets/social image - square/signature mail 2.jpg'
 import BanneImageNews3 from '../../../assets/social image - square/signature mail 3.jpg'
 import { breadcrumbState } from '../../../utils/breadcrumbState'
+import { apiBaseUrl } from '../../../services/api'
 
 type NewsType = 'NEWS' | 'EVENT'
 type NewsFilter = 'ALL' | NewsType
@@ -70,7 +71,6 @@ interface PageResponse<T> {
   totalElements: number
 }
 
-const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '')
 const route = useRoute()
 const router = useRouter()
 const { locale, t } = useI18n()

@@ -13,6 +13,11 @@ export default defineConfig({
       '/uploads': {
         target: 'http://localhost:8080',
         changeOrigin: true
+      },
+      // sitemap.xml do backend tạo từ database (production: cấu hình reverse proxy tương tự)
+      '/sitemap.xml': {
+        target: 'http://localhost:8080',
+        changeOrigin: true
       }
     }
   }
