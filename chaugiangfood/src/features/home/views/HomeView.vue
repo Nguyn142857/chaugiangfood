@@ -1,507 +1,676 @@
 <script setup lang="ts">
-import { computed, reactive, ref } from 'vue'
-import ImgCol1Rows1 from '../../../assets/1.jpg'
-import ImgCol2Rows1 from '../../../assets/2.jpg'
-import ImgCol3Rows1 from '../../../assets/3.jpg'
-import ImgCol4Rows1 from '../../../assets/4.jpg'
-import ImgCol1Rows2 from '../../../assets/5.png'
-import ImgCol2Rows2 from '../../../assets/6.jpg'
-import ImgCol3Rows2 from '../../../assets/7.jpg'
-import ImgCol4Rows2 from '../../../assets/9.jpg'
-import bgImage from '../../../assets/social image - square/Artboard 1-100.jpg'
-import CoTuimg from '../../../assets/social image - square/cô Tứ.jpg'
+import { useI18n } from 'vue-i18n'
+import aboutImage1 from '../../../assets/social image - square/aboutushome1.jpg'
+import aboutImage2 from '../../../assets/social image - square/aboutushome2.jpg'
+import aboutImage3 from '../../../assets/social image - square/aboutushome3.jpg'
+import aboutImage4 from '../../../assets/social image - square/aboutushome4.jpg'
+import directorImage from '../../../assets/social image - square/cô Tứ.jpg'
 import SlideBanner from '../components/Slidesbanner.vue'
+import FeaturedProductsSection from '../../products/components/FeaturedProductsSection.vue'
+import ContactBackground from '../../home/components/ContactBackground.vue'
 
+const { t } = useI18n()
 
-
-const categories = [
-  'All Products',
-  'Coconut Juice',
-  'Sparkling Juice',
-  'Fruit Juice',
-  'Milk Drink',
-  'Tea Drink',
-  'Aloe Vera Drink',
-  "Bird's Nest Drink",
-  'Kombucha Drink',
-  'Basil Seed Drink',
-  'Coffee Drink',
-  'Energy Drink'
-] as const
-
-type CategoryName = (typeof categories)[number]
-
-interface ProductItem {
-  id: number
-  name: string
-  category: Exclude<CategoryName, 'All Products'>
-  badge?: string
-  image: string
-}
-
-const selectedCategory = ref<CategoryName>('All Products')
-
-const featuredProducts: ProductItem[] = [
-  { id: 1, name: 'Pure Coconut Juice 330ml', category: 'Coconut Juice', badge: 'Best Seller', image: ImgCol1Rows1 },
-  { id: 2, name: 'Mango Nectar Juice', category: 'Fruit Juice', badge: 'New', image: ImgCol2Rows1 },
-  { id: 3, name: 'Aloe Vera Original Drink', category: 'Aloe Vera Drink', badge: 'Featured', image: ImgCol3Rows1 },
-  { id: 4, name: 'Passion Fruit Sparkling', category: 'Sparkling Juice', image: ImgCol4Rows1 },
-  { id: 5, name: 'Roasted Coconut Milk Drink', category: 'Milk Drink', badge: 'Special', image: ImgCol1Rows2 },
-  { id: 6, name: 'Vietnamese Iced Milk Coffee', category: 'Coffee Drink', image: ImgCol2Rows2 },
-  { id: 7, name: 'Pineapple Tropical Juice', category: 'Fruit Juice', image: ImgCol3Rows2 },
-  { id: 8, name: 'Lychee Aloe Vera Drink', category: 'Aloe Vera Drink', badge: 'New', image: ImgCol4Rows2 },
-  { id: 9, name: 'Lychee Aloe Vera Drink', category: "Bird's Nest Drink", badge: 'New', image: ImgCol4Rows2 },
-  { id: 10, name: 'Lychee Aloe Vera Drink', category: 'Kombucha Drink', badge: 'New', image: ImgCol4Rows2 },
-  { id: 11, name: 'Lychee Aloe Vera Drink', category: 'Basil Seed Drink', badge: 'New', image: ImgCol4Rows2 },
-  { id: 12, name: 'Lychee Aloe Vera Drink', category: 'Energy Drink', badge: 'New', image: ImgCol4Rows2 }
-]
-
-const filteredProducts = computed(() => {
-  if (selectedCategory.value === 'All Products') return featuredProducts
-  return featuredProducts.filter((item) => item.category === selectedCategory.value)
-})
-
-const formData = reactive({
-  name: '',
-  surname: '',
-  email: '',
-  message: ''
-})
-
-const submitted = ref(false)
-const errorMsg = ref('')
-
-function handleSubmit() {
-  errorMsg.value = ''
-  if (!formData.name.trim() || !formData.email.trim() || !formData.message.trim()) {
-    errorMsg.value = 'Please fill in Name, Email, and Message.'
-    return
-  }
-  submitted.value = true
-  formData.name = ''
-  formData.surname = ''
-  formData.email = ''
-  formData.message = ''
-}
 </script>
 
 <template>
-  <main class="cg-home">
-    <!-- 1. BANNER + CHỮ -->
+  <main class="home-page">
     <SlideBanner />
 
-    <!-- 4. SẢN PHẨM MỚI, ĐẶC BIỆT HOẶC NỔI BẬT -->
-    <section id="featured-products" class="py-4">
-  <div class="container">
-    <div class="row row-cols-2 row-cols-lg-4 g-3 g-md-4">
-      <div v-for="product in filteredProducts" :key="product.id" class="col">
-        <div class="cg-product-card h-100 text-start">
-          <div class="cg-product-thumb position-relative">
-            <img
-              :src="product.image"
-              class="w-100 h-100 object-fit-cover"
-              :alt="product.name"
-            />
-            <span v-if="product.badge" class="cg-product-badge">{{ product.badge }}</span>
-
-            <!-- Lớp chữ hiện lên khi hover -->
-            <div class="cg-product-overlay d-flex flex-column justify-content-end p-3">
-              <span class="cg-overlay-cat text-uppercase">{{ product.category }}</span>
-              <h3 class="cg-overlay-title mb-0">{{ product.name }}</h3>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-    <div class="Ceo-About-us">
-    <!-- 2. ABOUT + VIDEO -->
-    <section class="Aboutus">
+    <section class="intro-strip" :aria-label="t('home.highlights')">
       <div class="container">
-        <div class="about-frame">
-          <div class="row align-items-stretch">
-            <div class="col-12 col-lg-5">
-              <div class="video-box">
-                <iframe src="https://www.youtube.com/embed/lYsEiGUrlJY?rel=0" title="Chau Giang Food Company Profile"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                  allowfullscreen></iframe>
-              </div>
+        <div class="intro-grid">
+          <div class="intro-copy">
+            <h1>{{ t('home.title') }}</h1>
+            <!-- <span class="eyebrow">{{ t('home.eyebrow') }}</span>
+            <p>
+              {{ t('home.intro') }}
+            </p>
+
+            <div class="stats-grid">
+              <article v-for="stat in stats" :key="stat.label" class="stat-card">
+                <strong>{{ stat.value }}</strong>
+                <span>{{ stat.label }}</span>
+              </article>
             </div>
 
-            <div class="col-12 col-lg-7">
-              <div class="about-text-box">
-                <span class="about-label">About Us</span>
-                <h2 class="about-heading CGFprocessingtrade">
-                  Chau Giang Food Processing Trade
-                </h2>
-                <p class="about-desc mb-0">
-                  Established in 1990, Chau Giang Food Processing Trade Company, with more than 36
-                  years of experience, is currently extending its cutting-edge production line system
-                  and fostering its expansion into international markets, while continuously providing
-                  the highest level of customer service to meet product quality and demand.
-                </p>
-              </div>
-            </div>
+            <div class="intro-actions">
+              <a href="#featured-products" class="primary-button">{{ t('home.explore') }}</a>
+            </div> -->
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 8. CEO  -->
-    <section class="CEO-Co-Tu">
+    <FeaturedProductsSection />
+
+    <section class="about-section section-padding">
       <div class="container">
-        <div class="about-frame">
-          <div class="row align-items-stretch">
-            <div class="col-12 col-lg-8">
-              <div class="about-text-box">
-                <span class="about-label">Mrs. Le Thi Tu</span>
-                <h2 class="about-heading CGFprocessingtrade">
-                  <span class="ceo-role-italic">Founder and Director</span>
-                </h2>
-                <p class="about-desc mb-4">
-                  Born in 1955, Ms. Le Thi Tu built her career in manufacturing. Drawing on the experience she gained
-                  over the years, she founded the Chau Giang factory in 1990, and it has been in continuous operation
-                  ever since.</p>
-                <p class="about-desc mb-4">
-
-                  Under her leadership, Chau Giang has grown into an OEM and ODM beverage manufacturing partner with 4+
-                  factories, serving customers in 50+ countries and working with 100+ global brands.</p>
-                <p class="about-desc mb-4">
-
-                  Her guiding goal is a life of "prosperity and happiness" (Ấm no - Hạnh phúc) for every employee and
-                  worker, which she regards as the foundation of the company's success today. She firmly believes that
-                  trust comes first in this business.</p>
-                <p class="ceo-quote mb-0">
-                  "Trust is built on reliability, transparency and responsibility to every partner."
-                </p>
-              </div>
+        <div class="about-grid">
+          <div class="about-gallery">
+            <div class="gallery-col">
+              <img :src="aboutImage2" alt="Chau Giang beverage products" class="ratio-3-4" />
+              <img :src="aboutImage1" alt="Chau Giang production" class="ratio-4-3" />
             </div>
 
-            <div class="col-12 col-lg-4">
-              <div class="video-box">
-                <img :src="CoTuimg" alt="Co Tu Image" class="img-fluid w-100 h-100 object-fit-cover" />
-              </div>
+            <div class="gallery-col">
+              <img :src="aboutImage3" alt="Chau Giang factory" class="ratio-4-3" />
+              <img :src="aboutImage4" alt="Chau Giang team" class="ratio-3-4" />
             </div>
+          </div>
+
+          <div class="about-copy">
+            <span class="eyebrow light" style="color: #5a635e;">{{ t('home.about') }}</span>
+            <h2>{{ t('home.companyname') }}</h2>
+            <p>
+              {{ t('home.aboutP1') }}
+            </p>
+            <p>
+              {{ t('home.aboutP2') }}
+            </p>
+
+            <!-- <div class="feature-list">
+              <span>{{ t('home.filling') }}</span>
+              <span>{{ t('home.packaging') }}</span>
+              <span>{{ t('home.standards') }}</span>
+            </div>
+
+            <a href="/company-profile" class="text-link light-link">{{ t('home.discover') }} <span>→</span></a> -->
+          </div>
+        </div>
+      </div>
+
+      <div class="container">
+        <div class="director-card">
+          <div class="director-copy">
+            <h2>{{ t('home.foundername') }}</h2>
+            <p class="director-role">{{ t('home.founder') }}</p>
+            <p>{{ t('about.founderP1') }}</p>
+            <p>{{ t('about.founderP2') }}</p>
+            <p>{{ t('about.founderP3') }}</p>
+          </div>
+
+          <div class="director-media">
+            <img :src="directorImage" alt="Mrs. Le Thi Tu" />
           </div>
         </div>
       </div>
     </section>
-</div>
-    <!-- 7. FORM CONTACT -->
-    <section id="contact-section" class="py-4 pb-5">
+
+    <section class="founder-quote-section">
       <div class="container">
-        <div class="BGfrom d-flex justify-content-center align-items-start px-3 px-md-4 py-5"
-          :style="{ backgroundImage: `url(${bgImage})` }">
-          <form class="SubFrom text-start" @submit.prevent="handleSubmit">
-            <div v-if="errorMsg" class="alert alert-danger py-2 px-3 small mb-3" role="alert">
-              {{ errorMsg }}
-            </div>
+        <figure class="founder-quote-box">
+          <blockquote class="founder-quote">
+            {{ t('home.founderQuote') }}
+          </blockquote>
+        </figure>
+      </div>
+    </section>
 
-            <div v-if="submitted" class="alert alert-success py-2 px-3 small mb-3" role="status">
-              Thank you! Your message has been sent.
-            </div>
-
-            <div class="row g-3 mb-3">
-              <div class="col-12 col-md-6">
-                <label for="Name" class="form-label cg-label">Name</label>
-                <input id="Name" v-model="formData.name" type="text" placeholder="Enter your name"
-                  class="form-control cg-input" />
-              </div>
-
-              <div class="col-12 col-md-6">
-                <label for="Surname" class="form-label cg-label">Surname</label>
-                <input id="Surname" v-model="formData.surname" type="text" placeholder="Enter your surname"
-                  class="form-control cg-input" />
-              </div>
-            </div>
-
-            <div class="mb-3">
-              <label for="Email" class="form-label cg-label">Email</label>
-              <input id="Email" v-model="formData.email" type="email" placeholder="name@company.com"
-                class="form-control cg-input" />
-            </div>
-
-            <div class="mb-4">
-              <label for="Message" class="form-label cg-label">Message</label>
-              <textarea id="Message" v-model="formData.message" rows="4" placeholder="Write your message here..."
-                class="form-control cg-input"></textarea>
-            </div>
-
-            <button type="submit" class="btn cg-submit-btn w-100 py-2 fw-semibold" style="background-color: #05733B; color: white;">
-              Submit
-            </button>
-          </form>
+    <section class="director-section section-padding">
+      <div class="container">
+        <div class="video-card">
+          <iframe src="https://www.youtube.com/embed/lYsEiGUrlJY?rel=0" title="Chau Giang Food Company Profile"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen></iframe>
         </div>
       </div>
     </section>
+
+    <ContactBackground />
   </main>
 </template>
 
 <style scoped>
-.CEO-Co-Tu .about-label {
-  /* Ví dụ: đổi cỡ chữ hoặc màu cho dòng "Mrs. Le Thi Tu" */
-  font-size: 4rem;
-  font-weight: 700;
-  color: #000;
+.home-page {
+  --green: #05733b;
+  --lime: #8cc540;
+  --lime-dark: #74ae28;
+  --lime-soft: #b7ea6c;
+  --ink: #173225;
+  --body-copy: #000000;
+  --muted: #587063;
+  --paper: #fff;
+  background: #ffffff;
 }
 
-.CEO-Co-Tu .about-heading i {
-  color: #000;
-  /* Giữ đúng màu xanh của CGFprocessingtrade nếu cần */
-  font-weight: 400;
-  font-size: 2rem;
-  font: italic;
+.home-page :deep(.container) {
+  max-width: 1440px;
 }
 
-.CEO-Co-Tu .ceo-role-italic {
-  color: #000000;
-  font-weight: 400;
-  font-size: 2rem;
-  font-style: italic;
+.section-padding {
+  padding: 24px 0;
+  justify-content: center;
 }
 
-.CEO-Co-Tu .about-desc{
-  font-size: 1.4rem;
+.eyebrow {
+  display: inline-block;
+  font-size: 1.25rem;
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: 0.16em;
 }
 
-.CEO-Co-Tu .ceo-quote {
-  color: #05733B;
-  font-size: 1.2rem;
-  line-height: 1.65;
-  font: italic bold;
-  margin-top: 0.75rem;
-}
-
-.about-frame {
-  padding: 12px;
-}
-
-.video-box {
+.intro-strip {
   position: relative;
-  width: 100%;
-  height: 100%;
-  min-height: 360px;
-  overflow: hidden;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 64px 0;
+  background: #ffffff;
 }
 
-.video-box iframe {
-  position: absolute;
-  inset: 0;
+.intro-strip .container {
   width: 100%;
-  height: 100%;
-  border: 0;
+  margin-inline: auto;
 }
 
-.about-text-box {
-  background-color: #d9edc2;
+.intro-grid {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.intro-copy {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.intro-copy h1 {
+  padding-top: 1.5rem;
+  max-width: 1440px;
+  margin: 0;
+  color: var(--lime);
+  font-size: 64px;
+  font-weight: 400;
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+  text-align: center;
+}
+
+.intro-copy p {
+  max-width: 720px;
+  margin-inline: auto;
+  color: var(--body-copy);
+  font-size: 1.08rem;
+  line-height: 1.75;
+}
+
+.stats-grid {
+  justify-content: center;
+  width: 100%;
+  max-width: 1080px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin: 32px auto 0;
+}
+
+.stat-card {
+  min-height: 132px;
+  padding: 22px 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border-radius: 18px;
+}
+
+.stat-card strong {
+  font-size: clamp(2rem, 4vw, 3.3rem);
+  line-height: 1;
+}
+
+.stat-card span {
+  font-weight: 700;
+}
+
+.intro-actions {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 24px;
+  margin-top: 32px;
+}
+
+.primary-button {
+  padding: 14px 22px;
+  border-radius: 999px;
+  color: #ffffff;
+  background: var(--green);
+  font-weight: 700;
+  text-decoration: none;
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.primary-button:hover {
+  color: #ffffff;
+  background: #045d31;
+  transform: translateY(-2px);
+}
+
+.text-link {
+  color: var(--green);
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.text-link:hover {
+  color: var(--lime-dark);
+}
+
+.text-link.light-link {
+  color: var(--green);
+}
+
+.text-link.light-link:hover {
+  color: var(--lime-dark);
+}
+
+.text-link span {
+  display: inline-block;
+  color: var(--lime);
+  transition: transform 0.2s ease;
+}
+
+.text-link:hover span {
+  transform: translateX(5px);
+}
+
+.section-heading {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  margin-bottom: 36px;
+}
+
+.section-heading h2 {
+  margin: 12px 0 0;
+  color: var(--green);
+  font-size: clamp(2.2rem, 4vw, 3.8rem);
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+}
+
+.about-section {
+  background: #ffffff;
+}
+
+.about-section.section-padding {
+  padding-bottom: 24px;
+}
+
+.about-section .eyebrow,
+.about-section .eyebrow.light {
+  color: var(--lime-dark);
+  font-weight: 700;
+}
+
+.director-section.section-padding {
+  padding-top: 24px;
+  max-width: 1440px;
+  width: 100%;
+  margin-inline: auto;
+}
+
+/* Tỷ lệ 3 phần ảnh - 7 phần chữ trên desktop, kéo khung ảnh cao bằng chữ */
+.about-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 3.5fr) minmax(0, 6.5fr);
+  gap: 40px;
+  align-items: stretch;
+}
+
+.about-gallery {
+  width: 100%;
   height: 100%;
-  min-height: 440px;
-  padding: 84px 72px;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  align-items: stretch;
+}
+
+.gallery-col {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.gallery-col img {
+  width: 100%;
+  min-height: 0;
+  display: block;
+  border-radius: 18px;
+  border: 1px solid #cce3d3;
+  object-fit: cover;
+  box-shadow: 0 14px 32px rgba(5, 115, 59, 0.08);
+}
+
+.ratio-3-4 {
+  flex: 4 1 0%;
+}
+
+.ratio-4-3 {
+  flex: 3 1 0%;
+}
+
+.about-copy {
+  height: 100%;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: flex-start;
   text-align: left;
-  white-space: pre-line;
+  padding: clamp(28px, 4vw, 48px);
+  border-radius: 28px;
+  color: var(--body-copy);
+  line-height: 1.5;
+  background: rgba(140, 197, 64, 0.3);
+  border: 1px solid #cce3d3;
+  box-shadow: 0 18px 40px rgba(5, 115, 59, 0.08);
 }
 
-.about-label {
-  color: #1f2937;
-  font-size: 3rem;
+.about-copy h2 {
+  margin: 12px 0 20px;
+  color: var(--green);
+  font-size: clamp(2.2rem, 4vw, 3.1rem);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+}
+
+.about-copy p {
+  width: 100%;
+  max-width: 820px;
+  margin: 0 0 18px;
+  color: var(--body-copy);
+  font-size: clamp(1.05rem, 1.45vw, 1.4rem);
   font-weight: 500;
-  margin-bottom: 8px;
+  line-height: 1.55;
 }
 
-.about-heading {
-  color: #1b7a3d;
-  font-size: clamp(1.5rem, 2.1vw, 2rem);
+.about-copy p:last-child {
+  margin-bottom: 0;
+}
+
+.feature-list {
+  justify-content: flex-start;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 28px 0;
+}
+
+.feature-list span {
+  padding: 9px 13px;
+  border-radius: 999px;
+  color: var(--green);
+  background: #ffffff;
+  border: 1px solid rgba(5, 115, 59, 0.25);
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+
+.video-card {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 24px;
+  margin: 12px auto 0;
+  background: #dfeadd;
+  box-shadow: 0 20px 50px rgba(23, 50, 37, 0.12);
+}
+
+.video-card iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.director-card {
+  min-height: 620px;
+  margin-top: 24px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.75fr);
+  gap: 36px;
+  align-items: stretch;
+}
+
+.director-copy {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-end;
+  text-align: right;
+  padding: clamp(28px, 4vw, 48px);
+  border-radius: 28px;
+  background: rgba(140, 197, 64, 0.3);
+  border: 1px solid #cce3d3;
+  color: var(--body-copy);
+  box-shadow: 0 18px 40px rgba(5, 115, 59, 0.08);
+}
+
+.director-copy h2 {
+  margin: 0 0 6px;
+  color: var(--green);
+  font-family: var(--font-sans);
+  font-size: clamp(2.2rem, 3.6vw, 3.4rem);
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+}
+
+.director-copy .director-role {
+  width: 100%;
+  max-width: 100%;
+  margin: 0 0 22px;
+  color: var(--lime-dark);
+  font-family: var(--font-sans);
+  font-size: clamp(1rem, 1.25vw, 1.2rem);
+  font-style: italic;
   font-weight: 600;
-  line-height: 1.3;
-  margin-bottom: 16px;
+  line-height: 1.4;
+  text-align: right;
 }
 
-.about-desc {
-  color: #1f2937;
-  font-size: 0.98rem;
-  line-height: 1.65;
+.director-copy p {
+  width: 100%;
+  max-width: 100%;
+  margin: 0 0 18px;
+  color: var(--body-copy);
+  font-family: var(--font-sans);
+  font-size: clamp(1.05rem, 1.75vw, 1.45rem);
+  font-weight: 500;
+  line-height: 1.55;
+  text-align: right;
 }
 
-.CEO-Co-Tu .about-desc {
-  color: #1f2937;
-  font-size: 1.2rem;
-  line-height: 1.65;
+.director-copy p:last-child {
+  margin-bottom: 0;
+}
+
+.director-media {
+  width: 100%;
+  height: 100%;
+  min-height: 440px;
+  overflow: hidden;
+  border-radius: 28px;
+  border: 1px solid #cce3d3;
+  box-shadow: 0 18px 40px rgba(5, 115, 59, 0.12);
+}
+
+.director-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+}
+
+.founder-quote-section {
+  margin-top: 10px;
+  padding: 28px 0 12px;
+}
+
+.founder-quote-box {
+  position: relative;
+  isolation: isolate;
+  width: min(100%, 1100px);
+  margin: 10px auto;
+  padding: clamp(20px, 3vw, 36px) clamp(20px, 4vw, 48px);
+  border-radius: 24px;
+  overflow: hidden;
+  text-align: center;
+}
+
+.founder-quote {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: #8CC540;
+  font-family: 'Fz Poppins', sans-serif;
+  font-size: 36px;
+  /* font-style: italic; */
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0;
+  text-align: center;
+}
+
+.founder-quote::before {
+  position: absolute;
+  z-index: -1;
+  top: -0.5em;
+  left: 0.16em;
+  color: rgba(255, 255, 255, 0.16);
+  content: '“';
+  font-size: clamp(9rem, 20vw, 18rem);
+  font-style: normal;
+  font-weight: 800;
+  line-height: 1;
 }
 
 @media (max-width: 991.98px) {
-  .video-box {
-    min-height: 280px;
-    aspect-ratio: 16 / 9;
+  .section-padding {
+    padding: 72px 0;
   }
 
-  .about-text-box {
-    min-height: auto;
-    padding: 32px 24px;
+  .section-heading,
+  .about-grid,
+  .director-card {
+    grid-template-columns: 1fr;
+  }
+
+  .about-grid {
+    gap: 40px;
+  }
+
+  .about-gallery,
+  .gallery-col {
+    height: auto;
+  }
+
+  .ratio-3-4 {
+    flex: none;
+    aspect-ratio: 3 / 4;
+  }
+
+  .ratio-4-3 {
+    flex: none;
+    aspect-ratio: 4 / 3;
+  }
+
+  .about-copy {
+    height: auto;
+  }
+
+  .director-card {
+    min-height: 0;
+    margin-top: 48px;
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .director-copy {
+    height: auto;
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  .director-copy .director-role,
+  .director-copy p {
+    max-width: 100%;
+    text-align: left;
+  }
+
+  .director-media {
+    min-height: 0;
+    max-width: 360px;
+    aspect-ratio: 3 / 4;
+  }
+
+  .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-.cg-home {
-  width: 100%;
-  max-width: 1920px;
-  margin: 0 auto;
-  background-color: #fbfcf8;
-  color: #1e3928;
+@media (max-width: 575.98px) {
+  .section-padding {
+    padding: 56px 0;
+  }
+
+  .founder-quote-section {
+    margin-top: 24px;
+  }
+
+  .intro-strip {
+    padding: 24px 0;
+  }
+
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .intro-actions {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .video-card {
+    margin: 48px auto 0;
+    aspect-ratio: 4 / 3;
+  }
+
+  .about-copy,
+  .director-copy {
+    padding: 24px 20px;
+    border-radius: 20px;
+  }
+
+  .director-media {
+    max-width: 280px;
+    border-radius: 20px;
+    aspect-ratio: 3 / 4;
+  }
 }
 
-.cg-home :deep(.container) {
-  max-width: 1920px;
-}
-
-.BGfrom {
-  width: 100vw;
-  max-width: 1920px;
-  margin-left: calc(var(--bs-gutter-x, 1.5rem) / -2);
-  height: 100%;
-  min-height: 980px;
-  background-position: center top;
-  background-repeat: no-repeat;
-  background-size: cover;
-}
-
-/* 1. Banner + Chữ */
-.cg-hero {
-  overflow: hidden;
-}
-
-.cg-hero-img {
-  min-height: 420px;
-  max-height: 620px;
-  object-fit: cover;
-}
-
-.cg-hero-overlay {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, rgba(12, 46, 26, 0.78) 0%, rgba(12, 46, 26, 0.35) 60%, rgba(12, 46, 26, 0.1) 100%);
-}
-
-.cg-hero-badge {
-  display: inline-block;
-  background: rgba(140, 197, 64, 0.25);
-  border: 1px solid #8CC540;
-  color: #d9f3b4;
-  font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  padding: 5px 12px;
-  border-radius: 999px;
-}
-
-.TVIES {
-  font-size: clamp(2rem, 4.5vw, 3.2rem);
-  color: #8CC540;
-  font-weight: 300;
-  letter-spacing: 0.5px;
-}
-
-.cg-hero-sub {
-  max-width: 540px;
-  font-size: 1rem;
-  color: rgba(255, 255, 255, 0.9);
-}
-
-.cg-btn-lime {
-  background-color: #8CC540;
-  border: none;
-  color: #163322;
-}
-
-.cg-btn-lime:hover {
-  background-color: #9ed455;
-  color: #163322;
-}
-
-/* 2. About + Video */
-.bg-tropical {
-  background-color: #8CC540 !important;
-}
-
-.CGFprocessingtrade {
-  font-size: 1.75rem;
-  color: #05733B;
-  font-weight: 700;
-  letter-spacing: 0.3px;
-}
-
-.cg-product-card {
-  background: #ffffff;
-  overflow: hidden;
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
-}
-
-.cg-product-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 10px 22px rgba(5, 115, 59, 0.14);
-}
-
-.cg-product-thumb {
-  aspect-ratio: 1 / 1;
-  background: #f3f7f2;
-  overflow: hidden;
-}
-
-.cg-product-thumb img {
-  transition: transform 0.45s ease;
-}
-
-.cg-product-card:hover .cg-product-thumb img {
-  transform: scale(1.06);
-}
-
-.cg-product-badge {
-  position: absolute;
-  top: 10px;
-  left: 10px;
-  z-index: 2;
-  background: #8CC540;
-  color: #193322;
-  font-size: 0.72rem;
-  font-weight: 700;
-  padding: 4px 10px;
-}
-
-/* Lớp phủ chữ trượt từ dưới lên */
-.cg-product-overlay {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    to top,
-    rgba(0, 0, 0, 0.92) 0%,
-    rgba(5, 115, 59, 0) 100%
-  );
-  opacity: 0;
-  transform: translateY(16px);
-  transition: opacity 0.3s ease, transform 0.3s ease;
-}
-
-.cg-product-card:hover .cg-product-overlay {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-.cg-overlay-cat {
-  color: #d9f3b4;
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  margin-bottom: 4px;
-}
-
-.cg-overlay-title {
-  color: #ffffff;
-  font-size: 1rem;
-  font-weight: 700;
-  line-height: 1.35;
+@media (hover: none) {
+  .category-overlay {
+    opacity: 1;
+    transform: none;
+  }
 }
 </style>

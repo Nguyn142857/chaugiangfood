@@ -1,18 +1,21 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref } from 'vue'
 import brochure from '../../assets/CG BROCHURE 2026.pdf'
-
+import Iconcoconut from '../../assets/Products/coconut 490ml.png'
+function openCatalog() {
+  window.open('https://heyzine.com/flip-book/de91f528c2.html', '_blank', 'noopener,noreferrer')
+}
 const isOpen = ref(false)
 const isBrochureMenuOpen = ref(false)
 const widgetRef = ref<HTMLElement | null>(null)
 
 const channels = [
   {
-    id: 'phone',
-    label: 'Gọi điện thoại',
-    sublabel: '+84 903 722 771',
-    href: 'tel:+84903722771',
-    type: 'phone'
+    id: 'messenger',
+    label: 'Messenger',
+    sublabel: 'Châu Giang Food',
+    href: 'https://m.me/chaugiangfood',
+    type: 'messenger'
   },
   {
     id: 'zalo',
@@ -22,11 +25,11 @@ const channels = [
     type: 'zalo'
   },
   {
-    id: 'messenger',
-    label: 'Messenger',
-    sublabel: 'Châu Giang Food',
-    href: 'https://m.me/chaugiangfood',
-    type: 'messenger'
+    id: 'phone',
+    label: 'Gọi điện thoại',
+    sublabel: '+84 903 722 771',
+    href: 'tel:+84903722771',
+    type: 'phone'
   }
 ] as const
 
@@ -69,21 +72,13 @@ onUnmounted(() => {
 
 <template>
   <div ref="widgetRef" class="qa-widget">
-    <!-- 1. Danh sách kênh liên hệ -->
+    <!-- 1. Danh sách kênh liên hệ (bung lên trên nút chính) -->
     <Transition name="qa-stagger">
       <div v-if="isOpen" class="qa-channels" role="menu" aria-label="Kênh liên hệ nhanh">
-        <a
-          v-for="(item, index) in channels"
-          :key="item.id"
-          :href="item.href"
+        <a v-for="(item, index) in channels" :key="item.id" :href="item.href"
           :target="item.type === 'phone' ? undefined : '_blank'"
-          :rel="item.type === 'phone' ? undefined : 'noopener noreferrer'"
-          class="qa-channel-card"
-          :class="`is-${item.type}`"
-          :style="{ '--i': index }"
-          role="menuitem"
-          @click="closeAll"
-        >
+          :rel="item.type === 'phone' ? undefined : 'noopener noreferrer'" class="qa-channel-card"
+          :class="`is-${item.type}`" :style="{ '--i': index }" role="menuitem" @click="closeAll">
           <span class="qa-channel-icon" aria-hidden="true">
             <i v-if="item.type === 'phone'" class="bi bi-telephone-fill" />
             <span v-else-if="item.type === 'zalo'" class="zalo-badge">Zalo</span>
@@ -100,87 +95,63 @@ onUnmounted(() => {
 
     <!-- 2. Brochure popover + FAB phụ -->
     <div class="qa-brochure-group">
+      <button type="button" class="qa-brochure-fab" :class="{ 'is-active': isBrochureMenuOpen }"
+        aria-label="Brochure PDF - Xem trước hoặc tải xuống" :aria-expanded="isBrochureMenuOpen" title="Brochure PDF"
+        @click="toggleBrochureMenu">
+        <i class="bi bi-file-earmark-pdf-fill" aria-hidden="true" />
+        <span class="qa-brochure-pulse" aria-hidden="true" />
+      </button>
+
       <Transition name="qa-popover">
-        <div
-          v-if="isBrochureMenuOpen"
-          class="qa-brochure-popover"
-          role="dialog"
-          aria-label="Tùy chọn Brochure PDF"
-        >
+        <div v-if="isBrochureMenuOpen" class="qa-brochure-popover" role="dialog" aria-label="Tùy chọn Brochure PDF">
           <div class="qa-brochure-head">
             <span class="qa-brochure-badge">PDF</span>
             <div class="qa-brochure-meta">
               <strong>CG Brochure 2026</strong>
               <small>Chọn cách mở tài liệu</small>
             </div>
-            <button
-              type="button"
-              class="qa-brochure-close"
-              aria-label="Đóng"
-              @click="closeAll"
-            >
+            <button type="button" class="qa-brochure-close" aria-label="Đóng" @click="closeAll">
               <i class="bi bi-x-lg" aria-hidden="true" />
             </button>
           </div>
 
           <div class="qa-brochure-actions">
-            <a
-              :href="brochure"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="qa-action-btn is-preview"
-              @click="closeAll"
-            >
-              <i class="bi bi-eye-fill" aria-hidden="true" />
-              <span>Xem trước</span>
-            </a>
-            <a
-              :href="brochure"
-              download="CG-BROCHURE-2026.pdf"
-              class="qa-action-btn is-download"
-              @click="closeAll"
-            >
+            <a :href="brochure" download="CG-BROCHURE-2026.pdf" class="qa-action-btn is-download" @click="closeAll">
               <i class="bi bi-download" aria-hidden="true" />
               <span>Tải xuống</span>
+            </a>
+            <a :href="brochure" target="_blank" rel="noopener noreferrer" class="qa-action-btn is-preview"
+              @click="closeAll">
+              <i class="bi bi-eye-fill" aria-hidden="true" />
+              <span>Xem trước</span>
             </a>
           </div>
         </div>
       </Transition>
-
-      <button
-        type="button"
-        class="qa-brochure-fab"
-        :class="{ 'is-active': isBrochureMenuOpen }"
-        aria-label="Brochure PDF - Xem trước hoặc tải xuống"
-        :aria-expanded="isBrochureMenuOpen"
-        title="Brochure PDF"
-        @click="toggleBrochureMenu"
-      >
-        <i class="bi bi-file-earmark-pdf-fill" aria-hidden="true" />
-        <span class="qa-brochure-pulse" aria-hidden="true" />
-      </button>
     </div>
 
-    <!-- 3. FAB chính Hỏi đáp (design mới) -->
-    <button
-      type="button"
-      class="qa-fab"
-      :class="{ 'is-open': isOpen }"
-      aria-label="Mở kênh hỏi đáp"
-      :aria-expanded="isOpen"
-      @click="toggleChannels"
-    >
-      <span class="qa-fab-ring" aria-hidden="true" />
-      <span class="qa-fab-icon" aria-hidden="true">
-        <Transition name="qa-icon" mode="out-in">
-          <i v-if="!isOpen" key="q" class="bi bi-chat-dots-fill" />
-          <i v-else key="x" class="bi bi-x-lg" />
-        </Transition>
-      </span>
-      <span class="qa-fab-badge" aria-hidden="true" />
-      <span class="qa-fab-label">{{ isOpen ? 'Đóng' : 'Hỏi đáp' }}</span>
-    </button>
+    <!-- 3. FAB chính Hỏi đáp + Icon bên phải (nằm dưới cùng bên trái) -->
+    <div class="qa-main-row">
+      <button type="button" class="qa-fab" :class="{ 'is-open': isOpen }" aria-label="Mở kênh hỏi đáp"
+        :aria-expanded="isOpen" @click="toggleChannels">
+        <span class="qa-fab-ring" aria-hidden="true" />
+        <span class="qa-fab-icon" aria-hidden="true">
+          <Transition name="qa-icon" mode="out-in">
+            <i v-if="!isOpen" key="q" class="bi bi-chat-dots-fill" />
+            <i v-else key="x" class="bi bi-x-lg" />
+          </Transition>
+        </span>
+        <span class="qa-fab-badge" aria-hidden="true" />
+        <span class="qa-fab-label">{{ isOpen ? 'Đóng' : 'Hỏi đáp' }}</span>
+      </button>
+    </div>
   </div>
+
+  <!-- 4. Icon Coconut cố định góc dưới phải: không khung/viền, chỉ động lắc -->
+  <button type="button" class="qa-coconut-right" aria-label="Coconut 490ml - Xem Catalog" title="Coconut 490ml"
+    @click="openCatalog">
+    <img :src="Iconcoconut" alt="Coconut 490ml" class="qa-coconut-img" />
+  </button>
 </template>
 
 <style scoped>
@@ -196,21 +167,89 @@ onUnmounted(() => {
   --cg-surface: #ffffff;
 
   position: fixed;
-  right: 24px;
+  left: 24px;
+  right: auto;
   bottom: 24px;
+  top: auto;
   z-index: 1050;
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
+  align-items: flex-start;
   gap: 14px;
   font-family: inherit;
+}
+
+.qa-main-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* ============ ICON THÊM BÊN PHẢI ============ */
+.qa-right-fab {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  border: 1.5px solid var(--cg-border);
+  background: var(--cg-surface);
+  color: var(--cg-green);
+  font-size: 1.1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(5, 115, 59, 0.14);
+  transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.qa-right-fab:hover {
+  transform: translateY(-2px);
+  background: linear-gradient(135deg, var(--cg-green) 0%, var(--cg-green-mid) 100%);
+  border-color: var(--cg-lime);
+  color: #fff;
+}
+
+.qa-right-tooltip {
+  position: absolute;
+  left: calc(100% + 10px);
+  top: 50%;
+  transform: translateY(-50%) translateX(-6px);
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: var(--cg-ink);
+  color: #fff;
+  font-size: 0.76rem;
+  font-weight: 700;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.16);
+}
+
+.qa-right-tooltip::after {
+  content: '';
+  position: absolute;
+  left: -4px;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  background: var(--cg-ink);
+  transform: translateY(-50%) rotate(45deg);
+}
+
+.qa-right-fab:hover .qa-right-tooltip,
+.qa-right-fab:focus-visible .qa-right-tooltip {
+  opacity: 1;
+  transform: translateY(-50%) translateX(0);
 }
 
 /* ============ CHANNEL CARDS ============ */
 .qa-channels {
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
+  align-items: flex-start;
   gap: 10px;
 }
 
@@ -232,7 +271,7 @@ onUnmounted(() => {
 }
 
 .qa-channel-card:hover {
-  transform: translateX(-6px);
+  transform: translateX(6px);
   border-color: var(--cg-lime);
   box-shadow: 0 14px 30px rgba(5, 115, 59, 0.22);
 }
@@ -271,6 +310,7 @@ onUnmounted(() => {
 .qa-channel-text {
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
   line-height: 1.25;
   min-width: 0;
 }
@@ -339,7 +379,7 @@ onUnmounted(() => {
   position: relative;
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
+  align-items: flex-start;
 }
 
 .qa-brochure-fab {
@@ -398,8 +438,10 @@ onUnmounted(() => {
 
 .qa-brochure-popover {
   position: absolute;
-  right: 58px;
+  left: 58px;
+  right: auto;
   bottom: -6px;
+  top: auto;
   width: 252px;
   padding: 14px;
   border-radius: 18px;
@@ -409,18 +451,19 @@ onUnmounted(() => {
   box-shadow: 0 18px 40px rgba(5, 115, 59, 0.2);
 }
 
-/* arrow */
 .qa-brochure-popover::after {
   content: '';
   position: absolute;
-  right: -7px;
+  left: -7px;
+  right: auto;
   bottom: 18px;
+  top: auto;
   width: 14px;
   height: 14px;
   background: rgba(255, 255, 255, 0.98);
-  border-right: 1px solid var(--cg-border);
+  border-left: 1px solid var(--cg-border);
   border-bottom: 1px solid var(--cg-border);
-  transform: rotate(-45deg);
+  transform: rotate(45deg);
   border-radius: 2px;
 }
 
@@ -507,28 +550,28 @@ onUnmounted(() => {
 }
 
 .qa-action-btn.is-preview {
-  background: linear-gradient(135deg, var(--cg-green) 0%, var(--cg-green-mid) 100%);
+  background: linear-gradient(135deg, #05733b 0%, #0a8a47 100%);
   color: #fff;
   box-shadow: 0 4px 12px rgba(5, 115, 59, 0.24);
 }
 
 .qa-action-btn.is-preview:hover {
-  background: var(--cg-green-dark);
+  background: #04542b;
 }
 
 .qa-action-btn.is-download {
-  background: var(--cg-lime-soft);
-  color: var(--cg-green);
-  border: 1px solid var(--cg-border);
+  background: #eef7e3;
+  color: #05733b;
+  border: 1px solid #d6e7c2;
 }
 
 .qa-action-btn.is-download:hover {
   background: #e1f2cd;
-  border-color: var(--cg-lime);
-  color: var(--cg-green-dark);
+  border-color: #8cc540;
+  color: #04542b;
 }
 
-/* ============ MAIN FAB (design mới) ============ */
+/* ============ MAIN FAB ============ */
 .qa-fab {
   position: relative;
   width: 56px;
@@ -536,7 +579,7 @@ onUnmounted(() => {
   padding: 0;
   border: none;
   border-radius: 999px;
-  background: linear-gradient(135deg, var(--cg-green) 0%, var(--cg-green-mid) 100%);
+  background: linear-gradient(135deg, #05733b 0%, #0a8a47 100%);
   color: #fff;
   cursor: pointer;
   display: inline-flex;
@@ -562,10 +605,9 @@ onUnmounted(() => {
 }
 
 .qa-fab.is-open {
-  background: linear-gradient(135deg, var(--cg-green-dark) 0%, var(--cg-green) 100%);
+  background: linear-gradient(135deg, #04542b 0%, #05733b 100%);
 }
 
-/* Icon giữa */
 .qa-fab-icon {
   position: relative;
   z-index: 2;
@@ -576,12 +618,11 @@ onUnmounted(() => {
   line-height: 1;
 }
 
-/* Vòng ring pulse khi đóng (gợi ý có thể chat) */
 .qa-fab-ring {
   position: absolute;
   inset: 0;
   border-radius: 999px;
-  border: 2px solid var(--cg-lime);
+  border: 2px solid #8cc540;
   opacity: 0;
   pointer-events: none;
   animation: qa-fab-pulse 2.6s ease-out infinite;
@@ -609,7 +650,6 @@ onUnmounted(() => {
   }
 }
 
-/* Badge chấm online ở góc trên-phải */
 .qa-fab-badge {
   position: absolute;
   top: 4px;
@@ -617,7 +657,7 @@ onUnmounted(() => {
   width: 12px;
   height: 12px;
   border-radius: 999px;
-  background: var(--cg-lime);
+  background: #8cc540;
   border: 2px solid #fff;
   box-shadow: 0 0 0 0 rgba(140, 197, 64, 0.6);
   animation: qa-badge-blink 2s ease-in-out infinite;
@@ -630,7 +670,9 @@ onUnmounted(() => {
 }
 
 @keyframes qa-badge-blink {
-  0%, 100% {
+
+  0%,
+  100% {
     box-shadow: 0 0 0 0 rgba(140, 197, 64, 0.6);
   }
 
@@ -639,15 +681,15 @@ onUnmounted(() => {
   }
 }
 
-/* Label trượt ra bên trái khi hover / focus (desktop) */
 .qa-fab-label {
   position: absolute;
-  right: calc(100% + 12px);
+  left: calc(100% + 12px);
+  right: auto;
   top: 50%;
-  transform: translateY(-50%) translateX(8px);
+  transform: translateY(-50%) translateX(-8px);
   padding: 7px 12px;
   border-radius: 10px;
-  background: var(--cg-ink);
+  background: #173225;
   color: #fff;
   font-size: 0.82rem;
   font-weight: 700;
@@ -659,15 +701,15 @@ onUnmounted(() => {
   z-index: 4;
 }
 
-/* mũi tên nhỏ của label */
 .qa-fab-label::after {
   content: '';
   position: absolute;
-  right: -5px;
+  left: -5px;
+  right: auto;
   top: 50%;
   width: 10px;
   height: 10px;
-  background: var(--cg-ink);
+  background: #173225;
   transform: translateY(-50%) rotate(45deg);
   border-radius: 2px;
 }
@@ -678,16 +720,14 @@ onUnmounted(() => {
   transform: translateY(-50%) translateX(0);
 }
 
-/* Khi đang mở, label đổi màu nhẹ để phân biệt */
 .qa-fab.is-open .qa-fab-label {
-  background: var(--cg-green-dark);
+  background: #04542b;
 }
 
 .qa-fab.is-open .qa-fab-label::after {
-  background: var(--cg-green-dark);
+  background: #04542b;
 }
 
-/* Icon swap transition */
 .qa-icon-enter-active,
 .qa-icon-leave-active {
   transition: opacity 0.16s ease, transform 0.18s ease;
@@ -699,7 +739,6 @@ onUnmounted(() => {
   transform: rotate(-90deg) scale(0.6);
 }
 
-/* ============ POPOVER TRANSITION ============ */
 .qa-popover-enter-active,
 .qa-popover-leave-active {
   transition: opacity 0.18s ease, transform 0.18s ease;
@@ -708,23 +747,125 @@ onUnmounted(() => {
 .qa-popover-enter-from,
 .qa-popover-leave-to {
   opacity: 0;
-  transform: translateX(8px) scale(0.96);
+  transform: translateX(-8px) scale(0.96);
+}
+
+/* ============ ICON COCONUT CỐ ĐỊNH GÓC PHẢI (LẮC + VÒNG TRÒN ĐẬP NHỊP) ============ */
+.qa-coconut-right {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  top: auto;
+  left: auto;
+  z-index: 1050;
+  padding: 0;
+  margin: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  box-shadow: none;
+  border-radius: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transform-origin: center bottom;
+  will-change: transform;
+  animation: qa-coconut-sway 2.4s ease-in-out infinite;
+  transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+.qa-coconut-right::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 176px;
+  height: 176px;
+  border-radius: 50%;
+  border: 2.5px solid rgba(140, 197, 64, 0.85);
+  pointer-events: none;
+  z-index: 0;
+  animation: qa-circle-beat 1.2s ease-out infinite;
+}
+
+.qa-coconut-right:hover {
+  animation-play-state: paused;
+  transform: scale(1.06);
+  filter: drop-shadow(0 8px 16px rgba(5, 115, 59, 0.25));
+}
+
+.qa-coconut-right:hover::after {
+  animation-play-state: paused;
+}
+
+.qa-coconut-img {
+  position: relative;
+  z-index: 1;
+  width: 158px;
+  height: auto;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+  user-select: none;
+}
+
+@keyframes qa-coconut-sway {
+
+  0%,
+  100% {
+    transform: rotate(-9deg) translateY(0);
+  }
+
+  25% {
+    transform: rotate(10deg) translateY(-3px);
+  }
+
+  50% {
+    transform: rotate(-7deg) translateY(0);
+  }
+
+  75% {
+    transform: rotate(8deg) translateY(-2px);
+  }
+}
+
+@keyframes qa-circle-beat {
+  0% {
+    opacity: 0.9;
+    transform: translate(-50%, -50%) scale(0.92);
+    border-color: rgba(140, 197, 64, 0.9);
+  }
+
+  50% {
+    opacity: 0.45;
+    transform: translate(-50%, -50%) scale(1.14);
+    border-color: rgba(5, 115, 59, 0.55);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.28);
+    border-color: rgba(140, 197, 64, 0);
+  }
 }
 
 /* ============ MOBILE ============ */
 @media (max-width: 575.98px) {
   .qa-widget {
-    right: 16px;
+    left: 16px;
+    right: auto;
     bottom: 16px;
+    top: auto;
     gap: 10px;
   }
 
-  /* Brochure popover thành bottom-sheet nhẹ */
   .qa-brochure-popover {
     position: fixed;
-    right: 16px;
     left: 16px;
+    right: 16px;
     bottom: 148px;
+    top: auto;
     width: auto;
   }
 
@@ -741,18 +882,17 @@ onUnmounted(() => {
     font-size: 1.25rem;
   }
 
-  /* Mobile: label luôn hiện nhỏ bên dưới nút để rõ chức năng */
   .qa-fab-label {
     position: absolute;
-    right: auto;
     left: 50%;
+    right: auto;
     top: calc(100% + 6px);
     transform: translateX(-50%);
     padding: 3px 8px;
     font-size: 0.68rem;
     border-radius: 6px;
     opacity: 1;
-    background: var(--cg-ink);
+    background: #173225;
   }
 
   .qa-fab-label::after {
@@ -770,8 +910,18 @@ onUnmounted(() => {
     font-size: 1.05rem;
   }
 
+  .qa-right-fab {
+    width: 40px;
+    height: 40px;
+    font-size: 1rem;
+  }
+
+  .qa-right-tooltip {
+    display: none;
+  }
+
   .qa-channel-card {
-    padding: 8px 12px 8px 10px;
+    padding: 8px 14px 8px 10px;
   }
 
   .qa-channel-icon {
@@ -786,6 +936,16 @@ onUnmounted(() => {
 
   .qa-channel-text small {
     font-size: 0.7rem;
+  }
+
+  .qa-coconut-right {
+    right: 16px;
+    bottom: 16px;
+  }
+
+  .qa-coconut-img {
+    width: 54px;
+    max-height: 72px;
   }
 }
 </style>

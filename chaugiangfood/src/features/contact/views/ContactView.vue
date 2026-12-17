@@ -2,10 +2,10 @@
 import { computed, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import ContactBackground from '../components/Contactbanner.vue'
+import { apiBaseUrl } from '../../../services/api'
 const { t } = useI18n()
 const googleMapsUrl =
     'https://www.google.com/maps/place/C%C3%B4ng+ty+TNHH+Ch%E1%BA%BF+Bi%E1%BA%BFn+L%C6%B0%C6%A1ng+Th%E1%BB%B1c+Th%E1%BB%B1c+Ph%E1%BA%A9m+Th%C6%B0%C6%A1ng+M%E1%BA%A1i+Ch%C3%A2u+Giang/@10.9255145,106.5359885,17z'
-const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '')
 const mapSrc = 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3917.4977238616325!2d106.5376515!3d10.925725199999999!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3174d54f5b284dd9%3A0x8a2b57778172399f!2zQ8O0bmcgdHkgVE5ISCBDaOG6vyBCaeG6v24gTMawxqFuZyBUaOG7sWMgVGjhu7FjIFBo4bqpbSBUaMawxqFuZyBN4bqhaSBDaMOidSBHaWFuZw!5e0!3m2!1svi!2s!4v1796633510320!5m2!1svi!2s'
 
 interface InquiryOption {

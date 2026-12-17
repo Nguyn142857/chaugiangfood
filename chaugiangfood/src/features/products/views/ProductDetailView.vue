@@ -4,8 +4,11 @@ import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import footerproductAPV from '../components/FooterProductAPV.vue'
 import Steps6make from '../components/6StepsMake.vue'
+import SearchProduct from '../../../components/common/SearchProduct.vue'
 import { breadcrumbState } from '../../../utils/breadcrumbState'
 import { useStickyMedia } from '../../../utils/stickyMedia'
+import { apiBaseUrl, resolveUploadUrl } from '../../../services/api'
+import { absoluteUrl, setPageSeo, setStructuredData } from '../../../seo/seo'
 
 interface Product {
   id: number
@@ -45,17 +48,8 @@ interface ProductCategory {
 
 const route = useRoute()
 const { locale, t } = useI18n()
-const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '')
 
-function resolveThumbnailUrl(url: string | null) {
-  if (!url) return null
-  if (/^https?:\/\//i.test(url)) return url
-
-  const normalizedUrl = url.startsWith('uploads/') ? `/${url}` : url
-  return normalizedUrl.startsWith('/uploads/')
-    ? `${apiBaseUrl}${normalizedUrl}`
-    : normalizedUrl
-}
+const resolveThumbnailUrl = (url: string | null) => resolveUploadUrl(url)
 
 const product = ref<Product | null>(null)
 const loading = ref(true)
@@ -229,6 +223,39 @@ function retry() {
   void loadProduct(slug.value)
 }
 
+function plainText(value: string | null | undefined) {
+  if (!value) return ''
+  // DOMParser tạo tài liệu tách biệt, không chạy script hay tải ảnh trong nội dung
+  const html = value.replace(/<\/?(p|div|br|li|h[1-6])\b[^>]*>/gi, ' ')
+  const text = new DOMParser().parseFromString(html, 'text/html').body.textContent || ''
+  return text.replace(/\s+/g, ' ').trim()
+}
+
+// Cập nhật tiêu đề, mô tả, ảnh chia sẻ và dữ liệu có cấu trúc Product cho Google
+watch([product, locale], ([item]) => {
+  if (!item) return
+  const isVi = locale.value === 'vi'
+  const name = isVi ? item.name : item.nameEn || item.name
+  const description = plainText(
+    (isVi ? item.shortDescription : item.shortDescriptionEn || item.shortDescription) ||
+      (isVi ? item.description : item.descriptionEn || item.description)
+  ).slice(0, 300)
+  const images = [item.thumbnailUrl, ...(item.additionalImageUrls || [])]
+    .filter((url): url is string => Boolean(url))
+    .map(absoluteUrl)
+  setPageSeo({ title: name, description: description || undefined, image: item.thumbnailUrl })
+  setStructuredData('page', {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name,
+    sku: item.sku || undefined,
+    description: description || undefined,
+    image: images.length ? images : undefined,
+    manufacturer: item.manufacturer ? { '@type': 'Organization', name: item.manufacturer } : undefined,
+    countryOfOrigin: item.placeOfOrigin || undefined
+  })
+})
+
 watch(
   slug,
   (value) => {
@@ -253,6 +280,8 @@ onUnmounted(() => {
 <template>
   <section class="product-detail-page">
     <div class="detail-container">
+      <SearchProduct class="detail-search" navigate-to-products />
+
       <div v-if="loading" class="detail-state" role="status">{{ t('products.loadingDetail') }}</div>
 
       <div v-else-if="error" class="detail-state error-state" role="alert">
@@ -312,7 +341,7 @@ onUnmounted(() => {
 
               <div v-if="detailRows.length" class="specs-panel">
                 <h2>{{ t('products.specs') }}</h2>
-                <dl class="specification-list">
+                <dl class="specification-list"> 
                   <div v-for="row in detailRows" :key="row.label" class="specification-row">
                     <dt class="detail-label">{{ row.label }}</dt>
                     <dd>{{ row.value }}</dd>
@@ -348,7 +377,7 @@ onUnmounted(() => {
             <p class="related-eyebrow">{{ t('products.exploreMore') }}</p>
             <h2 id="related-products-heading">{{ t('products.related') }}</h2>
           </div>
-          <router-link class="view-all-link" :to="{ name: 'products2' }">
+          <router-link class="view-all-link" :to="{ name: 'products' }">
             {{ t('products.viewAll') }}
           </router-link>
         </div>
@@ -367,7 +396,7 @@ onUnmounted(() => {
           <article v-for="item in relatedProducts" :key="item.id" class="related-item">
             <router-link
               class="related-thumb"
-              :to="{ name: 'product-detail2', params: { slug: item.slug || String(item.id) } }"
+              :to="{ name: 'product-detail', params: { slug: item.slug || String(item.id) } }"
             >
               <img
                 v-if="item.thumbnailUrl && !failedRelatedImageIds.includes(item.id)"
@@ -384,7 +413,7 @@ onUnmounted(() => {
               <h3 class="related-name">
                 <router-link
                   class="related-title"
-                  :to="{ name: 'product-detail2', params: { slug: item.slug || String(item.id) } }"
+                  :to="{ name: 'product-detail', params: { slug: item.slug || String(item.id) } }"
                 >
                   {{ item.name }}
                 </router-link>
@@ -409,6 +438,10 @@ onUnmounted(() => {
 .detail-container {
   width: min(1600px, calc(100% - 40px));
   margin: 0 auto;
+}
+
+.detail-search {
+  margin-bottom: 1.25rem;
 }
 
 .breadcrumbs {
@@ -483,9 +516,10 @@ onUnmounted(() => {
   margin-top: 12px;
   padding: 10px;
   overflow-x: auto;
-  border: 1px solid #e1e9e1;
-  border-radius: 12px;
-  background: #f7faf7;
+  justify-content: center;
+  /* border: 1px solid #e1e9e1; */
+  /* border-radius: 12px;
+  background: #f7faf7; */
 }
 
 .product-image-gallery-frame button {

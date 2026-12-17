@@ -9,6 +9,7 @@ import CatalogCG from '../../about/components/CatalogCG.vue'
 import ContactBackground from '../../home/components/ContactBackground2.vue'
 import FeaturedProductsSection from '../../products/components/FeaturedProductsSection.vue'
 import ApprovedBYCOSTCOWINMARt from '../components/ApprovedBYCOSTCOWINMARt.vue'
+import AnimatedNumber from '../../../components/common/AnimatedNumber.vue'
 import { useI18n } from 'vue-i18n'
 
 const { t } = useI18n()
@@ -84,29 +85,30 @@ const slides: BannerSlide[] = [
 
         <div class="stats-row">
           <div class="stat-item">
-            <p class="stat-value">1990</p>
+            <p class="stat-value"><AnimatedNumber :value="1990" :duration="1800" /></p>
             <p class="stat-label">{{ t('certificates.since') }}</p>
           </div>
           <div class="stat-item">
-            <p class="stat-value">04+</p>
+            <p class="stat-value"><AnimatedNumber :value="4" suffix="+" :pad-start="2" /></p>
             <p class="stat-label">{{ t('certificates.factories') }}</p>
           </div>
           <div class="stat-item">
-            <p class="stat-value">100+</p>
+            <p class="stat-value"><AnimatedNumber :value="100" suffix="+" /></p>
             <p class="stat-label">{{ t('certificates.nations') }}</p>
           </div>
         </div>
       </div>
       <SlideCertificate />
       <div style="width: 1250px;" class="quote-container">
-        <span style="color: #8CC540; font-size: 3REM;">"{{ t('certificates.quote') }}"</span>
+        <span style="color: #8CC540; font-size: 3REM;">{{ t('certificates.quote') }}</span>
       </div>
       <FeaturedProductsSection />
       <!-- Hàng 4: Ảnh Coconut Palm riêng phía dưới -->
       <div class="stats-stack">
         <CatalogCG />
       </div>
-    </div><ContactBackground/>
+    </div>
+    <ContactBackground/>
   </section>
 </template>
 

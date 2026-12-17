@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { apiBaseUrl, resolveUploadUrl } from '../../../services/api'
 
-const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '')
 const { locale } = useI18n()
 
 interface CategoryItem {
@@ -27,16 +27,7 @@ function isCategoryItem(value: unknown): value is CategoryItem {
     && (typeof value.sortOrder === 'number' || value.sortOrder === null)
 }
 
-function resolveCategoryImageUrl(url: string | null) {
-  if (!url?.trim()) return null
-  const imageUrl = url.trim()
-  if (/^https?:\/\//i.test(imageUrl)) return imageUrl
-
-  const normalizedUrl = imageUrl.startsWith('uploads/') ? `/${imageUrl}` : imageUrl
-  return normalizedUrl.startsWith('/uploads/')
-    ? `${apiBaseUrl}${normalizedUrl}`
-    : normalizedUrl
-}
+const resolveCategoryImageUrl = (url: string | null) => resolveUploadUrl(url)
 
 const categoryItems = ref<CategoryItem[]>([])
 const categoryLoading = ref(false)

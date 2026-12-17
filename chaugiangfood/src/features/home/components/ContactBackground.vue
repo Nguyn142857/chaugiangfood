@@ -2,8 +2,8 @@
 import { reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import contactBackground from '../../../assets/social image - square/Artboard 1-100.jpg'
+import { apiBaseUrl } from '../../../services/api'
 
-const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '')
 const { t } = useI18n()
 
 interface ContactForm {

@@ -24,7 +24,8 @@ Website full-stack giới thiệu doanh nghiệp và sản phẩm Châu Giang Fo
 - Tin tức và sự kiện; trang chi tiết và bài viết đề xuất theo thể loại.
 - Trang chứng nhận, dịch vụ, tuyển dụng và liên hệ.
 - Form gửi yêu cầu liên hệ và form ứng tuyển, có hỗ trợ gửi CV.
-- Giao diện đa ngôn ngữ tiếng Việt, tiếng Anh và tiếng Trung.
+- Giao diện đa ngôn ngữ: tiếng Việt, tiếng Anh, tiếng Trung và tiếng Ả Rập (RTL).
+- SEO: tiêu đề/mô tả theo trang và ngôn ngữ, canonical, hreflang (`?lang=vi|zh|ar`), Open Graph, JSON-LD, `robots.txt`, `sitemap.xml` sinh từ database, trang 404.
 
 ### Khu vực quản trị
 
@@ -182,6 +183,8 @@ Mở **cửa sổ PowerShell thứ nhất**:
 ```powershell
 Set-Location .\chaugiangfoodbackend
 
+# Profile dev: bật Swagger, dùng thư mục ảnh mẫu trong mã nguồn. KHÔNG dùng trên production.
+$env:SPRING_PROFILES_ACTIVE = "dev"
 $env:DB_USERNAME = "root"
 $env:DB_PASSWORD = "mat_khau_MySQL_cua_ban"
 $env:CORS_ALLOWED_ORIGIN = "http://localhost:5173"
@@ -203,7 +206,7 @@ New-Item -ItemType Directory -Force -Path $env:UPLOAD_DIR, $env:APP_CV_STORAGE_D
 Giữ cửa sổ này mở khi sử dụng frontend. Backend mặc định chạy tại:
 
 - API: `http://localhost:8080`
-- Swagger UI: `http://localhost:8080/swagger-ui/index.html`
+- Swagger UI (chỉ khi chạy profile `dev`): `http://localhost:8080/swagger-ui/index.html`
 - OpenAPI JSON: `http://localhost:8080/v3/api-docs`
 
 Các biến `$env:...` chỉ tồn tại trong cửa sổ PowerShell hiện tại. Nếu mở cửa sổ mới hoặc khởi động lại backend, hãy thiết lập lại biến môi trường.
@@ -237,14 +240,21 @@ Sau khi đổi file môi trường Vite, khởi động lại dev server. Khi fr
 | `DB_USERNAME` | Backend | Tên user MySQL |
 | `DB_PASSWORD` | Backend | Mật khẩu MySQL |
 | `JWT_SECRET` | Backend | Secret ký JWT; đặt giá trị ngẫu nhiên riêng |
-| `JWT_EXPIRATION_SECONDS` | Backend | Thời hạn token; mặc định hiện tại là `518400` giây |
+| `SPRING_PROFILES_ACTIVE` | Backend | Đặt `dev` khi chạy local; để trống trên production |
+| `DB_URL` | Backend | JDBC URL; mặc định MySQL `localhost:3306/chaugiang_food` |
+| `JWT_EXPIRATION_SECONDS` | Backend | Thời hạn token; mặc định `28800` giây (8 giờ) |
+| `SWAGGER_ENABLED` | Backend | Bật Swagger; mặc định `false` (profile `dev`: `true`) |
+| `FORWARD_HEADERS_STRATEGY` | Backend | Đặt `framework` khi chạy sau reverse proxy tin cậy để rate limit lấy đúng IP người dùng |
+| `RATE_LIMIT_*_MAX`, `RATE_LIMIT_*_WINDOW` | Backend | Giới hạn theo IP cho `LOGIN` (10 lần/15 phút), `CONTACT` và `APPLICATION` (5 lần/10 phút) |
 | `CORS_ALLOWED_ORIGIN` | Backend | Origin được phép gọi API; local mặc định `http://localhost:5173` |
 | `UPLOAD_DIR` | Backend | Thư mục lưu ảnh upload; ảnh được phục vụ qua `/uploads/**` |
 | `APP_CV_STORAGE_DIR` | Backend | Thư mục riêng tư lưu CV; mặc định ở thư mục temp của hệ điều hành |
 | `GOOGLE_TRANSLATE_API_KEY` | Backend | API key Google Cloud Translation; tùy chọn |
+| `SITE_URL` | Backend | Domain công khai dùng trong `sitemap.xml`; mặc định `https://chaugiangfood.com` |
 | `VITE_API_BASE_URL` | Frontend | Base URL API; để trống dùng Vite proxy ở môi trường local |
+| `VITE_SITE_URL` | Frontend | Domain công khai dùng cho canonical/hreflang/og:url; để trống thì lấy domain hiện tại |
 
-`application.properties` có giá trị mặc định phục vụ cấu hình phát triển. Hãy tự đặt mật khẩu database và `JWT_SECRET` trong môi trường của bạn; không dùng giá trị mặc định khi triển khai thật. Không đưa API key, mật khẩu hoặc secret vào mã frontend hay commit lên Git. Các biến bắt đầu bằng `VITE_` được đưa vào bundle frontend và không được xem là bí mật.
+`application.properties` **không có giá trị mặc định** cho `DB_USERNAME`, `DB_PASSWORD`, `JWT_SECRET` và `UPLOAD_DIR`: thiếu biến nào thì backend dừng ngay khi khởi động. Giá trị tiện cho máy local nằm trong `application-dev.properties` và chỉ áp dụng khi bật profile `dev`. Hãy tự đặt mật khẩu database và `JWT_SECRET` trong môi trường của bạn; không dùng giá trị mặc định khi triển khai thật. Không đưa API key, mật khẩu hoặc secret vào mã frontend hay commit lên Git. Các biến bắt đầu bằng `VITE_` được đưa vào bundle frontend và không được xem là bí mật.
 
 Nếu không cấu hình `GOOGLE_TRANSLATE_API_KEY`, các tính năng gọi API dịch nội dung bằng Google Cloud Translation sẽ không hoạt động.
 
@@ -260,8 +270,8 @@ Nếu không cấu hình `GOOGLE_TRANSLATE_API_KEY`, các tính năng gọi API 
 | `/our-factory` | Nhà máy |
 | `/company-profile` | Hồ sơ công ty |
 | `/catalog` | Catalogue |
-| `/products` hoặc `/products2` | Danh sách sản phẩm |
-| `/products2/:slug` | Chi tiết sản phẩm |
+| `/products` | Danh sách sản phẩm (`/products2` tự chuyển về đây) |
+| `/products/:slug` | Chi tiết sản phẩm (`/products2/:slug` tự chuyển về đây) |
 | `/certificate` | Chứng nhận |
 | `/service/beverage-products-development` | Phát triển sản phẩm đồ uống |
 | `/service/beverage-packaging-design` | Thiết kế bao bì |
@@ -299,9 +309,10 @@ Tài liệu Swagger là nguồn tham khảo chính xác cho request/response và
 
 ## Ngôn ngữ và nội dung
 
-- Các locale hiện có: `vi`, `en`, `cn`.
+- Các locale hiện có: `vi`, `en`, `cn`, `sa` (tiếng Ả Rập). Trên URL dùng mã chuẩn `?lang=vi|en|zh|ar`.
+- Tiêu đề và mô tả SEO từng trang nằm trong `chaugiangfood/src/seo/content.ts`.
 - Locale được khởi tạo trong `chaugiangfood/src/i18n.ts`; lựa chọn ngôn ngữ được lưu trong `localStorage` với key `lang`.
-- Thêm hoặc chỉnh nội dung giao diện trong cả ba file `chaugiangfood/src/locales/vi.ts`, `en.ts`, `cn.ts`.
+- Thêm hoặc chỉnh nội dung giao diện trong cả bốn file `chaugiangfood/src/locales/vi.ts`, `en.ts`, `cn.ts`, `sa.ts`.
 - Dùng `useI18n()` và `t('...')` trong component thay vì hard-code chữ hiển thị.
 - Nội dung sản phẩm, tin tức và một số dữ liệu khác lấy từ backend; bản dịch locale giao diện không tự dịch nội dung database.
 
@@ -364,9 +375,13 @@ Kiểm tra `java -version` trả về JDK 25 và chạy Maven Wrapper từ thư 
 
 ## Ghi chú khi triển khai
 
-- Chạy `npm run build` và triển khai nội dung `chaugiangfood/dist/` lên static hosting. Hosting cần hỗ trợ history fallback về `index.html` cho các route Vue Router.
+- Chạy `npm run build` (đặt `VITE_SITE_URL=https://chaugiangfood.com`) và triển khai nội dung `chaugiangfood/dist/` lên static hosting. Hosting cần hỗ trợ history fallback về `index.html` cho các route Vue Router.
+- Cấu hình reverse proxy chuyển `/sitemap.xml` (cùng `/api` và `/uploads`) về backend, ví dụ Nginx: `location = /sitemap.xml { proxy_pass http://backend:8080; }`. Sau khi lên production, khai báo sitemap trong Google Search Console.
+- Repository có GitHub Actions (`.github/workflows/ci.yml`): build frontend và chạy test backend với MySQL cho mỗi push/PR.
 - `npm run preview` chỉ để kiểm tra bản build local, không thay thế web server production.
 - Đặt `VITE_API_BASE_URL` phù hợp trước khi build frontend; cấu hình backend CORS theo đúng domain frontend.
+- Không bật profile `dev` trên production. Bắt buộc đặt `DB_USERNAME`, `DB_PASSWORD`, `JWT_SECRET`, `UPLOAD_DIR` (ngoài thư mục mã nguồn). Secret JWT cũ từng nằm trong Git, không được dùng lại.
+- Ảnh mới thêm vào `src/assets` hoặc `public` nên chạy `npm run optimize:images` (trong `chaugiangfood/`) trước khi commit.
 - Dùng secret JWT và thông tin database riêng cho production; giới hạn quyền database, bật HTTPS và không commit secrets.
 - Dùng ổ lưu trữ bền vững cho ảnh upload và CV; thiết lập backup database và file.
 - Không sử dụng dữ liệu mẫu hoặc tài khoản seed làm tài khoản production. Tạo/đặt mật khẩu quản trị an toàn và chỉ cấp quyền cần thiết.

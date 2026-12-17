@@ -43,6 +43,7 @@ import type {
   RecruitmentEditorForm
 } from '../shared/form-types'
 import '../shared/admin-pages.css'
+import { apiBaseUrl, resolveUploadUrl } from '../../../services/api'
 
 interface PageResult<T> {
   content: T[]
@@ -50,7 +51,6 @@ interface PageResult<T> {
   totalPages: number
 }
 
-const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '')
 const route = useRoute()
 const router = useRouter()
 const PAGE_SIZE = 10
@@ -239,12 +239,7 @@ const categoryImageUploading = ref(false)
 let cvPreviewObjectUrl = ''
 let cvPreviewController: AbortController | null = null
 
-function resolveAdminImageUrl(url: string | null | undefined) {
-  if (!url) return undefined
-  if (/^https?:\/\//i.test(url)) return url
-  const normalizedUrl = url.startsWith('uploads/') ? `/${url}` : url
-  return normalizedUrl.startsWith('/uploads/') ? `${apiBaseUrl}${normalizedUrl}` : normalizedUrl
-}
+const resolveAdminImageUrl = (url: string | null | undefined) => resolveUploadUrl(url) ?? undefined
 
 const maxMonthlyActivity = computed(() =>
   Math.max(1, ...(report.value?.monthlyActivity.map(

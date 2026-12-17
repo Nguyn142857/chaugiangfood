@@ -224,7 +224,7 @@ const vi = {
     family: 'Gia đình chúng tôi',
     familyIntro: 'Châu Giang được thành lập năm 1990 và có hơn 35 năm kinh nghiệm sản xuất đồ uống trong và ngoài nước. Chúng tôi không ngừng nâng cấp dây chuyền và quy trình theo tiêu chuẩn quốc tế.',
     products: 'Sản phẩm của chúng tôi',
-    productsIntro: 'Với hơn 35 năm dẫn đầu ngành thực phẩm và đồ uống, nước dừa, sữa gạo lứt, sữa đậu nành, sữa yến mạch, nước trái cây, nha đam và nước tăng lực là các sản phẩm bán chạy nhất.',
+    productsIntro: 'Với hơn 35 năm dẫn đầu trong lĩnh vực thực phẩm và đồ uống, nước dừa, sữa gạo lứt, sữa đậu nành, sữa yến mạch, nước trái cây, nha đam và nước tăng lực là những dòng sản phẩm bán chạy nhất của chúng tôi. Nhờ hệ thống nhà máy hiện đại và quy trình kiểm soát chất lượng nghiêm ngặt, chúng tôi mang đến hương vị tự nhiên chuẩn mực cùng giải pháp OEM/ODM uy tín cho đối tác trên toàn thế giới.',
     certifications: 'Chứng nhận',
     factory: 'Nhà máy của chúng tôi',
     factoryIntro1: 'Để đáp ứng tiêu chuẩn quốc tế và nhu cầu thị trường, Châu Giang luôn ưu tiên nâng cấp trang thiết bị và máy móc hiện đại. Hiện nhà máy sở hữu các dây chuyền chiết rót lon tự động và chai PET, đáp ứng đa dạng sản phẩm từ đóng nóng đến đóng lạnh.',

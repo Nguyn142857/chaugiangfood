@@ -319,8 +319,9 @@ const whyChooseItems: WhyChooseItem[] = [
 .story-grid p,
 .certifications-copy {
   color: #42584c;
-  font-size: clamp(1rem, 1.35vw, 1.15rem);
+  font-size: clamp(1rem, 1.35vw,1.25rem);
   line-height: 1.8;
+  font-weight: 500;
 }
 
 .story-image {

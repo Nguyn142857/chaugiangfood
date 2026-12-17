@@ -4,6 +4,8 @@ import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import newsFallbackImage from '../../../assets/social image - square/Bentre template_batcheditor_fotor (1).jpg'
+import { apiBaseUrl } from '../../../services/api'
+import { absoluteUrl, setPageSeo, setStructuredData } from '../../../seo/seo'
 
 interface NewsArticle {
   id: number
@@ -49,7 +51,6 @@ interface TocGroupItem {
 
 const route = useRoute()
 const { locale, t } = useI18n()
-const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '')
 const article = ref<NewsArticle | null>(null)
 const recentPosts = ref<RecentNews[]>([])
 const recommendedPosts = ref<RecentNews[]>([])
@@ -96,6 +97,28 @@ const articleContent = computed(() =>
   locale.value === 'en' && article.value?.contentEn ? article.value.contentEn : article.value?.content || articleSummary.value
 )
 const safeSummary = computed(() => DOMPurify.sanitize(articleSummary.value))
+
+// Cập nhật tiêu đề, mô tả, ảnh chia sẻ và dữ liệu có cấu trúc Article cho Google
+watch([article, locale], ([item]) => {
+  if (!item) return
+  // Thêm khoảng trắng ở ranh giới thẻ khối để chữ không bị dính khi bỏ HTML
+  const spaced = articleSummary.value.replace(/<\/?(p|div|br|li|h[1-6])\b[^>]*>/gi, ' ')
+  const description = DOMPurify.sanitize(spaced, { ALLOWED_TAGS: [], ALLOWED_ATTR: [] })
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 300)
+  const image = item.imageUrl ? imageUrl(item.imageUrl) : null
+  setPageSeo({ title: articleTitle.value, description: description || undefined, image })
+  setStructuredData('page', {
+    '@context': 'https://schema.org',
+    // Dùng NewsArticle cho cả tin sự kiện: schema Event bắt buộc có ngày diễn ra và địa điểm
+    '@type': 'NewsArticle',
+    headline: articleTitle.value,
+    description: description || undefined,
+    image: image ? [absoluteUrl(image)] : undefined,
+    datePublished: item.publishedAt || undefined
+  })
+})
 
 const articleBody = computed(() => {
   const cleanHtml = DOMPurify.sanitize(articleContent.value)
