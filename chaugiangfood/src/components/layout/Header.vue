@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n'
 import CGlogo from '../../assets/logo.png'
 import LanguageDropdown from './LanguageDropdown.vue'
 import { getProductCategories } from '../../services/categories'
+import { productCategoryRoute } from '../../features/products/utils/categoryRoute'
 
 const router = useRouter()
 const route = useRoute()
@@ -17,6 +18,7 @@ interface ProductCategory {
   id: number
   name: string
   nameEn?: string | null
+  slug?: string | null
 }
 
 const categories = ref<ProductCategory[]>([])
@@ -226,8 +228,7 @@ onUnmounted(() => {
             <div class="dropdown-menu cg-fit-dropdown cg-products-panel" :class="{ show: openDropdown === 'products' }">
               <ul v-if="categories.length" class="cg-fit-grid cg-cols-3">
                 <li v-for="category in categories" :key="category.id">
-                  <router-link class="cg-fit-link"
-                    :to="{ path: '/products', query: { categoryId: String(category.id) } }">
+                  <router-link class="cg-fit-link" :to="productCategoryRoute(category)">
                     {{ localizedCategoryName(category) }}
                   </router-link>
                 </li>

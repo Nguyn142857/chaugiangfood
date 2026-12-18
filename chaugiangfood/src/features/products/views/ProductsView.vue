@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted, ref, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { useRoute, useRouter, type LocationQuery } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import bannerVideo from '../../../assets/social image - square/1217-h264.mp4'
 import steps6makeit from '../components/6StepsMake.vue'
@@ -12,6 +12,8 @@ import footerproductAPV from '../components/FooterProductAPV.vue'
 import { resolveUploadUrl } from '../../../services/api'
 import { getProductCategories } from '../../../services/categories'
 import { getProducts } from '../../../services/products'
+import { setPageSeo } from '../../../seo/seo'
+import { categoryPathSlug, findCategoryBySlug, productCategoryRoute } from '../utils/categoryRoute'
 
 const route = useRoute()
 const router = useRouter()
@@ -53,6 +55,8 @@ interface Category {
   nameEn: string | null
   slug: string
   sortOrder: number
+  description?: string | null
+  descriptionEn?: string | null
 }
 
 const resolveThumbnailUrl = (url: string | null) => resolveUploadUrl(url)
@@ -100,6 +104,11 @@ const selectedCategoryId = ref<number | null>(null)
 const loading = ref(false)
 const error = ref('')
 const categoryError = ref('')
+const categoriesLoaded = ref(false)
+/** Tăng mỗi lần tải xong danh sách để lưới sản phẩm chạy lại hiệu ứng xuất hiện. */
+const gridVersion = ref(0)
+/** true khi một lần tải sản phẩm bị hoãn vì URL chưa ở dạng cuối cùng (xem routeRedirectPending). */
+let productsDeferred = false
 const failedImageIds = ref<number[]>([])
 let productController: AbortController | null = null
 let categoryController: AbortController | null = null
@@ -115,6 +124,12 @@ function ensureVideoPlaying() {
 }
 
 async function loadProducts() {
+  // URL sắp được chuyển hướng (link cũ, slug chưa chuẩn, slug không tồn tại): chờ URL cuối cùng rồi mới tải
+  if (routeRedirectPending.value) {
+    productsDeferred = true
+    return
+  }
+  productsDeferred = false
   productController?.abort()
   const controller = new AbortController()
   productController = controller
@@ -141,6 +156,7 @@ async function loadProducts() {
     }))
     failedImageIds.value = []
     products.value = mapped
+    gridVersion.value += 1
     page.value = result.page
     totalPages.value = result.totalPages
     totalElements.value = result.totalElements
@@ -166,6 +182,8 @@ async function loadCategories() {
     categoryError.value = requestError instanceof Error
       ? requestError.message
       : 'Đã xảy ra lỗi khi tải danh mục sản phẩm.'
+  } finally {
+    if (categoryController === controller) categoriesLoaded.value = true
   }
 }
 
@@ -184,49 +202,123 @@ function submitSearch(searchTerm: string) {
   } else {
     delete query.search
   }
-  if (selectedCategoryId.value !== null) {
-    query.categoryId = String(selectedCategoryId.value)
-  } else {
-    delete query.categoryId
-  }
+  delete query.categoryId
 
-  void router.replace({ name: 'products', query })
+  void router.replace({ name: route.name ?? 'products', params: route.params, query })
 
   if (shouldReload) {
     void loadProducts()
   }
 }
 
-function selectCategory(categoryId: number) {
-  const nextCategoryId = selectedCategoryId.value === categoryId ? null : categoryId
-  if (selectedCategoryId.value === nextCategoryId && page.value === 0) {
-    void loadProducts()
-    return
-  }
-  selectedCategoryId.value = nextCategoryId
-  page.value = 0
+/** Giữ từ khóa tìm kiếm khi đổi danh mục, bỏ tham số cũ categoryId. */
+function currentQueryWithoutCategory(): LocationQuery {
+  const query = { ...route.query }
+  delete query.categoryId
+  return query
+}
+
+/** Link của nút danh mục; bấm lại danh mục đang chọn thì quay về tất cả sản phẩm. */
+function categoryLink(category: Category) {
+  const query = currentQueryWithoutCategory()
+  return selectedCategoryId.value === category.id
+    ? { name: 'products', query }
+    : { ...productCategoryRoute(category), query }
 }
 
 function retry() {
   void loadProducts()
 }
 
+/** Cập nhật breadcrumb dưới header và tiêu đề/mô tả SEO theo danh mục đang chọn. */
 function updateBreadcrumb() {
   const selectedCategory = categories.value.find(
     (category) => category.id === selectedCategoryId.value
   )
-  breadcrumbState.currentLabel = selectedCategory
-    ? (locale.value === 'en'
-      ? selectedCategory.nameEn || selectedCategory.name
-      : selectedCategory.name)
-    : t('common.all')
+  if (!selectedCategory) {
+    breadcrumbState.currentLabel = t('common.all')
+    return
+  }
+  const isEnglish = locale.value === 'en'
+  const name = isEnglish ? selectedCategory.nameEn || selectedCategory.name : selectedCategory.name
+  breadcrumbState.currentLabel = name
+  setPageSeo({
+    title: name,
+    description: (isEnglish ? selectedCategory.descriptionEn : selectedCategory.description) || undefined
+  })
 }
+
+// --- Đồng bộ danh mục đang chọn với URL ---
+const categorySlugParam = computed(() =>
+  typeof route.params.categorySlug === 'string' ? route.params.categorySlug : ''
+)
+const legacyCategoryId = computed(() => {
+  const value = route.query.categoryId
+  const id = typeof value === 'string' ? Number(value) : NaN
+  return Number.isInteger(id) && id > 0 ? id : null
+})
+
+/**
+ * true khi URL hiện tại chưa phải URL cuối cùng: đang chờ danh mục để tra slug,
+ * hoặc sắp chuyển hướng (link cũ ?categoryId=, slug chưa chuẩn hóa, slug không tồn tại).
+ */
+const routeRedirectPending = computed(() => {
+  if (legacyCategoryId.value !== null) return true
+  if (!categorySlugParam.value) return false
+  if (!categoriesLoaded.value) return true
+  const category = findCategoryBySlug(categories.value, categorySlugParam.value)
+  return !category || categoryPathSlug(category) !== categorySlugParam.value
+})
+
+function setSelectedCategory(categoryId: number | null) {
+  if (selectedCategoryId.value !== categoryId) {
+    selectedCategoryId.value = categoryId
+    page.value = 0
+  }
+}
+
+// Khai báo trước watcher tải sản phẩm để danh mục được xác định trước khi tải
+watch([categorySlugParam, legacyCategoryId, categoriesLoaded], () => {
+  // Link cũ dạng /products?categoryId=3 → chuyển sang /products/category/<slug>
+  if (legacyCategoryId.value !== null) {
+    if (!categoriesLoaded.value) return
+    const category = categories.value.find((item) => item.id === legacyCategoryId.value)
+    const query = currentQueryWithoutCategory()
+    void router.replace(category ? { ...productCategoryRoute(category), query } : { name: 'products', query })
+    return
+  }
+
+  if (!categorySlugParam.value) {
+    setSelectedCategory(null)
+    return
+  }
+  if (!categoriesLoaded.value) return
+
+  const category = findCategoryBySlug(categories.value, categorySlugParam.value)
+  if (!category) {
+    // Slug không tồn tại (danh mục đã xóa hoặc đổi tên) → về trang tất cả sản phẩm
+    void router.replace({ name: 'products', query: route.query })
+    return
+  }
+  if (categoryPathSlug(category) !== categorySlugParam.value) {
+    // Chuẩn hóa URL, ví dụ /products/category/TEA-Drink → /products/category/tea-drink
+    void router.replace({ ...productCategoryRoute(category), query: route.query })
+  }
+  setSelectedCategory(category.id)
+}, { immediate: true })
 
 watch([keyword, selectedCategoryId, page], () => {
   void loadProducts()
 })
 
-watch([selectedCategoryId, categories], updateBreadcrumb, { immediate: true })
+// URL đã ổn định: chạy lại lần tải đã bị hoãn. flush 'post' để chạy SAU watcher tải sản phẩm phía trên,
+// tránh gọi API 2 lần khi watcher đó đã tải rồi (cùng component nên thứ tự các watcher 'pre' không cố định).
+watch(routeRedirectPending, (pending) => {
+  if (!pending && productsDeferred) void loadProducts()
+}, { flush: 'post' })
+
+// route.path: đổi URL làm SEO bị đặt lại, nên phải ghi lại tiêu đề danh mục
+watch([selectedCategoryId, categories, locale, () => route.path], updateBreadcrumb, { immediate: true })
 
 watch(
   () => route.query.search,
@@ -234,19 +326,6 @@ watch(
     const nextKeyword = typeof value === 'string' ? value.trim() : ''
     if (keyword.value !== nextKeyword) {
       keyword.value = nextKeyword
-      page.value = 0
-    }
-  },
-  { immediate: true }
-)
-
-watch(
-  () => route.query.categoryId,
-  (value) => {
-    const categoryId = typeof value === 'string' ? Number(value) : NaN
-    const nextCategoryId = Number.isInteger(categoryId) && categoryId > 0 ? categoryId : null
-    if (selectedCategoryId.value !== nextCategoryId) {
-      selectedCategoryId.value = nextCategoryId
       page.value = 0
     }
   },
@@ -292,8 +371,9 @@ onUnmounted(() => {
       <nav class="drink-category-nav" :aria-label="t('products.categories')">
         <ul class="drink-nav-list">
           <li v-for="category in categories" :key="category.id" class="drink-nav-item">
-            <button type="button" class="drink-nav-btn" :class="{ 'is-active': selectedCategoryId === category.id }"
-              :aria-pressed="selectedCategoryId === category.id" @click="selectCategory(category.id)">
+            <router-link :to="categoryLink(category)" class="drink-nav-btn"
+              :class="{ 'is-active': selectedCategoryId === category.id }"
+              :aria-current="selectedCategoryId === category.id ? 'page' : undefined">
               <span class="drink-nav-label">
                 {{ locale === 'en' && category.nameEn ? category.nameEn : category.name }}
               </span>
@@ -301,14 +381,14 @@ onUnmounted(() => {
                 <path d="M4 11.5C45 5.5 130 4.5 176 9.5C155 13.5 55 15.5 2 14.5C1 13.5 2 12 4 11.5Z"
                   fill="currentColor" />
               </svg>
-            </button>
+            </router-link>
           </li>
         </ul>
       </nav>
 
       <p v-if="categoryError" class="inline-error" role="status">{{ categoryError }}</p>
 
-      <div v-if="loading" class="state-message" role="status">
+      <div v-if="loading && products.length === 0" class="state-message" role="status">
         {{ t('products.loading') }}
       </div>
 
@@ -317,11 +397,11 @@ onUnmounted(() => {
         <button class="retry-button" type="button" @click="retry">{{ t('common.retry') }}</button>
       </div>
 
-      <div v-else-if="products.length === 0" class="state-message">
+      <div v-else-if="!loading && products.length === 0" class="state-message">
         {{ t('products.empty') }}
       </div>
 
-      <div v-else class="product-grid">
+      <div v-else :key="gridVersion" class="product-grid" :class="{ 'is-loading': loading }" :aria-busy="loading">
         <article v-for="product in products" :key="product.id" class="product-item">
           <router-link class="product-thumb"
             :to="{ name: 'product-detail', params: { slug: product.slug || String(product.id) } }">
@@ -440,6 +520,7 @@ onUnmounted(() => {
 .drink-nav-btn {
   position: relative;
   display: inline-flex;
+  text-decoration: none;
   align-items: center;
   justify-content: center;
   padding: 0.45rem 0.35rem 0.6rem;
@@ -450,12 +531,48 @@ onUnmounted(() => {
   font-size: 0.95rem;
   font-weight: 600;
   cursor: pointer;
-  transition: color 0.22s ease;
+  transition:
+    color 0.22s ease,
+    transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .drink-nav-btn:hover,
 .drink-nav-btn.is-active {
   color: #08733c;
+}
+
+.drink-nav-btn:hover {
+  transform: translateY(-2px);
+}
+
+.drink-nav-btn:active {
+  transform: translateY(0) scale(0.95);
+}
+
+.drink-nav-btn:focus-visible {
+  outline: 2px solid #8cc540;
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* Danh mục vừa được chọn: chữ nảy nhẹ, nét cọ được vẽ lại từ trái sang phải */
+.drink-nav-btn.is-active .drink-nav-label {
+  animation: drink-label-pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.drink-nav-btn.is-active .brush-stroke {
+  animation: drink-brush-draw 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes drink-label-pop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+
+@keyframes drink-brush-draw {
+  from { clip-path: inset(0 100% 0 0); opacity: 0.4; }
+  to { clip-path: inset(0 0% 0 0); opacity: 0.9; }
 }
 
 .drink-nav-label {
@@ -514,6 +631,7 @@ onUnmounted(() => {
 }
 
 .product-grid {
+  transition: opacity 0.25s ease, filter 0.25s ease;
   width: 100%;
   max-width: 1300px;
   margin-inline: auto;
@@ -521,6 +639,25 @@ onUnmounted(() => {
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 1.5rem 1rem;
   align-items: start;
+}
+
+/* Đang tải danh mục mới: giữ lưới cũ, làm mờ thay vì nhảy bố cục */
+.product-grid.is-loading {
+  opacity: 0.4;
+  filter: saturate(0.5);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drink-nav-btn,
+  .product-grid {
+    transition: none;
+  }
+
+  .drink-nav-btn.is-active .drink-nav-label,
+  .drink-nav-btn.is-active .brush-stroke {
+    animation: none;
+  }
 }
 
 .product-item {

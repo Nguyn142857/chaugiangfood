@@ -51,7 +51,7 @@ const breadcrumbItems = computed(() => {
       to: route.path.startsWith('/home/blog')
         ? '/home/blog'
         : route.path.startsWith('/products')
-          ? route.path
+          ? '/products'
           : route.fullPath
     }
     const currentLabel = breadcrumbState.currentLabel
