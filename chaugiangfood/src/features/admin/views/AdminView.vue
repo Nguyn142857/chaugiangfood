@@ -43,7 +43,17 @@ import type {
   RecruitmentEditorForm
 } from '../shared/form-types'
 import '../shared/admin-pages.css'
-import { apiBaseUrl, resolveUploadUrl } from '../../../services/api'
+import { resolveUploadUrl } from '../../../services/api'
+import { createAdminRequest } from '../../../services/admin/client'
+import { loginAdmin } from '../../../services/admin/auth'
+import { createAdminProductsApi } from '../../../services/admin/products'
+import { createAdminCategoriesApi } from '../../../services/admin/categories'
+import { createAdminNewsApi } from '../../../services/admin/news'
+import { createAdminRecruitmentsApi } from '../../../services/admin/recruitments'
+import { createAdminApplicationsApi } from '../../../services/admin/applications'
+import { createAdminContactsApi } from '../../../services/admin/contacts'
+import { createAdminReportsApi } from '../../../services/admin/reports'
+import { createAdminUploadsApi } from '../../../services/admin/uploads'
 
 interface PageResult<T> {
   content: T[]
@@ -247,34 +257,6 @@ const maxMonthlyActivity = computed(() =>
   ) || []))
 )
 
-async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
-  const headers = new Headers(init.headers)
-  if (token.value) headers.set('Authorization', `Bearer ${token.value}`)
-  if (init.body && !(init.body instanceof FormData)) headers.set('Content-Type', 'application/json')
-  const response = await fetch(`${apiBaseUrl}${path}`, { ...init, headers })
-
-  if (response.status === 401) {
-    logout()
-    throw new Error('Phiên đăng nhập không hợp lệ hoặc đã hết hạn. Vui lòng đăng nhập lại.')
-  }
-  if (response.status === 403) {
-    throw new Error('Tài khoản đã đăng nhập nhưng chưa được cấp quyền quản trị. Hãy đăng xuất và dùng tài khoản có role ADMIN hoặc SUPER_ADMIN.')
-  }
-  if (!response.ok) {
-    const body = await response.text()
-    let message = body || `Yêu cầu thất bại (${response.status})`
-    try {
-      const parsed = JSON.parse(body) as { detail?: string; message?: string; error?: string }
-      message = parsed.detail || parsed.message || parsed.error || message
-    } catch {
-      // Use the server response text when it is not JSON.
-    }
-    throw new Error(message)
-  }
-  if (response.status === 204) return undefined as T
-  return response.json() as Promise<T>
-}
-
 async function uploadAdminImage(
   file: File,
   folder: 'news' | 'products' | 'categories',
@@ -290,15 +272,9 @@ async function uploadAdminImage(
     return null
   }
 
-  const payload = new FormData()
-  payload.append('file', file)
-  payload.append('folder', folder)
   if (folder === 'categories') categoryImageUploading.value = true
   try {
-    const result = await request<{ url: string }>('/api/admin/uploads', {
-      method: 'POST',
-      body: payload
-    })
+    const result = await adminUploads.upload<{ url: string }>(file, folder)
     if (updateForm) {
       if (folder === 'news') articleForm.imageUrl = result.url
       if (folder === 'products') productForm.thumbnailUrl = result.url
@@ -325,14 +301,8 @@ async function uploadAdditionalProductImages(files: File[]) {
       errorMessage.value = 'Ảnh phụ phải là tập tin ảnh dung lượng không vượt quá 10 MB.'
       continue
     }
-    const payload = new FormData()
-    payload.append('file', file)
-    payload.append('folder', 'products')
     try {
-      const result = await request<{ url: string }>('/api/admin/uploads', {
-        method: 'POST',
-        body: payload
-      })
+      const result = await adminUploads.upload<{ url: string }>(file, 'products')
       if (!productForm.thumbnailUrl) {
         productForm.thumbnailUrl = result.url
         continue
@@ -348,13 +318,7 @@ async function login() {
   errorMessage.value = ''
   loginPending.value = true
   try {
-    const response = await fetch(`${apiBaseUrl}/api/auth/login`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: email.value.trim(), password: password.value })
-    })
-    if (!response.ok) throw new Error('Email hoặc mật khẩu không chính xác.')
-    const result = await response.json() as { accessToken: string; expiresIn?: number }
+    const result = await loginAdmin(email.value.trim(), password.value)
     const expiresInSeconds = typeof result.expiresIn === 'number' && result.expiresIn > 0
       ? result.expiresIn
       : SIX_DAYS_SECONDS
@@ -387,6 +351,16 @@ function logout() {
   report.value = null
 }
 
+const adminRequest = createAdminRequest(() => token.value, logout)
+const adminProducts = createAdminProductsApi(adminRequest)
+const adminCategories = createAdminCategoriesApi(adminRequest)
+const adminNews = createAdminNewsApi(adminRequest)
+const adminRecruitments = createAdminRecruitmentsApi(adminRequest)
+const adminApplications = createAdminApplicationsApi(adminRequest, () => token.value)
+const adminContacts = createAdminContactsApi(adminRequest)
+const adminReports = createAdminReportsApi(adminRequest)
+const adminUploads = createAdminUploadsApi(adminRequest)
+
 function toggleSidebar() {
   sidebarCollapsed.value = !sidebarCollapsed.value
   localStorage.setItem('cgf-admin-sidebar-collapsed', String(sidebarCollapsed.value))
@@ -414,12 +388,12 @@ async function loadSection(section: Section, page = 0) {
   try {
     if (section === 'overview') {
       const [nextReport, applicationResult, contactResult, articleResult, recruitmentResult, productResult] = await Promise.all([
-        request<Report>('/api/admin/reports'),
-        request<PageResult<Applicant>>('/api/admin/applications?page=0&size=5'),
-        request<PageResult<Contact>>('/api/admin/contacts?page=0&size=5'),
-        request<PageResult<Article>>('/api/admin/news?page=0&size=4'),
-        request<PageResult<Recruitment>>('/api/admin/recruitments?page=0&size=4'),
-        request<PageResult<Product>>('/api/products?page=0&size=4')
+        adminReports.get<Report>(),
+        adminApplications.list<PageResult<Applicant>>(0, 5),
+        adminContacts.list<PageResult<Contact>>(0, 5),
+        adminNews.list<PageResult<Article>>(0, 4),
+        adminRecruitments.list<PageResult<Recruitment>>(0, 4),
+        adminProducts.list<PageResult<Product>>(0, 4)
       ])
       report.value = nextReport
       applicants.value = applicationResult.content
@@ -435,11 +409,11 @@ async function loadSection(section: Section, page = 0) {
       }))
     } else if (section === 'products') {
       await loadProductCategoryOptions()
-      const params = new URLSearchParams({ page: String(page), size: String(PAGE_SIZE) })
-      if (productCategoryFilter.value !== null) {
-        params.set('categoryId', String(productCategoryFilter.value))
-      }
-      const result = await request<PageResult<Product>>(`/api/products?${params}`)
+      const result = await adminProducts.list<PageResult<Product>>(
+        page,
+        PAGE_SIZE,
+        productCategoryFilter.value
+      )
       products.value = result.content.map((item) => ({
         ...item,
         thumbnailUrl: resolveAdminImageUrl(
@@ -452,30 +426,33 @@ async function loadSection(section: Section, page = 0) {
       totalPages.value = result.totalPages
       totalElements.value = result.totalElements
     } else if (section === 'product-categories') {
-      productCategories.value = await request<AdminCategory[]>('/api/admin/product-categories')
+      productCategories.value = await adminCategories.list<AdminCategory[]>('product')
       totalElements.value = productCategories.value.length
     } else if (section === 'news') {
-      newsCategories.value = await request<AdminCategory[]>('/api/admin/news-categories')
-      const result = await request<PageResult<Article>>(`/api/admin/news?page=${page}&size=${PAGE_SIZE}`)
+      newsCategories.value = await adminNews.listCategories<AdminCategory[]>()
+      const result = await adminNews.list<PageResult<Article>>(page, PAGE_SIZE)
       articles.value = result.content
       totalPages.value = result.totalPages
       totalElements.value = result.totalElements
     } else if (section === 'news-categories') {
-      newsCategories.value = await request<AdminCategory[]>('/api/admin/news-categories')
+      newsCategories.value = await adminCategories.list<AdminCategory[]>('news')
       totalElements.value = newsCategories.value.length
     } else if (section === 'recruitments') {
-      const result = await request<PageResult<Recruitment>>(`/api/admin/recruitments?page=${page}&size=${PAGE_SIZE}`)
+      const result = await adminRecruitments.list<PageResult<Recruitment>>(page, PAGE_SIZE)
       recruitments.value = result.content
       totalPages.value = result.totalPages
       totalElements.value = result.totalElements
     } else if (section === 'applications') {
       const [result, firstRecruitmentPage] = await Promise.all([
-        request<PageResult<Applicant>>(`/api/admin/applications?page=${page}&size=${PAGE_SIZE}`),
-        request<PageResult<Recruitment>>(`/api/admin/recruitments?page=0&size=${RECRUITMENT_LOOKUP_PAGE_SIZE}`)
+        adminApplications.list<PageResult<Applicant>>(page, PAGE_SIZE),
+        adminRecruitments.list<PageResult<Recruitment>>(0, RECRUITMENT_LOOKUP_PAGE_SIZE)
       ])
       const remainingRecruitmentPages = await Promise.all(
         Array.from({ length: Math.max(0, firstRecruitmentPage.totalPages - 1) }, (_, index) =>
-          request<PageResult<Recruitment>>(`/api/admin/recruitments?page=${index + 1}&size=${RECRUITMENT_LOOKUP_PAGE_SIZE}`)
+          adminRecruitments.list<PageResult<Recruitment>>(
+            index + 1,
+            RECRUITMENT_LOOKUP_PAGE_SIZE
+          )
         )
       )
       applicants.value = result.content
@@ -486,7 +463,7 @@ async function loadSection(section: Section, page = 0) {
       totalPages.value = result.totalPages
       totalElements.value = result.totalElements
     } else {
-      const result = await request<PageResult<Contact>>(`/api/admin/contacts?page=${page}&size=${PAGE_SIZE}`)
+      const result = await adminContacts.list<PageResult<Contact>>(page, PAGE_SIZE)
       contacts.value = result.content
       totalPages.value = result.totalPages
       totalElements.value = result.totalElements
@@ -522,7 +499,7 @@ function resetProductForm() {
 
 async function loadProductCategoryOptions() {
   if (productCategoryOptions.value.length) return
-  productCategoryOptions.value = await request<ProductCategoryOption[]>('/api/categories')
+  productCategoryOptions.value = await adminProducts.getProductCategories<ProductCategoryOption[]>()
 }
 
 async function openNewProduct() {
@@ -604,8 +581,7 @@ async function saveProduct() {
           isPrimary: category.isPrimary
         }))
     }
-    const path = productForm.id ? `/api/products/${productForm.id}` : '/api/products'
-    await request(path, { method: productForm.id ? 'PUT' : 'POST', body: JSON.stringify(body) })
+    await adminProducts.save(productForm.id, body)
     editor.value = null
     successMessage.value = 'Đã lưu sản phẩm.'
     await loadSection('products')
@@ -617,7 +593,7 @@ async function saveProduct() {
 async function deleteProduct(item: Product) {
   if (!window.confirm(`Ẩn sản phẩm "${item.name}" khỏi hệ thống?`)) return
   try {
-    await request(`/api/products/${item.id}`, { method: 'DELETE' })
+    await adminProducts.remove(item.id)
     successMessage.value = 'Đã chuyển sản phẩm khỏi danh sách hoạt động.'
     await loadSection('products')
   } catch (error) {
@@ -664,9 +640,6 @@ function editCategory(kind: 'product' | 'news', item: AdminCategory) {
 async function saveCategory() {
     errorMessage.value = ''
     try {
-      const basePath = categoryEditorKind.value === 'product'
-        ? '/api/admin/product-categories'
-        : '/api/admin/news-categories'
       const body = {
         name: categoryForm.name.trim(),
         nameEn: categoryForm.nameEn.trim() || null,
@@ -679,11 +652,7 @@ async function saveCategory() {
         sortOrder: Number(categoryForm.sortOrder),
         active: categoryForm.active
       }
-      const path = categoryForm.id ? `${basePath}/${categoryForm.id}` : basePath
-      await request(path, {
-        method: categoryForm.id ? 'PUT' : 'POST',
-        body: JSON.stringify(body)
-      })
+      await adminCategories.save(categoryEditorKind.value, categoryForm.id, body)
       editor.value = null
       successMessage.value = 'Đã lưu danh mục.'
       await loadSection(categoryEditorKind.value === 'product'
@@ -697,10 +666,7 @@ async function saveCategory() {
 async function deleteCategory(kind: 'product' | 'news', item: AdminCategory) {
     if (!window.confirm(`Xóa danh mục "${item.name}"?`)) return
     try {
-      const basePath = kind === 'product'
-        ? '/api/admin/product-categories'
-        : '/api/admin/news-categories'
-      await request(`${basePath}/${item.id}`, { method: 'DELETE' })
+      await adminCategories.remove(item.id, kind)
       successMessage.value = 'Đã xóa danh mục.'
       await loadSection(kind === 'product' ? 'product-categories' : 'news-categories')
     } catch (error) {
@@ -755,8 +721,7 @@ async function saveArticle() {
       status: articleForm.status,
       featured: articleForm.featured
     }
-    const path = articleForm.id ? `/api/admin/news/${articleForm.id}` : '/api/admin/news'
-    await request(path, { method: articleForm.id ? 'PUT' : 'POST', body: JSON.stringify(body) })
+    await adminNews.save(articleForm.id, body)
     editor.value = null
     successMessage.value = 'Đã lưu bài viết.'
     await loadSection('news')
@@ -768,7 +733,7 @@ async function saveArticle() {
 async function deleteArticle(item: Article) {
   if (!window.confirm(`Lưu trữ bài viết "${item.title}"?`)) return
   try {
-    await request(`/api/admin/news/${item.id}`, { method: 'DELETE' })
+    await adminNews.remove(item.id)
     successMessage.value = 'Đã lưu trữ bài viết.'
     await loadSection('news')
   } catch (error) {
@@ -824,13 +789,7 @@ async function saveRecruitment() {
       deadline: recruitmentForm.deadline || null,
       status: recruitmentForm.status
     }
-    const path = recruitmentForm.id
-      ? `/api/admin/recruitments/${recruitmentForm.id}`
-      : '/api/admin/recruitments'
-    await request(path, {
-      method: recruitmentForm.id ? 'PUT' : 'POST',
-      body: JSON.stringify(body)
-    })
+    await adminRecruitments.save(recruitmentForm.id, body)
     editor.value = null
     successMessage.value = 'Đã lưu vị trí tuyển dụng.'
     await loadSection('recruitments')
@@ -842,7 +801,7 @@ async function saveRecruitment() {
 async function closeRecruitment(item: Recruitment) {
   if (!window.confirm(`Đóng vị trí "${item.positionName}"? Hồ sơ đã nhận sẽ được giữ lại.`)) return
   try {
-    await request(`/api/admin/recruitments/${item.id}`, { method: 'DELETE' })
+    await adminRecruitments.close(item.id)
     successMessage.value = 'Đã đóng vị trí tuyển dụng.'
     await loadSection('recruitments')
   } catch (error) {
@@ -864,9 +823,9 @@ function closeApplicant() {
 async function saveApplicationReview() {
   if (!selectedApplicant.value) return
   try {
-    await request(`/api/admin/applications/${applicationForm.id}`, {
-      method: 'PATCH',
-      body: JSON.stringify({ status: applicationForm.status, internalNote: applicationForm.internalNote })
+    await adminApplications.review(applicationForm.id, {
+      status: applicationForm.status,
+      internalNote: applicationForm.internalNote
     })
     closeApplicant()
     successMessage.value = 'Đã cập nhật trạng thái hồ sơ.'
@@ -886,9 +845,9 @@ function openContact(item: Contact) {
 async function saveContactReview() {
   if (!selectedContact.value) return
   try {
-    await request(`/api/admin/contacts/${contactForm.id}`, {
-      method: 'PATCH',
-      body: JSON.stringify({ status: contactForm.status, responseNote: contactForm.responseNote })
+    await adminContacts.review(contactForm.id, {
+      status: contactForm.status,
+      responseNote: contactForm.responseNote
     })
     selectedContact.value = null
     successMessage.value = 'Đã cập nhật phản hồi khách hàng.'
@@ -900,10 +859,7 @@ async function saveContactReview() {
 
 async function downloadCv(applicant: Applicant) {
   try {
-    const response = await fetch(`${apiBaseUrl}/api/admin/applications/${applicant.id}/cv`, {
-      headers: { Authorization: `Bearer ${token.value}` }
-    })
-    if (!response.ok) throw new Error('Không tải được hồ sơ đính kèm.')
+    const response = await adminApplications.getCv(applicant.id)
     const url = URL.createObjectURL(await response.blob())
     const link = document.createElement('a')
     link.href = url
@@ -925,11 +881,7 @@ async function previewCv(applicant: Applicant) {
   cvPreviewController = controller
 
   try {
-    const response = await fetch(`${apiBaseUrl}/api/admin/applications/${applicant.id}/cv`, {
-      headers: { Authorization: `Bearer ${token.value}` },
-      signal: controller.signal
-    })
-    if (!response.ok) throw new Error('Không tải được hồ sơ đính kèm.')
+    const response = await adminApplications.getCv(applicant.id, controller.signal)
 
     const contentType = response.headers.get('Content-Type') || ''
     const disposition = response.headers.get('Content-Disposition') || ''

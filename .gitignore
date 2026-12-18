@@ -32,3 +32,6 @@ CG_PRODUCT_IMAGE/**/*.psd
 CG_PRODUCT_IMAGE/**/*.pdf
 CG_PRODUCT_IMAGE/**/*.zip
 CG_PRODUCT_IMAGE/CG  PRODUCT/Ai/
+
+# Local upload folder (admin-uploaded images, not source)
+chaugiangfoodbackend/chaugiangfood-image-backup/

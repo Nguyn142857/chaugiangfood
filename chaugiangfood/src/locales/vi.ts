@@ -30,6 +30,7 @@ const vi = {
   breadcrumb: {
     home: 'TRANG CHỦ',
     about: 'GIỚI THIỆU',
+    aboutus: 'VỀ CHÚNG TÔI',
     catalog: 'DANH MỤC',
     who: 'CHÚNG TÔI LÀ AI',
     factory: 'NHÀ MÁY',
@@ -333,7 +334,8 @@ const vi = {
     benefit3: 'Chính sách đãi ngộ phù hợp',
     benefit3Text: 'Chế độ được trao đổi cụ thể theo từng vị trí và năng lực ứng viên.',
     support: 'Cần hỗ trợ thêm?',
-    hr: 'Liên hệ bộ phận nhân sự'
+    hr: 'Liên hệ bộ phận nhân sự',
+    hrDepartment: 'Phòng Nhân sự'
   },
   certificates: {
     aria: 'Chứng nhận và phạm vi toàn cầu',

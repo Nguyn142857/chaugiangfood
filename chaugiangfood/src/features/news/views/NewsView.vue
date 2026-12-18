@@ -9,7 +9,7 @@ import BanneImageNews1 from '../../../assets/social image - square/signature mai
 import BanneImageNews2 from '../../../assets/social image - square/signature mail 2.jpg'
 import BanneImageNews3 from '../../../assets/social image - square/signature mail 3.jpg'
 import { breadcrumbState } from '../../../utils/breadcrumbState'
-import { apiBaseUrl } from '../../../services/api'
+import { getNewsImageUrl, getNewsPage } from '../../../services/news'
 
 type NewsType = 'NEWS' | 'EVENT'
 type NewsFilter = 'ALL' | NewsType
@@ -107,13 +107,13 @@ function articleSummary(article: NewsArticle) {
 
 function categoryLabel(category: NewsCategory) {
   if (locale.value === 'en') return category.type === 'NEWS' ? 'News' : 'Events'
-  if (locale.value === 'cn') return category.type === 'NEWS' ? '新闻' : '活动'
+  if (locale.value === 'zh') return category.type === 'NEWS' ? '新闻' : '活动'
   return category.label
 }
 
 function newsTypeLabel(type: NewsType) {
   if (locale.value === 'en') return type === 'EVENT' ? 'Event' : 'News'
-  if (locale.value === 'cn') return type === 'EVENT' ? '活动' : '新闻'
+  if (locale.value === 'zh') return type === 'EVENT' ? '活动' : '新闻'
   return type === 'EVENT' ? 'Sự kiện' : 'Tin tức'
 }
 
@@ -152,10 +152,7 @@ async function loadArticlesByType(type: NewsType, requiredCount: number, signal:
       page: String(pageNumber),
       size: String(size)
     })
-    const response = await fetch(`${apiBaseUrl}/api/news?${params}`, { signal })
-    if (!response.ok) throw new Error('Unable to load news articles.')
-
-    const result = (await response.json()) as PageResponse<NewsArticle>
+    const result = await getNewsPage<PageResponse<NewsArticle>>(params, signal)
     if (pageNumber === 0) {
       pages = result.totalPages
       totalElements = result.totalElements
@@ -194,9 +191,7 @@ async function loadArticles() {
         page: String(page.value),
         size: String(pageSize)
       })
-      const response = await fetch(`${apiBaseUrl}/api/news?${params}`, { signal: controller.signal })
-      if (!response.ok) throw new Error('Unable to load news articles.')
-      const result = (await response.json()) as PageResponse<NewsArticle>
+      const result = await getNewsPage<PageResponse<NewsArticle>>(params, controller.signal)
       articles.value = result.content
       totalPages.value = result.totalPages
     }
@@ -235,7 +230,7 @@ function changePage(nextPage: number) {
 function imageUrl(path?: string) {
   if (!path) return newsFallbackImage
   if (/^(https?:)?\/\//i.test(path) || path.startsWith('data:')) return path
-  return `${apiBaseUrl}${path.startsWith('/') ? '' : '/'}${path}`
+  return getNewsImageUrl(path)
 }
 
 function useFallbackImage(event: Event) {
@@ -251,7 +246,7 @@ function formatDate(value?: string) {
   return Number.isNaN(date.getTime())
     ? 'Châu Giang Food'
     : new Intl.DateTimeFormat(
-      locale.value === 'vi' ? 'vi-VN' : locale.value === 'cn' ? 'zh-CN' : 'en-US',
+      locale.value === 'vi' ? 'vi-VN' : locale.value === 'zh' ? 'zh-CN' : 'en-US',
       { day: '2-digit', month: 'long', year: 'numeric' }
     ).format(date)
 }

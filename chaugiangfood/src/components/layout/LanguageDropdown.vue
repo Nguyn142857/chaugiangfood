@@ -4,9 +4,10 @@ import { useI18n } from 'vue-i18n'
 import FlagVi from './FlagVi.vue'
 import FlagEn from './FlagEn.vue'
 import FlagCn from './FlagCn.vue'
-import Flagsa from './FlagSa.vue'
+import FlagAr from './FlagAr.vue'
+import { htmlLang, type LanguageCode } from '../../i18n'
 
-type LangCode = 'vi' | 'en' | 'cn' | 'sa'
+type LangCode = LanguageCode
 
 interface LangItem {
   code: LangCode
@@ -21,8 +22,8 @@ const wrapperRef = ref<HTMLElement | null>(null)
 const languages: LangItem[] = [
   { code: 'en', label: 'English', short: 'EN' },
   { code: 'vi', label: 'Tiếng Việt', short: 'VI' },
-  { code: 'cn', label: '中文', short: 'CN' },
-  { code: 'sa', label: 'العربية', short: 'SA' }
+  { code: 'zh', label: '中文', short: 'ZH' },
+  { code: 'ar', label: 'العربية', short: 'AR' }
 ]
 
 const currentLang = computed<LangItem>(() => {
@@ -37,8 +38,8 @@ const selectLang = (code: LangCode) => {
 }
 
 function applyDocumentDirection(code: LangCode) {
-  const isArabic = code === 'sa'
-  document.documentElement.lang = code === 'sa' ? 'ar' : code
+  const isArabic = code === 'ar'
+  document.documentElement.lang = htmlLang[code]
   document.documentElement.dir = isArabic ? 'rtl' : 'ltr'
 }
 
@@ -70,8 +71,8 @@ onUnmounted(() => document.removeEventListener('click', handleClickOutside))
     >
       <FlagVi v-if="currentLang.code === 'vi'" :width="24" :height="17" />
       <FlagEn v-else-if="currentLang.code === 'en'" :size="20" />
-      <FlagCn v-else-if="currentLang.code === 'cn'" :size="20" />
-      <Flagsa v-else :size="20" />
+      <FlagCn v-else-if="currentLang.code === 'zh'" :size="20" />
+      <FlagAr v-else :size="20" />
 
       <span class="cg-lang-code">{{ currentLang.short }}</span>
       <i class="bi bi-chevron-down cg-chevron" :class="{ 'is-open': isOpen }"></i>
@@ -89,8 +90,8 @@ onUnmounted(() => document.removeEventListener('click', handleClickOutside))
           <span class="d-flex align-items-center gap-2">
             <FlagVi v-if="lang.code === 'vi'" :width="24" :height="17" />
             <FlagEn v-else-if="lang.code === 'en'" :size="20" />
-            <FlagCn v-else-if="lang.code === 'cn'" :size="20" />
-            <Flagsa v-else :size="20" />
+            <FlagCn v-else-if="lang.code === 'zh'" :size="20" />
+            <FlagAr v-else :size="20" />
             <span>{{ lang.label }}</span>
           </span>
           <i v-if="locale === lang.code" class="bi bi-check2 text-success fw-bold"></i>

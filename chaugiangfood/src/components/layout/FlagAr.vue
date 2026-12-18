@@ -20,9 +20,9 @@ withDefaults(
     xmlns="http://www.w3.org/2000/svg"
     aria-hidden="true"
     role="img"
-    class="cg-flag-sa"
+    class="cg-flag-ar"
   >
-    <g clip-path="url(#clip0_sa_flag)">
+    <g clip-path="url(#clip0_ar_flag)">
       <rect width="28" height="20" rx="2" fill="#006C35" />
       <!-- Thư pháp Shahada rút gọn cách điệu -->
       <path
@@ -59,7 +59,7 @@ withDefaults(
 </template>
 
 <style scoped>
-.cg-flag-sa {
+.cg-flag-ar {
   display: inline-block;
   border-radius: 2px;
   flex-shrink: 0;

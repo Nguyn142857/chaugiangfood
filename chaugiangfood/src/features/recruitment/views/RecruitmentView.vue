@@ -1,274 +1,35 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, onUnmounted, reactive, ref } from 'vue'
-import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import AnimatedNumber from '../../../components/common/AnimatedNumber.vue'
 // Đổi đường dẫn này thành ảnh banner nhà máy / sản phẩm của bạn nếu có
 import heroBannerBg from '../../../assets/social image - square/aboutushome3.jpg'
-import { apiBaseUrl } from '../../../services/api'
+import { useJobApplication } from '../composables/useJobApplication'
+import { formatDeadline, listDetails } from '../utils/jobFormat'
+
 const googleMapsUrl =
-    'https://www.google.com/maps/place/C%C3%B4ng+ty+TNHH+Ch%E1%BA%BF+Bi%E1%BA%BFn+L%C6%B0%C6%A1ng+Th%E1%BB%B1c+Th%E1%BB%B1c+Ph%E1%BA%A9m+Th%C6%B0%C6%A1ng+M%E1%BA%A1i+Ch%C3%A2u+Giang/@10.9255145,106.5359885,17z'
+  'https://www.google.com/maps/place/C%C3%B4ng+ty+TNHH+Ch%E1%BA%BF+Bi%E1%BA%BFn+L%C6%B0%C6%A1ng+Th%E1%BB%B1c+Th%E1%BB%B1c+Ph%E1%BA%A9m+Th%C6%B0%C6%A1ng+M%E1%BA%A1i+Ch%C3%A2u+Giang/@10.9255145,106.5359885,17z'
 const mapSrc = 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3917.4977238616325!2d106.5376515!3d10.925725199999999!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3174d54f5b284dd9%3A0x8a2b57778172399f!2zQ8O0bmcgdHkgVE5ISCBDaOG6vyBCaeG6v24gTMawxqFuZyBUaOG7sWMgVGjhu7FjIFBo4bqpbSBUaMawxqFuZyBN4bqhaSBDaMOidSBHaWFuZw!5e0!3m2!1svi!2s!4v1796633510320!5m2!1svi!2s'
 
-interface JobItem {
-  id: string
-  title: string
-  department: string
-  location: string
-  type: string
-  salary: string
-  quantity: number
-  deadline: string | null
-  requirements: string
-  benefits: string
-}
-
-interface RecruitmentResponse {
-  id: number
-  positionName: string
-  positionNameEn: string | null
-  department: string | null
-  location: string | null
-  employmentType: string
-  quantity: number | null
-  deadline: string | null
-  requirements: string | null
-  benefits: string | null
-  salaryMin: number | string | null
-  salaryMax: number | string | null
-}
-
-const MAX_CV_SIZE_BYTES = 50 * 1024 * 1024
-const route = useRoute()
 const { locale, t } = useI18n()
 
-const openJobs = ref<JobItem[]>([])
-const jobsLoading = ref(true)
-const jobsErrorMessage = ref('')
-const jobDetailsOpen = ref(false)
-const selectedJobDetails = ref<JobItem | null>(null)
-
-const employmentTypeLabels: Record<string, string> = {
-  FULL_TIME: 'Toàn thời gian',
-  PART_TIME: 'Bán thời gian',
-  CONTRACT: 'Hợp đồng',
-  INTERN: 'Thực tập'
-}
-
-function formatSalary(min: number | string | null, max: number | string | null) {
-  if (min == null && max == null) return 'Thỏa thuận'
-  const format = (value: number | string) => new Intl.NumberFormat('vi-VN').format(Number(value))
-  if (min != null && max != null) return `${format(min)} - ${format(max)} VNĐ`
-  return `${format(min ?? max ?? 0)} VNĐ`
-}
-
-async function loadJobs() {
-  jobsLoading.value = true
-  jobsErrorMessage.value = ''
-  try {
-    const response = await fetch(`${apiBaseUrl}/api/recruitments`)
-    if (!response.ok) throw new Error('Unable to load current openings.')
-    const jobs = (await response.json()) as RecruitmentResponse[]
-    openJobs.value = jobs.map((job) => ({
-      id: String(job.id),
-      title: locale.value === 'en' && job.positionNameEn ? job.positionNameEn : job.positionName,
-      department: job.department || 'Châu Giang Food',
-      location: job.location || 'TP. Hồ Chí Minh',
-      type: employmentTypeLabels[job.employmentType] || job.employmentType.replaceAll('_', ' '),
-      salary: formatSalary(job.salaryMin, job.salaryMax),
-      quantity: job.quantity || 1,
-      deadline: job.deadline,
-      requirements: job.requirements || '',
-      benefits: job.benefits || ''
-    }))
-
-    const requestedPosition = typeof route.query.position === 'string' ? route.query.position : ''
-    form.position = openJobs.value.some((job) => job.id === requestedPosition)
-      ? requestedPosition
-      : openJobs.value[0]?.id || ''
-
-    if (route.hash === '#application') {
-      await nextTick()
-      formSectionRef.value?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-    }
-  } catch {
-    jobsErrorMessage.value = 'Không thể tải danh sách vị trí tuyển dụng. Vui lòng thử lại sau.'
-  } finally {
-    jobsLoading.value = false
-  }
-}
-
-interface ApplicationForm {
-  fullName: string
-  email: string
-  phone: string
-  position: string
-  experience: string
-  portfolioOrLinkedIn: string
-  coverNote: string
-  cvFile: File | null
-}
-
-const form = reactive<ApplicationForm>({
-  fullName: '',
-  email: '',
-  phone: '',
-  position: '',
-  experience: '1 - 3 năm',
-  portfolioOrLinkedIn: '',
-  coverNote: '',
-  cvFile: null
-})
-
-const fileInputRef = ref<HTMLInputElement | null>(null)
-const formSectionRef = ref<HTMLElement | null>(null)
-const submitting = ref(false)
-const submitted = ref(false)
-const errorMessage = ref('')
-const selectedJob = computed(() => openJobs.value.find((job) => job.id === form.position) || null)
-
-const isValidEmail = (email: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
-
-function selectJobAndScroll(jobId: string) {
-  if (!openJobs.value.some((job) => job.id === jobId)) return
-  closeJobDetails()
-  form.position = jobId
-  errorMessage.value = ''
-  submitted.value = false
-  formSectionRef.value?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-}
-
-function showJobDetails(job: JobItem) {
-  selectedJobDetails.value = job
-  jobDetailsOpen.value = true
-}
-
-function closeJobDetails() {
-  jobDetailsOpen.value = false
-  selectedJobDetails.value = null
-}
-
-function handleKeydown(event: KeyboardEvent) {
-  if (event.key === 'Escape' && jobDetailsOpen.value) {
-    closeJobDetails()
-  }
-}
-
-function formatDeadline(value: string | null) {
-  if (!value) return ''
-  const date = new Date(`${value}T00:00:00`)
-  return Number.isNaN(date.getTime())
-    ? ''
-    : new Intl.DateTimeFormat('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' }).format(date)
-}
-
-function listDetails(value: string) {
-  return value
-    .split(/\r?\n/)
-    .map((item) => item.replace(/^[-•\s]+/, '').trim())
-    .filter(Boolean)
-}
-
-function handleFileChange(event: Event) {
-  const target = event.target as HTMLInputElement
-  const file = target.files?.[0] || null
-  if (!file) {
-    form.cvFile = null
-    return
-  }
-
-  if (file.size > MAX_CV_SIZE_BYTES) {
-    errorMessage.value = 'Dung lượng CV không được vượt quá 50MB.'
-    target.value = ''
-    form.cvFile = null
-    return
-  }
-
-  errorMessage.value = ''
-  submitted.value = false
-  form.cvFile = file
-}
-
-async function handleSubmit() {
-  errorMessage.value = ''
-  submitted.value = false
-
-  if (!form.fullName.trim() || !form.email.trim() || !form.phone.trim()) {
-    errorMessage.value = 'Vui lòng nhập họ tên, email và số điện thoại.'
-    return
-  }
-
-  if (!isValidEmail(form.email.trim())) {
-    errorMessage.value = 'Vui lòng nhập địa chỉ email hợp lệ.'
-    return
-  }
-
-  const job = openJobs.value.find((item) => item.id === form.position)
-  if (!job) {
-    errorMessage.value = 'Vui lòng chọn một vị trí đang tuyển.'
-    return
-  }
-
-  if (!form.cvFile) {
-    errorMessage.value = 'Vui lòng đính kèm CV (PDF hoặc Word).'
-    return
-  }
-
-  submitting.value = true
-  try {
-    const payload = new FormData()
-    payload.append('fullName', form.fullName.trim())
-    payload.append('email', form.email.trim())
-    payload.append('phone', form.phone.trim())
-    payload.append(
-      'coverLetter',
-      [
-        form.coverNote.trim(),
-        `Kinh nghiệm: ${form.experience}`,
-        form.portfolioOrLinkedIn.trim() ? `Portfolio / LinkedIn: ${form.portfolioOrLinkedIn.trim()}` : ''
-      ]
-        .filter(Boolean)
-        .join('\n\n')
-    )
-    payload.append('cv', form.cvFile)
-
-    const response = await fetch(`${apiBaseUrl}/api/recruitments/${job.id}/applications`, {
-      method: 'POST',
-      body: payload
-    })
-
-    if (!response.ok) {
-      const message = await response.text()
-      throw new Error(message || 'Không thể gửi hồ sơ lúc này.')
-    }
-
-    submitted.value = true
-    form.fullName = ''
-    form.email = ''
-    form.phone = ''
-    form.experience = '1 - 3 năm'
-    form.portfolioOrLinkedIn = ''
-    form.coverNote = ''
-    form.cvFile = null
-    if (fileInputRef.value) fileInputRef.value.value = ''
-  } catch (error) {
-    errorMessage.value =
-      error instanceof Error
-        ? error.message
-        : 'Không thể gửi hồ sơ lúc này. Vui lòng thử lại sau.'
-  } finally {
-    submitting.value = false
-  }
-}
-
-onMounted(() => {
-  loadJobs()
-  window.addEventListener('keydown', handleKeydown)
-})
-
-onUnmounted(() => {
-  window.removeEventListener('keydown', handleKeydown)
-})
+const {
+  openJobs,
+  jobsLoading,
+  jobsErrorMessage,
+  loadJobs,
+  jobDetailsOpen,
+  selectedJobDetails,
+  form,
+  submitting,
+  submitted,
+  errorMessage,
+  selectedJob,
+  showJobDetails,
+  closeJobDetails,
+  selectJobAndScroll,
+  handleFileChange,
+  handleSubmit
+} = useJobApplication()
 </script>
 
 <template>
@@ -306,15 +67,21 @@ onUnmounted(() => {
 
           <div class="banner-highlights">
             <div class="highlight-box">
-            <strong><AnimatedNumber :value="openJobs.length" /></strong>
+              <strong>
+                <AnimatedNumber :value="openJobs.length" />
+              </strong>
               <span>{{ t('recruitment.open') }}</span>
             </div>
             <div class="highlight-box">
-            <strong><AnimatedNumber :value="35" suffix="+" /></strong>
+              <strong>
+                <AnimatedNumber :value="35" suffix="+" />
+              </strong>
               <span>{{ t('recruitment.years') }}</span>
             </div>
             <div class="highlight-box">
-            <strong><AnimatedNumber :value="50" suffix="+" /></strong>
+              <strong>
+                <AnimatedNumber :value="50" suffix="+" />
+              </strong>
               <span>{{ t('recruitment.markets') }}</span>
             </div>
           </div>
@@ -434,7 +201,7 @@ onUnmounted(() => {
 
           <footer class="job-detail-actions">
             <button type="button" class="job-detail-cancel" @click="closeJobDetails">{{ t('recruitment.close')
-            }}</button>
+              }}</button>
             <button type="button" class="job-detail-apply" @click="selectJobAndScroll(selectedJobDetails.id)">
               {{ t('recruitment.apply') }} <span aria-hidden="true">→</span>
             </button>
@@ -466,7 +233,7 @@ onUnmounted(() => {
               <div class="form-group">
                 <label for="app-fullname">{{ t('recruitment.fullName') }} <span class="required">*</span></label>
                 <input id="app-fullname" v-model="form.fullName" type="text"
-                  :placeholder="locale === 'en' ? 'John Smith' : locale === 'cn' ? '张三' : 'Nguyễn Văn A'"
+                  :placeholder="locale === 'en' ? 'John Smith' : locale === 'zh' ? '张三' : 'Nguyễn Văn A'"
                   autocomplete="name" required />
               </div>
 
@@ -551,10 +318,12 @@ onUnmounted(() => {
           </form>
         </section>
 
-        <aside class="hr-info-card" :aria-label="t('recruitment.workWithUs')">
+        <aside class="hr-info-card" aria-label="Đồng hành cùng chúng tôi">
           <p class="section-kicker">{{ t('recruitment.workWithUs') }}</p>
           <h2>{{ t('recruitment.workTitle') }}</h2>
-          <p class="info-subtitle">{{ t('recruitment.workSubtitle') }}</p>
+          <p class="info-subtitle">
+            {{ t('recruitment.workSubtitle') }}
+          </p>
 
           <ul class="benefit-list">
             <li>
@@ -582,7 +351,7 @@ onUnmounted(() => {
 
           <div class="hr-direct-box">
             <strong>{{ t('recruitment.support') }}</strong>
-            <p class="mb-1">{{ t('recruitment.hr') }}</p>
+            <p class="mb-1">{{ t('recruitment.hrDepartment') }} – Châu Giang Food</p>
             <p class="mb-1">
               <a href="mailto:chaugiangfood@gmail.com">chaugiangfood@gmail.com</a>
             </p>
@@ -594,90 +363,91 @@ onUnmounted(() => {
       </div>
     </div>
 
-  <!-- KHỐI 3: CONTACT DETAILS: info trái nhỏ, map phải lớn -->
-  <section class="contact-details" aria-label="Company contact details">
-    <div class="contact-container">
-      <div class="details-grid">
-        <aside class="contact-info-card">
-          <header class="info-header">
-            <span class="info-eyebrow">{{ t('contact.direct') }}</span>
-            <h2>{{ t('contact.department') }}</h2>
-          </header>
+    <!-- KHỐI 3: CONTACT DETAILS: info trái nhỏ, map phải lớn -->
+    <section class="contact-details" aria-label="Company contact details">
+      <div class="contact-container">
+        <div class="details-grid">
+          <aside class="contact-info-card">
+            <header class="info-header">
+              <span class="info-eyebrow">{{ t('contact.direct') }}</span>
+              <h2>{{ t('contact.department') }}</h2>
+            </header>
 
-          <ul class="info-list">
-            <li class="info-item">
-              <span class="info-icon" aria-hidden="true">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <ul class="info-list">
+              <li class="info-item">
+                <span class="info-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" stroke-linecap="round"
+                      stroke-linejoin="round" />
+                    <circle cx="12" cy="10" r="3" />
+                  </svg>
+                </span>
+                <div class="info-body">
+                  <strong>{{ t('contact.factory') }}</strong>
+                  <a href="https://maps.app.goo.gl/G2pHNDFjTDsPnRrZ7" target="_blank" rel="noopener">
+                    {{ t('contact.locate') }}
+                  </a>
+                </div>
+              </li>
+
+              <li class="info-item">
+                <span class="info-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path
+                      d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"
+                      stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </span>
+                <div class="info-body">
+                  <strong>{{ t('contact.hotline') }}</strong>
+                  <p>
+                    <a href="tel:+84903722771">+(84) 903 722 771</a> · Mrs. Tứ<br />
+                    <a href="tel:+84353960786">+(84) 353 960 786</a> · Mr. Gray
+                  </p>
+                </div>
+              </li>
+
+              <li class="info-item">
+                <span class="info-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect width="20" height="16" x="2" y="4" rx="2" />
+                    <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" stroke-linecap="round"
+                      stroke-linejoin="round" />
+                  </svg>
+                </span>
+                <div class="info-body">
+                  <strong>Email</strong>
+                  <p><a href="mailto:chaugiangfood@gmail.com">chaugiangfood@gmail.com</a></p>
+                </div>
+              </li>
+            </ul>
+          </aside>
+
+          <div class="map-card">
+            <!-- Badge vị trí phía trên -->
+            <div class="map-card__overlay">
+              <span class="map-pin" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                   <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" stroke-linecap="round"
                     stroke-linejoin="round" />
                   <circle cx="12" cy="10" r="3" />
                 </svg>
               </span>
-              <div class="info-body">
-                <strong>{{ t('contact.factory') }}</strong>
-                <a href="https://maps.app.goo.gl/G2pHNDFjTDsPnRrZ7" target="_blank" rel="noopener">
-                  {{ t('contact.locate') }}
-                </a>
-              </div>
-            </li>
+              <span>Tan Phu Trung Industrial Park, Cu Chi, HCMC</span>
+            </div>
 
-            <li class="info-item">
-              <span class="info-icon" aria-hidden="true">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path
-                    d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"
-                    stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
-              </span>
-              <div class="info-body">
-                <strong>{{ t('contact.hotline') }}</strong>
-                <p>
-                  <a href="tel:+84903722771">+(84) 903 722 771</a> · Mrs. Tứ<br />
-                  <a href="tel:+84353960786">+(84) 353 960 786</a> · Mr. Gray
-                </p>
-              </div>
-            </li>
+            <!-- Bản đồ iframe -->
+            <iframe title="Chau Giang Food Processing Trade Location" loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade" :src="mapSrc" />
 
-            <li class="info-item">
-              <span class="info-icon" aria-hidden="true">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <rect width="20" height="16" x="2" y="4" rx="2" />
-                  <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
-              </span>
-              <div class="info-body">
-                <strong>Email</strong>
-                <p><a href="mailto:chaugiangfood@gmail.com">chaugiangfood@gmail.com</a></p>
-              </div>
-            </li>
-          </ul>
-        </aside>
-
-        <div class="map-card">
-          <!-- Badge vị trí phía trên -->
-          <div class="map-card__overlay">
-            <span class="map-pin" aria-hidden="true">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" stroke-linecap="round"
-                  stroke-linejoin="round" />
-                <circle cx="12" cy="10" r="3" />
-              </svg>
-            </span>
-            <span>Tan Phu Trung Industrial Park, Cu Chi, HCMC</span>
+            <!-- Lớp phủ khóa thao tác map & mở Google Maps khi click -->
+            <a :href="googleMapsUrl" target="_blank" rel="noopener noreferrer" class="map-card__click-lock"
+              aria-label="Mở vị trí trong Google Maps"></a>
           </div>
-
-          <!-- Bản đồ iframe -->
-          <iframe title="Chau Giang Food Processing Trade Location" loading="lazy"
-            referrerpolicy="no-referrer-when-downgrade" :src="mapSrc" />
-
-          <!-- Lớp phủ khóa thao tác map & mở Google Maps khi click -->
-          <a :href="googleMapsUrl" target="_blank" rel="noopener noreferrer" class="map-card__click-lock"
-            aria-label="Mở vị trí trong Google Maps"></a>
         </div>
       </div>
-    </div>
+    </section>
   </section>
-</section>
 </template>
 
 <style scoped>
@@ -868,7 +638,7 @@ onUnmounted(() => {
 .section-heading {
   display: flex;
   align-items: end;
-  justify-content: space-between;
+  justify-content: center;
   gap: 20px;
   margin-bottom: 25px;
 }

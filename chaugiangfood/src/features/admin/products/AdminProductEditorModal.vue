@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { watch } from 'vue'
 import type { ProductEditorForm } from '../shared/form-types'
 import type { ProductCategoryOption } from '../shared/types'
+import { useProductEditorForm } from './useProductEditorForm'
 
 const props = defineProps<{
   categoryOptions: ProductCategoryOption[]
@@ -14,29 +14,16 @@ const emit = defineEmits<{
   'upload-additional-images': [files: File[]]
 }>()
 
-let previousName = ''
+const {
+  removeAdditionalImage,
+  removeThumbnailImage,
+  addCategory,
+  setCategoryNames,
+  setPrimaryCategory,
+  removeCategory
+} = useProductEditorForm(form, () => props.categoryOptions)
 
-function toSlug(value: string) {
-  return value
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/đ/g, 'd')
-    .replace(/Đ/g, 'D')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-}
-
-watch(() => form.value.name, (name) => {
-  if (form.value.id === 0) {
-    const previousSlug = toSlug(previousName)
-    if (!form.value.slug || form.value.slug === previousSlug) {
-      form.value.slug = toSlug(name)
-    }
-  }
-  previousName = name
-})
-
+// Việc tải ảnh lên do trang cha xử lý; component chỉ chuyển file đã chọn lên trên
 function onImageSelected(event: Event) {
   const input = event.target as HTMLInputElement
   const file = input.files?.[0]
@@ -48,45 +35,6 @@ function onAdditionalImagesSelected(event: Event) {
   const input = event.target as HTMLInputElement
   const files = Array.from(input.files || [])
   if (files.length) emit('upload-additional-images', files)
-}
-
-function removeAdditionalImage(index: number) {
-  form.value.additionalImageUrls.splice(index, 1)
-}
-
-function removeThumbnailImage() {
-  form.value.thumbnailUrl = ''
-}
-
-function addCategory() {
-  form.value.categories.push({
-    categoryId: null,
-    categoryName: '',
-    categoryNameEn: '',
-    isPrimary: form.value.categories.length === 0
-  })
-}
-
-function setCategoryNames(categoryId: number | null, index: number) {
-  const option = props.categoryOptions.find((item) => item.id === categoryId)
-  const category = form.value.categories[index]
-  if (!category || !option) return
-
-  category.categoryName = option.name
-  category.categoryNameEn = option.nameEn || ''
-}
-
-function setPrimaryCategory(index: number) {
-  form.value.categories.forEach((category, categoryIndex) => {
-    category.isPrimary = categoryIndex === index
-  })
-}
-
-function removeCategory(index: number) {
-  const [removed] = form.value.categories.splice(index, 1)
-  if (removed?.isPrimary && form.value.categories.length) {
-    form.value.categories[0].isPrimary = true
-  }
 }
 </script>
 

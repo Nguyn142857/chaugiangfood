@@ -4,7 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import CGlogo from '../../assets/logo.png'
 import LanguageDropdown from './LanguageDropdown.vue'
-import { apiBaseUrl } from '../../services/api'
+import { getProductCategories } from '../../services/categories'
 
 const router = useRouter()
 const route = useRoute()
@@ -93,11 +93,7 @@ async function loadCategories() {
   categoryController = controller
 
   try {
-    const response = await fetch(`${apiBaseUrl}/api/categories`, { signal: controller.signal })
-    if (!response.ok) {
-      throw new Error(`Không thể tải danh mục (HTTP ${response.status}).`)
-    }
-    categories.value = (await response.json()) as ProductCategory[]
+    categories.value = await getProductCategories<ProductCategory[]>(controller.signal)
   } catch (requestError) {
     if (requestError instanceof DOMException && requestError.name === 'AbortError') return
     categoryError.value = requestError instanceof Error
@@ -191,6 +187,11 @@ onUnmounted(() => {
 
             <div class="dropdown-menu cg-fit-dropdown" :class="{ show: openDropdown === 'about' }">
               <ul class="cg-fit-grid cg-cols-1">
+                <li>
+                  <router-link class="cg-fit-link" to="/about">
+                    {{ t('breadcrumb.aboutus') }}
+                  </router-link>
+                </li>
                 <li>
                   <router-link class="cg-fit-link" to="/who-we-are">
                     {{ t('breadcrumb.who') }}
