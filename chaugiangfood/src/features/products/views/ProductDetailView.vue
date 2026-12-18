@@ -7,7 +7,12 @@ import Steps6make from '../components/6StepsMake.vue'
 import SearchProduct from '../../../components/common/SearchProduct.vue'
 import { breadcrumbState } from '../../../utils/breadcrumbState'
 import { useStickyMedia } from '../../../utils/stickyMedia'
-import { apiBaseUrl, resolveUploadUrl } from '../../../services/api'
+import { resolveUploadUrl } from '../../../services/api'
+import {
+  getProducts,
+  getProductBySlug,
+  ProductNotFoundError
+} from '../../../services/products'
 import { absoluteUrl, setPageSeo, setStructuredData } from '../../../seo/seo'
 
 interface Product {
@@ -143,14 +148,7 @@ async function loadRelatedProducts(currentProduct: Product) {
       currentProduct.categories?.find((item) => item.isPrimary) || currentProduct.categories?.[0]
     if (category) params.set('categoryId', String(category.categoryId))
 
-    const response = await fetch(`${apiBaseUrl}/api/products?${params}`, {
-      signal: requestController.signal
-    })
-    if (!response.ok) {
-      throw new Error(`Không thể tải sản phẩm liên quan (HTTP ${response.status}).`)
-    }
-
-    const result = (await response.json()) as { content: Product[] }
+    const result = await getProducts<{ content: Product[] }>(params, requestController.signal)
     relatedProducts.value = result.content
       .filter((item) => item.id !== currentProduct.id)
       .slice(0, 4)
@@ -186,19 +184,7 @@ async function loadProduct(currentSlug: string) {
   notFound.value = false
 
   try {
-    const response = await fetch(
-      `${apiBaseUrl}/api/products/slug/${encodeURIComponent(currentSlug)}`,
-      { signal: requestController.signal }
-    )
-    if (response.status === 404) {
-      notFound.value = true
-      return
-    }
-    if (!response.ok) {
-      throw new Error(`Không thể tải thông tin sản phẩm (HTTP ${response.status}).`)
-    }
-
-    const data = (await response.json()) as Product
+    const data = await getProductBySlug<Product>(currentSlug, requestController.signal)
     const resolvedProduct: Product = {
       ...data,
       thumbnailUrl: resolveThumbnailUrl(data.thumbnailUrl),
@@ -210,6 +196,10 @@ async function loadProduct(currentSlug: string) {
     void loadRelatedProducts(resolvedProduct)
   } catch (requestError) {
     if (requestError instanceof DOMException && requestError.name === 'AbortError') return
+    if (requestError instanceof ProductNotFoundError) {
+      notFound.value = true
+      return
+    }
     error.value =
       requestError instanceof Error
         ? requestError.message

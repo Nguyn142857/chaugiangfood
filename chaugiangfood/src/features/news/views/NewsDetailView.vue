@@ -4,7 +4,7 @@ import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import newsFallbackImage from '../../../assets/social image - square/Bentre template_batcheditor_fotor (1).jpg'
-import { apiBaseUrl } from '../../../services/api'
+import { getNewsArticle, getNewsImageUrl, getNewsPage } from '../../../services/news'
 import { absoluteUrl, setPageSeo, setStructuredData } from '../../../seo/seo'
 
 interface NewsArticle {
@@ -258,12 +258,7 @@ async function loadArticle() {
   loading.value = true
   errorMessage.value = ''
   try {
-    const response = await fetch(`${apiBaseUrl}/api/news/${encodeURIComponent(slug)}`, {
-      signal: controller.signal
-    })
-    if (response.status === 404) throw new Error('Bài viết không tồn tại hoặc đã được gỡ xuống.')
-    if (!response.ok) throw new Error('Không thể tải bài viết lúc này.')
-    article.value = await response.json() as NewsArticle
+    article.value = await getNewsArticle<NewsArticle>(slug, controller.signal)
   } catch (error) {
     if (error instanceof DOMException && error.name === 'AbortError') return
     article.value = null
@@ -281,17 +276,15 @@ async function loadRecentPosts() {
   recentLoading.value = true
   recentErrorMessage.value = ''
   try {
-    const [newsResponse, eventResponse] = await Promise.all([
-      fetch(`${apiBaseUrl}/api/news?type=NEWS&page=0&size=6`, { signal: controller.signal }),
-      fetch(`${apiBaseUrl}/api/news?type=EVENT&page=0&size=6`, { signal: controller.signal })
-    ])
-    if (!newsResponse.ok || !eventResponse.ok) {
-      throw new Error('Không thể tải danh sách bài viết gần đây.')
-    }
-
     const [newsResult, eventResult] = await Promise.all([
-      newsResponse.json() as Promise<PageResult<RecentNews>>,
-      eventResponse.json() as Promise<PageResult<RecentNews>>
+      getNewsPage<PageResult<RecentNews>>(
+        new URLSearchParams({ type: 'NEWS', page: '0', size: '6' }),
+        controller.signal
+      ),
+      getNewsPage<PageResult<RecentNews>>(
+        new URLSearchParams({ type: 'EVENT', page: '0', size: '6' }),
+        controller.signal
+      )
     ])
     const sorted = [...newsResult.content, ...eventResult.content].sort((left, right) =>
       new Date(right.publishedAt || 0).getTime() - new Date(left.publishedAt || 0).getTime()
@@ -317,7 +310,7 @@ async function loadRecentPosts() {
 function imageUrl(path?: string) {
   if (!path) return newsFallbackImage
   if (/^(https?:)?\/\//i.test(path) || path.startsWith('data:')) return path
-  return `${apiBaseUrl}${path.startsWith('/') ? '' : '/'}${path}`
+  return getNewsImageUrl(path)
 }
 
 function useFallbackImage(event: Event) {
@@ -333,7 +326,7 @@ function formatDate(value?: string) {
   return Number.isNaN(date.getTime())
     ? 'Châu Giang Food'
     : new Intl.DateTimeFormat(
-      locale.value === 'vi' ? 'vi-VN' : locale.value === 'cn' ? 'zh-CN' : 'en-US',
+      locale.value === 'vi' ? 'vi-VN' : locale.value === 'zh' ? 'zh-CN' : 'en-US',
       { day: '2-digit', month: 'long', year: 'numeric' }
     ).format(date)
 }

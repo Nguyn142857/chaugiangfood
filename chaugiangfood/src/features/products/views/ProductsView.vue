@@ -2,14 +2,16 @@
 import { onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import bannerImage from '../../../assets/social image - square/signature mail 2.jpg'
+import bannerVideo from '../../../assets/social image - square/1217-h264.mp4'
 import steps6makeit from '../components/6StepsMake.vue'
 import SearchProduct from '../../../components/common/SearchProduct.vue'
 import ContactBackground from '../../home/components/ContactBackground2.vue'
 import { breadcrumbState } from '../../../utils/breadcrumbState'
 
 import footerproductAPV from '../components/FooterProductAPV.vue'
-import { apiBaseUrl, resolveUploadUrl } from '../../../services/api'
+import { resolveUploadUrl } from '../../../services/api'
+import { getProductCategories } from '../../../services/categories'
+import { getProducts } from '../../../services/products'
 
 const route = useRoute()
 const router = useRouter()
@@ -53,7 +55,6 @@ interface Category {
   sortOrder: number
 }
 
-
 const resolveThumbnailUrl = (url: string | null) => resolveUploadUrl(url)
 
 function productImageSize(product: Product) {
@@ -75,7 +76,6 @@ function productImageSize(product: Product) {
   return { '--volume-image-size': `${imageSize}%` }
 }
 
-
 function productName(product: Product) {
   return locale.value === 'en' && product.nameEn ? product.nameEn : product.name
 }
@@ -88,6 +88,7 @@ function handleThumbnailError(event: Event, product: Product) {
   }
 }
 
+const heroVideoRef = ref<HTMLVideoElement | null>(null)
 const products = ref<Product[]>([])
 const categories = ref<Category[]>([])
 const page = ref(0)
@@ -102,6 +103,16 @@ const categoryError = ref('')
 const failedImageIds = ref<number[]>([])
 let productController: AbortController | null = null
 let categoryController: AbortController | null = null
+
+function ensureVideoPlaying() {
+  const video = heroVideoRef.value
+  if (!video) return
+  video.muted = true
+  video.defaultMuted = true
+  void video.play().catch(() => {
+    // Bỏ qua nếu trình duyệt chặn autoplay trước tương tác đầu tiên
+  })
+}
 
 async function loadProducts() {
   productController?.abort()
@@ -121,14 +132,7 @@ async function loadProducts() {
   }
 
   try {
-    const response = await fetch(`${apiBaseUrl}/api/products?${params}`, {
-      signal: controller.signal
-    })
-    if (!response.ok) {
-      throw new Error(`Không thể tải sản phẩm (HTTP ${response.status}).`)
-    }
-
-    const result = (await response.json()) as ProductPage
+    const result = await getProducts<ProductPage>(params, controller.signal)
     const mapped = result.content.map((item) => ({
       ...item,
       thumbnailUrl: resolveThumbnailUrl(
@@ -156,11 +160,7 @@ async function loadCategories() {
   categoryError.value = ''
 
   try {
-    const response = await fetch(`${apiBaseUrl}/api/categories`, { signal: controller.signal })
-    if (!response.ok) {
-      throw new Error(`Không thể tải danh mục (HTTP ${response.status}).`)
-    }
-    categories.value = (await response.json()) as Category[]
+    categories.value = await getProductCategories<Category[]>(controller.signal)
   } catch (requestError) {
     if (requestError instanceof DOMException && requestError.name === 'AbortError') return
     categoryError.value = requestError instanceof Error
@@ -254,6 +254,7 @@ watch(
 )
 
 onMounted(() => {
+  ensureVideoPlaying()
   void loadProducts()
   void loadCategories()
 })
@@ -268,7 +269,21 @@ onUnmounted(() => {
 <template>
   <section class="products-page">
     <header class="products-hero">
-      <img :src="bannerImage" alt="Châu Giang Food" class="hero-image" loading="lazy">
+      <video
+        ref="heroVideoRef"
+        :src="bannerVideo"
+        class="hero-video"
+        autoplay
+        loop
+        muted
+        playsinline
+        disablepictureinpicture
+        disableremoteplayback
+        tabindex="-1"
+        aria-label="Châu Giang Food"
+        @loadedmetadata="ensureVideoPlaying"
+        @pause="ensureVideoPlaying"
+      />
     </header>
 
     <div class="products-container products-content">
@@ -292,7 +307,6 @@ onUnmounted(() => {
       </nav>
 
       <p v-if="categoryError" class="inline-error" role="status">{{ categoryError }}</p>
-      <!-- <p v-else class="result-count">{{ t('products.count', { count: totalElements }) }}</p> -->
 
       <div v-if="loading" class="state-message" role="status">
         {{ t('products.loading') }}
@@ -312,27 +326,18 @@ onUnmounted(() => {
           <router-link class="product-thumb"
             :to="{ name: 'product-detail', params: { slug: product.slug || String(product.id) } }">
             <img v-if="product.thumbnailUrl && !failedImageIds.includes(product.id)" :src="product.thumbnailUrl"
-              :alt="productName(product)" class="product-thumb-img" loading="lazy"
-              :style="productImageSize(product)"
+              :alt="productName(product)" class="product-thumb-img" loading="lazy" :style="productImageSize(product)"
               @error="handleThumbnailError($event, product)">
             <span v-else class="image-placeholder" aria-hidden="true">Châu Giang</span>
           </router-link>
 
           <div class="product-info">
             <h2 class="product-name">
-              <router-link
-                class="product-title"
-                :to="{ name: 'product-detail', params: { slug: product.slug || String(product.id) } }"
-              >
+              <router-link class="product-title"
+                :to="{ name: 'product-detail', params: { slug: product.slug || String(product.id) } }">
                 {{ productName(product) }}
               </router-link>
             </h2>
-            <!-- <p v-if="primaryCategory(product)" class="product-category-label">
-              {{ categoryName(primaryCategory(product)) }}
-            </p>
-            <p v-if="product.volume" class="product-volume">
-              {{ product.volume }}
-            </p> -->
           </div>
         </article>
       </div>
@@ -348,11 +353,10 @@ onUnmounted(() => {
       </nav>
     </div>
 
-    <!-- <footerproduct /> -->
     <footerproductAPV />
-    <steps6makeit/>
+    <steps6makeit />
     <div class="space"></div>
-    <ContactBackground/>
+    <ContactBackground />
   </section>
 </template>
 
@@ -360,6 +364,7 @@ onUnmounted(() => {
 .space {
   height: 4rem;
 }
+
 .products-page {
   min-height: 65vh;
   color: #23332a;
@@ -376,11 +381,20 @@ onUnmounted(() => {
   color: #fff;
 }
 
-.hero-image {
+.hero-video {
   display: block;
   width: 100%;
+  aspect-ratio: 2.35 / 1;
+  height: auto;
   border-radius: 14px;
   object-fit: cover;
+  pointer-events: none;
+  user-select: none;
+}
+
+.hero-video::-webkit-media-controls,
+.hero-video::-webkit-media-controls-enclosure {
+  display: none !important;
 }
 
 .products-content {
@@ -389,12 +403,6 @@ onUnmounted(() => {
 
 .product-search {
   margin-bottom: 1.25rem;
-}
-
-.product-category-label {
-  margin: 0.3rem 0;
-  color: #65756a;
-  font-size: 0.85rem;
 }
 
 .retry-button {
@@ -479,12 +487,6 @@ onUnmounted(() => {
   clip-path: inset(0 0% 0 0);
 }
 
-.result-count {
-  margin: 0 0 1rem;
-  color: #627268;
-  font-size: 0.95rem;
-}
-
 .inline-error {
   margin: 0 0 1rem;
   color: #a5342b;
@@ -511,12 +513,10 @@ onUnmounted(() => {
   margin: 0 auto 4rem;
 }
 
-/* Lưới 5 sản phẩm / hàng, tối đa 1300px */
 .product-grid {
   width: 100%;
   max-width: 1300px;
   margin-inline: auto;
-  border: 12px #000;
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 1.5rem 1rem;
@@ -527,10 +527,7 @@ onUnmounted(() => {
   display: flex;
   flex-direction: column;
   min-width: 0;
-  border: 1px #000 transparent;
   background: transparent;
-  box-shadow: none;
-
 }
 
 .product-thumb {
@@ -538,7 +535,7 @@ onUnmounted(() => {
   align-items: center;
   justify-content: center;
   width: 100%;
-  aspect-ratio: 4 / 5;  
+  aspect-ratio: 4 / 5;
   padding: 0.5rem;
   overflow: hidden;
   background: transparent;
@@ -588,13 +585,6 @@ onUnmounted(() => {
   color: #08733c;
 }
 
-.product-volume {
-  margin: 0;
-  color: #627268;
-  font-size: 0.86rem;
-  font-weight: 500;
-}
-
 .pagination {
   display: flex;
   align-items: center;
@@ -618,21 +608,16 @@ onUnmounted(() => {
   cursor: not-allowed;
 }
 
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
-}
-
 @media (max-width: 1100px) {
   .product-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .hero-video {
+    aspect-ratio: 2.35 / 1;
+    height: auto;
   }
 }
 

@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { computed, reactive, ref } from 'vue'
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import ContactBackground from '../components/Contactbanner.vue'
-import { apiBaseUrl } from '../../../services/api'
+import { useContactForm } from '../composables/useContactForm'
+
 const { t } = useI18n()
 const googleMapsUrl =
     'https://www.google.com/maps/place/C%C3%B4ng+ty+TNHH+Ch%E1%BA%BF+Bi%E1%BA%BFn+L%C6%B0%C6%A1ng+Th%E1%BB%B1c+Th%E1%BB%B1c+Ph%E1%BA%A9m+Th%C6%B0%C6%A1ng+M%E1%BA%A1i+Ch%C3%A2u+Giang/@10.9255145,106.5359885,17z'
@@ -21,107 +22,7 @@ const inquiryOptions = computed<InquiryOption[]>(() => [
     { value: 'Other Inquiry', label: t('contact.inquiryOptions.other'), icon: 'chat' }
 ])
 
-interface ContactForm {
-    fullName: string
-    companyName: string
-    email: string
-    phone: string
-    inquiryType: string
-    message: string
-}
-
-const form = reactive<ContactForm>({
-    fullName: '',
-    companyName: '',
-    email: '',
-    phone: '',
-    inquiryType: inquiryOptions.value[0].value,
-    message: ''
-})
-
-const submitting = ref(false)
-const submitted = ref(false)
-const submissionId = ref<number | null>(null)
-const errorMessage = ref('')
-
-const isValidEmail = (email: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
-
-async function handleSubmit() {
-    errorMessage.value = ''
-    submitted.value = false
-    submissionId.value = null
-
-    if (!form.fullName.trim() || !form.phone.trim() || !form.email.trim() || !form.message.trim()) {
-        errorMessage.value = 'Vui lòng nhập họ tên, số điện thoại, email và nội dung lời nhắn.'
-        return
-    }
-
-    if (!isValidEmail(form.email.trim())) {
-        errorMessage.value = 'Vui lòng nhập địa chỉ email hợp lệ.'
-        return
-    }
-
-    submitting.value = true
-    try {
-        const payload = {
-            fullName: form.fullName.trim(),
-            phone: form.phone.trim(),
-            email: form.email.trim(),
-            subject: form.inquiryType,
-            supportInfo: [
-                form.companyName.trim() ? `Company / Brand: ${form.companyName.trim()}` : '',
-                `Inquiry type: ${form.inquiryType}`,
-                form.message.trim()
-            ].filter(Boolean).join('\n\n'),
-            sourcePage: '/contact'
-        }
-        const response = await fetch(`${apiBaseUrl}/api/contacts`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
-        })
-
-        if (!response.ok) {
-            const responseText = await response.text()
-            let serverMessage = ''
-            if (responseText) {
-                try {
-                    const body = JSON.parse(responseText) as { message?: string; detail?: string }
-                    serverMessage = body.message || body.detail || ''
-                } catch {
-                    serverMessage = ''
-                }
-            }
-            throw new Error(serverMessage || (
-                response.status === 400
-                    ? 'Thông tin gửi lên chưa hợp lệ. Vui lòng kiểm tra lại các trường bắt buộc.'
-                    : `Gửi liên hệ thất bại (HTTP ${response.status}). Vui lòng thử lại sau.`
-            ))
-        }
-
-        const result = await response.json() as { id?: number }
-        if (typeof result.id !== 'number' || !Number.isInteger(result.id)) {
-            throw new Error('Máy chủ chưa xác nhận mã liên hệ. Vui lòng liên hệ trực tiếp với chúng tôi.')
-        }
-
-        submitted.value = true
-        submissionId.value = result.id
-        form.fullName = ''
-        form.companyName = ''
-        form.email = ''
-        form.phone = ''
-        form.inquiryType = inquiryOptions.value[0].value
-        form.message = ''
-    } catch (error) {
-        errorMessage.value = error instanceof TypeError
-            ? 'Không thể kết nối đến máy chủ. Vui lòng kiểm tra backend và thử lại.'
-            : error instanceof Error
-                ? error.message
-                : 'Không thể gửi lời nhắn lúc này. Vui lòng thử lại sau.'
-    } finally {
-        submitting.value = false
-    }
-}
+const { form, submitting, submitted, submissionId, errorMessage, handleSubmit } = useContactForm()
 </script>
 
 <template>

@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { apiBaseUrl, resolveUploadUrl } from '../../../services/api'
+import { resolveUploadUrl } from '../../../services/api'
+import { getProductCategories } from '../../../services/categories'
 
 const { locale } = useI18n()
 
@@ -43,12 +44,10 @@ async function loadCategoryItems() {
   categoryError.value = ''
 
   try {
-    const response = await fetch(`${apiBaseUrl}/api/categories`, { signal: controller.signal })
-    if (!response.ok) {
-      throw new Error(`Không thể tải danh mục sản phẩm (HTTP ${response.status}).`)
-    }
-
-    const result: unknown = await response.json()
+    const result: unknown = await getProductCategories<unknown>(
+      controller.signal,
+      'Không thể tải danh mục sản phẩm'
+    )
     if (!Array.isArray(result) || !result.every(isCategoryItem)) {
       throw new Error('Dữ liệu danh mục sản phẩm không hợp lệ.')
     }

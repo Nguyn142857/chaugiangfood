@@ -152,7 +152,7 @@ const en: SeoTable = {
   }
 }
 
-const cn: SeoTable = {
+const zh: SeoTable = {
   home: {
     title: '珠江食品 – 越南饮料制造商，OEM/ODM 与自有品牌代工',
     description: '珠江食品自1990年起在越南生产椰子水、果汁、气泡饮料和植物奶，提供 OEM/ODM、自有品牌代工及全球出口服务。'
@@ -175,7 +175,7 @@ const cn: SeoTable = {
   'not-found': { title: '页面未找到', description: '您访问的页面不存在或已被移动。' }
 }
 
-const sa: SeoTable = {
+const ar: SeoTable = {
   home: {
     title: 'تشاو جيانغ فود – مصنع مشروبات في فيتنام، OEM/ODM وعلامات خاصة',
     description: 'تنتج تشاو جيانغ فود ماء جوز الهند والعصائر والمشروبات الغازية والحليب النباتي في فيتنام منذ عام 1990، مع خدمات OEM/ODM والعلامات الخاصة والتصدير.'
@@ -198,11 +198,11 @@ const sa: SeoTable = {
   'not-found': { title: 'الصفحة غير موجودة', description: 'الصفحة التي تبحث عنها غير موجودة أو تم نقلها.' }
 }
 
-export const seoContent: Record<LanguageCode, SeoTable> = { vi, en, cn, sa }
+export const seoContent: Record<LanguageCode, SeoTable> = { vi, en, zh, ar }
 
 export const siteName: Record<LanguageCode, string> = {
   vi: 'Châu Giang Food',
   en: 'Chau Giang Food',
-  cn: '珠江食品',
-  sa: 'تشاو جيانغ فود'
+  zh: '珠江食品',
+  ar: 'تشاو جيانغ فود'
 }

@@ -1,5 +1,5 @@
 -- ============================================================
--- CHAUGIANG FOOD - DATABASE SCHEMA
+-- CHAUGIANG FOOD - DATABASE SCHEMA (VI, EN, ZH, AR)
 -- Yêu cầu: MySQL 8.0.19+ (dùng row alias cho INSERT ... ON DUPLICATE KEY UPDATE)
 -- Stack: Java Spring Boot + Vue.js 3 + MySQL 8.0+
 -- Charset: utf8mb4 | Engine: InnoDB
@@ -97,9 +97,13 @@ CREATE TABLE categories (
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(255) NOT NULL,
     name_en VARCHAR(255) NULL,
+    name_zh VARCHAR(255) NULL,
+    name_ar VARCHAR(255) NULL,
     slug VARCHAR(255) NOT NULL,
     description TEXT NULL,
     description_en TEXT NULL,
+    description_zh TEXT NULL,
+    description_ar TEXT NULL,
     image_url VARCHAR(500) NULL,
     sort_order INT NOT NULL DEFAULT 0,
     is_active BOOLEAN NOT NULL DEFAULT TRUE,
@@ -120,24 +124,40 @@ CREATE TABLE products (
     sku VARCHAR(100) NOT NULL,
     name VARCHAR(255) NOT NULL,
     name_en VARCHAR(255) NULL,
+    name_zh VARCHAR(255) NULL,
+    name_ar VARCHAR(255) NULL,
     slug VARCHAR(255) NOT NULL,
     short_description TEXT NULL,
     short_description_en TEXT NULL,
+    short_description_zh TEXT NULL,
+    short_description_ar TEXT NULL,
     description LONGTEXT NULL,
     description_en LONGTEXT NULL,
+    description_zh LONGTEXT NULL,
+    description_ar LONGTEXT NULL,
     manufacturer VARCHAR(255) NULL,
     raw_materials TEXT NULL,
     raw_materials_en TEXT NULL,
+    raw_materials_zh TEXT NULL,
+    raw_materials_ar TEXT NULL,
     volume_ml INT UNSIGNED NULL,
     packing_specification VARCHAR(255) NULL,
     packing_specification_en VARCHAR(255) NULL,
+    packing_specification_zh VARCHAR(255) NULL,
+    packing_specification_ar VARCHAR(255) NULL,
     place_of_origin VARCHAR(255) NULL,
     place_of_origin_en VARCHAR(255) NULL,
+    place_of_origin_zh VARCHAR(255) NULL,
+    place_of_origin_ar VARCHAR(255) NULL,
     shelf_life_months SMALLINT UNSIGNED NULL,
     sales_locations VARCHAR(255) NULL,
     sales_locations_en VARCHAR(255) NULL,
+    sales_locations_zh VARCHAR(255) NULL,
+    sales_locations_ar VARCHAR(255) NULL,
     selling_points TEXT NULL,
     selling_points_en TEXT NULL,
+    selling_points_zh TEXT NULL,
+    selling_points_ar TEXT NULL,
     payment_terms VARCHAR(500) NULL,
     moq_quantity INT UNSIGNED NULL,
     moq_unit VARCHAR(50) NULL,
@@ -162,10 +182,13 @@ CREATE TABLE products (
     INDEX idx_products_featured (is_featured, status),
     INDEX idx_products_volume (volume_ml),
     INDEX idx_products_name (name),
-    FULLTEXT INDEX ft_products_search (name, name_en, short_description, short_description_en, description, description_en)
+    FULLTEXT INDEX ft_products_search (
+        name, name_en, name_zh, name_ar,
+        short_description, short_description_en, short_description_zh, short_description_ar,
+        description, description_en, description_zh, description_ar
+    )
 ) ENGINE=InnoDB;
 
--- Bảng mapping danh mục: thêm generated column + UNIQUE để đảm bảo 1 danh mục chính / sản phẩm
 CREATE TABLE product_category_mappings (
     product_id BIGINT UNSIGNED NOT NULL,
     category_id BIGINT UNSIGNED NOT NULL,
@@ -183,7 +206,6 @@ CREATE TABLE product_category_mappings (
     INDEX idx_pcm_primary (product_id, is_primary)
 ) ENGINE=InnoDB;
 
--- Bảng ảnh sản phẩm: thêm generated column + UNIQUE để đảm bảo 1 ảnh chính / sản phẩm
 CREATE TABLE product_images (
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     product_id BIGINT UNSIGNED NOT NULL,
@@ -218,7 +240,6 @@ CREATE TABLE product_certifications (
     INDEX idx_product_cert_code (cert_code)
 ) ENGINE=InnoDB;
 
--- Bảng chứng nhận cấp công ty / nhà máy (không gắn với sản phẩm cụ thể)
 CREATE TABLE company_certifications (
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     cert_code VARCHAR(50) NOT NULL,
@@ -241,11 +262,17 @@ CREATE TABLE services (
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     title VARCHAR(255) NOT NULL,
     title_en VARCHAR(255) NULL,
+    title_zh VARCHAR(255) NULL,
+    title_ar VARCHAR(255) NULL,
     slug VARCHAR(255) NOT NULL,
     short_description TEXT NULL,
     short_description_en TEXT NULL,
+    short_description_zh TEXT NULL,
+    short_description_ar TEXT NULL,
     content LONGTEXT NULL,
     content_en LONGTEXT NULL,
+    content_zh LONGTEXT NULL,
+    content_ar LONGTEXT NULL,
     thumbnail_url VARCHAR(500) NULL,
     status ENUM('DRAFT','PUBLISHED','ARCHIVED') NOT NULL DEFAULT 'DRAFT',
     sort_order INT NOT NULL DEFAULT 0,
@@ -281,9 +308,13 @@ CREATE TABLE news_categories (
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(255) NOT NULL,
     name_en VARCHAR(255) NULL,
+    name_zh VARCHAR(255) NULL,
+    name_ar VARCHAR(255) NULL,
     slug VARCHAR(255) NOT NULL,
     description TEXT NULL,
     description_en TEXT NULL,
+    description_zh TEXT NULL,
+    description_ar TEXT NULL,
     sort_order INT NOT NULL DEFAULT 0,
     is_active BOOLEAN NOT NULL DEFAULT TRUE,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -298,17 +329,27 @@ CREATE TABLE news (
     author_id BIGINT UNSIGNED NULL,
     title VARCHAR(255) NOT NULL,
     title_en VARCHAR(255) NULL,
+    title_zh VARCHAR(255) NULL,
+    title_ar VARCHAR(255) NULL,
     slug VARCHAR(255) NOT NULL,
     summary TEXT NULL,
     summary_en TEXT NULL,
+    summary_zh TEXT NULL,
+    summary_ar TEXT NULL,
     content LONGTEXT NOT NULL,
     content_en LONGTEXT NULL,
+    content_zh LONGTEXT NULL,
+    content_ar LONGTEXT NULL,
     image_url VARCHAR(500) NULL,
     video_url VARCHAR(500) NULL,
     seo_title VARCHAR(255) NULL,
     seo_title_en VARCHAR(255) NULL,
+    seo_title_zh VARCHAR(255) NULL,
+    seo_title_ar VARCHAR(255) NULL,
     seo_description VARCHAR(500) NULL,
     seo_description_en VARCHAR(500) NULL,
+    seo_description_zh VARCHAR(500) NULL,
+    seo_description_ar VARCHAR(500) NULL,
     event_type ENUM('NEWS','EVENT') NOT NULL DEFAULT 'NEWS',
     status ENUM('DRAFT','PUBLISHED','ARCHIVED') NOT NULL DEFAULT 'DRAFT',
     is_featured BOOLEAN NOT NULL DEFAULT FALSE,
@@ -330,7 +371,11 @@ CREATE TABLE news (
     INDEX idx_news_publication (status, published_at),
     INDEX idx_news_category (news_category_id),
     INDEX idx_news_type (event_type),
-    FULLTEXT INDEX ft_news_search (title, title_en, summary, summary_en, content, content_en)
+    FULLTEXT INDEX ft_news_search (
+        title, title_en, title_zh, title_ar,
+        summary, summary_en, summary_zh, summary_ar,
+        content, content_en, content_zh, content_ar
+    )
 ) ENGINE=InnoDB;
 
 CREATE TABLE news_images (
@@ -339,6 +384,8 @@ CREATE TABLE news_images (
     image_url VARCHAR(500) NOT NULL,
     caption VARCHAR(255) NULL,
     caption_en VARCHAR(255) NULL,
+    caption_zh VARCHAR(255) NULL,
+    caption_ar VARCHAR(255) NULL,
     sort_order INT NOT NULL DEFAULT 0,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT fk_news_images_news FOREIGN KEY (news_id) REFERENCES news(id)
@@ -355,14 +402,20 @@ CREATE TABLE recruitment (
     position_code VARCHAR(50) NOT NULL,
     position_name VARCHAR(255) NOT NULL,
     position_name_en VARCHAR(255) NULL,
+    position_name_zh VARCHAR(255) NULL,
+    position_name_ar VARCHAR(255) NULL,
     department VARCHAR(150) NULL,
     location VARCHAR(255) NULL,
     employment_type ENUM('FULL_TIME','PART_TIME','CONTRACT','INTERN') NOT NULL DEFAULT 'FULL_TIME',
     quantity INT UNSIGNED NOT NULL DEFAULT 1,
     requirements LONGTEXT NOT NULL,
     requirements_en LONGTEXT NULL,
+    requirements_zh LONGTEXT NULL,
+    requirements_ar LONGTEXT NULL,
     benefits LONGTEXT NOT NULL,
     benefits_en LONGTEXT NULL,
+    benefits_zh LONGTEXT NULL,
+    benefits_ar LONGTEXT NULL,
     salary_min DECIMAL(15,2) NULL,
     salary_max DECIMAL(15,2) NULL,
     deadline DATE NULL,
@@ -480,13 +533,21 @@ CREATE TABLE site_contents (
     section_key VARCHAR(100) NOT NULL,
     title VARCHAR(255) NULL,
     title_en VARCHAR(255) NULL,
+    title_zh VARCHAR(255) NULL,
+    title_ar VARCHAR(255) NULL,
     subtitle TEXT NULL,
     subtitle_en TEXT NULL,
+    subtitle_zh TEXT NULL,
+    subtitle_ar TEXT NULL,
     content LONGTEXT NULL,
     content_en LONGTEXT NULL,
+    content_zh LONGTEXT NULL,
+    content_ar LONGTEXT NULL,
     media_url VARCHAR(500) NULL,
     button_text VARCHAR(100) NULL,
     button_text_en VARCHAR(100) NULL,
+    button_text_zh VARCHAR(100) NULL,
+    button_text_ar VARCHAR(100) NULL,
     button_url VARCHAR(500) NULL,
     sort_order INT NOT NULL DEFAULT 0,
     is_active BOOLEAN NOT NULL DEFAULT TRUE,
@@ -504,14 +565,22 @@ CREATE TABLE site_banners (
     placement VARCHAR(80) NOT NULL DEFAULT 'HOME_HERO',
     tag VARCHAR(100) NULL,
     tag_en VARCHAR(100) NULL,
+    tag_zh VARCHAR(100) NULL,
+    tag_ar VARCHAR(100) NULL,
     title VARCHAR(255) NULL,
     title_en VARCHAR(255) NULL,
+    title_zh VARCHAR(255) NULL,
+    title_ar VARCHAR(255) NULL,
     description TEXT NULL,
     description_en TEXT NULL,
+    description_zh TEXT NULL,
+    description_ar TEXT NULL,
     image_url VARCHAR(500) NOT NULL,
     mobile_image_url VARCHAR(500) NULL,
     button_text VARCHAR(100) NULL,
     button_text_en VARCHAR(100) NULL,
+    button_text_zh VARCHAR(100) NULL,
+    button_text_ar VARCHAR(100) NULL,
     button_url VARCHAR(500) NULL,
     sort_order INT NOT NULL DEFAULT 0,
     is_active BOOLEAN NOT NULL DEFAULT TRUE,
@@ -560,15 +629,7 @@ CREATE TABLE activity_logs (
 ) ENGINE=InnoDB;
 
 -- ============================================================
--- 9. TRIGGERS — ĐÃ BỎ
--- Tính duy nhất "1 danh mục chính / 1 ảnh chính" đã được đảm bảo
--- bằng generated column + UNIQUE INDEX ở trên.
--- Phần chọn danh mục / ảnh chính nên được xử lý trong Spring Boot
--- bằng @Transactional: update cờ cũ = FALSE, sau đó update cờ mới = TRUE.
--- ============================================================
-
--- ============================================================
--- 10. INITIAL RBAC DATA & SITE SETTINGS
+-- 9. INITIAL RBAC DATA & SITE SETTINGS
 -- ============================================================
 
 INSERT INTO roles (code, name, description, is_system) VALUES
@@ -629,7 +690,7 @@ JOIN permissions p ON p.code IN (
 INSERT INTO site_settings (setting_key, setting_value, setting_type, description) VALUES
 ('site_name', 'Châu Giang Food', 'TEXT', 'Tên website'),
 ('default_language', 'vi', 'TEXT', 'Ngôn ngữ mặc định'),
-('supported_languages', '["vi","en"]', 'JSON', 'Danh sách ngôn ngữ hỗ trợ'),
+('supported_languages', '["vi","en","zh","ar"]', 'JSON', 'Danh sách ngôn ngữ hỗ trợ'),
 ('contact_email', '', 'TEXT', 'Email liên hệ'),
 ('contact_phone', '', 'TEXT', 'Số điện thoại liên hệ'),
 ('contact_address', '', 'TEXT', 'Địa chỉ công ty'),
