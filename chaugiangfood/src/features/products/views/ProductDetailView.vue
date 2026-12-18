@@ -624,6 +624,7 @@ onUnmounted(() => {
   gap: 0.85rem;
   padding: 0.7rem 0;
   border-bottom: 1px solid #edf1ed;
+  text-align: left;
 }
 
 .specification-row:last-child {

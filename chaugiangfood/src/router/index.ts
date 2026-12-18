@@ -1,5 +1,10 @@
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
 import HomeView from '../features/home/views/HomeView.vue'
+import { PRODUCT_LIST_ROUTE_NAMES } from '../features/products/utils/categoryRoute'
+
+const ProductsView = () => import('../features/products/views/ProductsView.vue')
+const isProductListRoute = (name: unknown) =>
+  (PRODUCT_LIST_ROUTE_NAMES as readonly unknown[]).includes(name)
 
 const routes: RouteRecordRaw[] = [
   {
@@ -53,7 +58,14 @@ const routes: RouteRecordRaw[] = [
     path: '/products',
     name: 'products',
     meta: { breadcrumb: 'PRODUCTS', breadcrumbSection: true },
-    component: () => import('../features/products/views/ProductsView.vue')
+    component: ProductsView
+  },
+  // Danh sách sản phẩm lọc theo danh mục, ví dụ /products/category/coconut-drink
+  {
+    path: '/products/category/:categorySlug',
+    name: 'products-category',
+    meta: { breadcrumb: 'PRODUCTS', breadcrumbSection: true },
+    component: ProductsView
   },
   {
     path: '/products/:slug',
@@ -210,7 +222,10 @@ const routes: RouteRecordRaw[] = [
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes,
-  scrollBehavior() {
+  scrollBehavior(to, from, savedPosition) {
+    if (savedPosition) return savedPosition
+    // Đổi danh mục / tìm kiếm trong trang sản phẩm: giữ nguyên vị trí cuộn
+    if (isProductListRoute(to.name) && isProductListRoute(from.name)) return false
     return { top: 0 }
   }
 })

@@ -421,10 +421,15 @@ code {
   scale: 0.96;
 }
 
+/*
+ * Dùng `none` thay vì `translate: 0 0; scale: 1`: dù nhìn giống nhau, mọi giá trị khác `none`
+ * biến phần tử thành khối chứa (containing block) của con có `position: fixed`, làm hỏng
+ * hiệu ứng ảnh bám theo màn hình (useStickyMedia) ở trang chi tiết sản phẩm.
+ */
 [data-motion-reveal='ready'].motion-visible {
   opacity: 1;
-  translate: 0 0;
-  scale: 1;
+  translate: none;
+  scale: none;
   will-change: auto;
 }
 

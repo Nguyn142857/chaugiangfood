@@ -86,7 +86,8 @@ function render() {
   const route = currentRoute
   if (!route) return
   const lang = currentLanguage()
-  const routeName = String(route.name || '')
+  // Trang danh mục dùng nội dung SEO mặc định của trang sản phẩm (tiêu đề được ghi đè bằng setPageSeo)
+  const routeName = route.name === 'products-category' ? 'products' : String(route.name || '')
   const isAdmin = route.path.startsWith('/admin')
   const table = seoContent[lang]
   const base = table[routeName] || table.home!

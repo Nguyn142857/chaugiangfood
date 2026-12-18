@@ -319,44 +319,96 @@ const {
         </section>
 
         <aside class="hr-info-card" aria-label="Đồng hành cùng chúng tôi">
-          <p class="section-kicker">{{ t('recruitment.workWithUs') }}</p>
-          <h2>{{ t('recruitment.workTitle') }}</h2>
-          <p class="info-subtitle">
-            {{ t('recruitment.workSubtitle') }}
-          </p>
+          <header class="hr-card-head">
+            <span class="hr-card-eyebrow">{{ t('recruitment.workWithUs') }}</span>
+            <h2>{{ t('recruitment.workTitle') }}</h2>
+            <p class="info-subtitle">{{ t('recruitment.workSubtitle') }}</p>
+          </header>
 
           <ul class="benefit-list">
             <li>
               <span class="benefit-icon"><i class="bi bi-globe-asia-australia"></i></span>
-              <div>
+              <div class="benefit-body">
                 <strong>{{ t('recruitment.benefit1') }}</strong>
                 <p>{{ t('recruitment.benefit1Text') }}</p>
               </div>
             </li>
             <li>
               <span class="benefit-icon"><i class="bi bi-shield-check"></i></span>
-              <div>
+              <div class="benefit-body">
                 <strong>{{ t('recruitment.benefit2') }}</strong>
                 <p>{{ t('recruitment.benefit2Text') }}</p>
               </div>
             </li>
             <li>
               <span class="benefit-icon"><i class="bi bi-award"></i></span>
-              <div>
+              <div class="benefit-body">
                 <strong>{{ t('recruitment.benefit3') }}</strong>
                 <p>{{ t('recruitment.benefit3Text') }}</p>
               </div>
             </li>
           </ul>
 
+          <div class="hr-meta-block">
+            <strong class="hr-meta-title">
+              <i class="bi bi-list-check"></i>
+              {{ t('recruitment.processTitle') }}
+            </strong>
+            <ol class="hr-steps">
+              <li>
+                <span class="hr-step-num">1</span>
+                <span class="hr-step-text">{{ t('recruitment.processStep1') }}</span>
+              </li>
+              <li>
+                <span class="hr-step-num">2</span>
+                <span class="hr-step-text">{{ t('recruitment.processStep2') }}</span>
+              </li>
+              <li>
+                <span class="hr-step-num">3</span>
+                <span class="hr-step-text">{{ t('recruitment.processStep3') }}</span>
+              </li>
+            </ol>
+          </div>
+
+          <div class="hr-meta-block">
+            <strong class="hr-meta-title">
+              <i class="bi bi-info-circle"></i>
+              {{ t('recruitment.workInfoTitle') }}
+            </strong>
+            <ul class="hr-facts">
+              <li>
+                <span class="hr-fact-icon"><i class="bi bi-clock"></i></span>
+                <span>{{ t('recruitment.workingHours') }}</span>
+              </li>
+              <li>
+                <span class="hr-fact-icon"><i class="bi bi-geo-alt"></i></span>
+                <span>{{ t('recruitment.factoryLocation') }}</span>
+              </li>
+              <li>
+                <span class="hr-fact-icon"><i class="bi bi-file-earmark-text"></i></span>
+                <span>{{ t('recruitment.cvHint') }}</span>
+              </li>
+            </ul>
+          </div>
+
           <div class="hr-direct-box">
-            <strong>{{ t('recruitment.support') }}</strong>
-            <p class="mb-1">{{ t('recruitment.hrDepartment') }} – Châu Giang Food</p>
-            <p class="mb-1">
-              <a href="mailto:chaugiangfood@gmail.com">chaugiangfood@gmail.com</a>
+            <strong class="hr-direct-title">
+              <i class="bi bi-headset"></i>
+              {{ t('recruitment.support') }}
+            </strong>
+            <p class="hr-direct-line">{{ t('recruitment.hrDepartment') }} – Châu Giang Food</p>
+            <p class="hr-direct-line">
+              <a href="mailto:chaugiangfood@gmail.com">
+                <i class="bi bi-envelope"></i>
+                chaugiangfood@gmail.com
+              </a>
             </p>
-            <p class="mb-0">
-              <a href="tel:+84903722771">+(84) 903 722 771</a>
+            <p class="hr-direct-line">
+              <a href="tel:+84903722771">
+                <i class="bi bi-telephone"></i>
+                +(84) 903 722 771
+              </a>
+              <span class="hr-direct-person">· {{ t('recruitment.contactPerson') }}</span>
             </p>
           </div>
         </aside>
@@ -449,14 +501,12 @@ const {
     </section>
   </section>
 </template>
-
 <style scoped>
 .recruitment-page {
-  padding: 0 0 6rem;
-  color: #19332a;
+  padding: 0 0 2rem;
 }
 
-/* Banner mới */
+/* ===== BANNER ===== */
 .recruitment-banner {
   position: relative;
   min-height: 440px;
@@ -472,10 +522,12 @@ const {
 .recruitment-banner-overlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(110deg,
-      rgba(6, 54, 34, 0.94) 0%,
-      rgba(8, 92, 51, 0.86) 55%,
-      rgba(13, 115, 62, 0.72) 100%);
+  background: linear-gradient(
+    110deg,
+    rgba(6, 54, 34, 0.94) 0%,
+    rgba(8, 92, 51, 0.86) 55%,
+    rgba(13, 115, 62, 0.72) 100%
+  );
 }
 
 .recruitment-banner-inner {
@@ -626,6 +678,7 @@ const {
   line-height: 1.35;
 }
 
+/* ===== CONTAINER ===== */
 .recruitment-container {
   width: min(1180px, calc(100% - 48px));
   margin: 0 auto;
@@ -670,6 +723,7 @@ const {
   font-weight: 700;
 }
 
+/* ===== JOBS STATE ===== */
 .jobs-state {
   margin: 0;
   padding: 25px;
@@ -692,6 +746,7 @@ const {
   cursor: pointer;
 }
 
+/* ===== JOB CARDS ===== */
 .jobs-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -861,6 +916,7 @@ const {
   font-size: 1rem;
 }
 
+/* ===== JOB DETAIL MODAL ===== */
 .job-detail-backdrop {
   position: fixed;
   z-index: 1200;
@@ -1005,6 +1061,7 @@ const {
   background: #075b36;
 }
 
+/* ===== APPLY GRID ===== */
 .apply-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.25fr) minmax(300px, 0.75fr);
@@ -1024,6 +1081,7 @@ const {
   background: #ffffff;
 }
 
+/* ===== FORM HEADING ===== */
 .form-heading h2,
 .hr-info-card h2 {
   margin: 0;
@@ -1041,6 +1099,7 @@ const {
   line-height: 1.7;
 }
 
+/* ===== SELECTED POSITION ===== */
 .selected-position {
   display: flex;
   align-items: center;
@@ -1063,7 +1122,7 @@ const {
   color: #527d32;
 }
 
-.selected-position>span:nth-child(2) {
+.selected-position > span:nth-child(2) {
   display: grid;
   min-width: 0;
   gap: 3px;
@@ -1093,6 +1152,7 @@ const {
   white-space: nowrap;
 }
 
+/* ===== FORM ===== */
 .apply-form {
   display: flex;
   flex-direction: column;
@@ -1149,6 +1209,7 @@ const {
   box-shadow: 0 0 0 3px rgba(140, 197, 64, 0.15);
 }
 
+/* ===== FILE UPLOAD ===== */
 .file-upload-box {
   display: flex;
   flex-direction: column;
@@ -1197,6 +1258,7 @@ const {
   color: #89958b;
 }
 
+/* ===== FEEDBACK ===== */
 .form-feedback {
   margin: 0;
   padding: 12px 14px;
@@ -1217,6 +1279,7 @@ const {
   color: #08733c;
 }
 
+/* ===== FORM ACTIONS ===== */
 .form-actions {
   display: flex;
   align-items: center;
@@ -1257,94 +1320,252 @@ const {
   cursor: not-allowed;
 }
 
+/* ===== HR INFO CARD (MỚI) ===== */
 .hr-info-card {
-  padding: clamp(22px, 3vw, 32px);
-  background: linear-gradient(150deg, #f3f8ec, #fff 75%);
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding: clamp(1.5rem, 3vw, 2.25rem);
+  border: 1px solid #dcead6;
+  border-radius: 20px;
+  background: linear-gradient(165deg, #f6faf2 0%, #ffffff 55%, #f3f9ee 100%);
+  box-shadow: 0 14px 36px rgba(7, 91, 54, 0.07);
+}
+
+.hr-card-head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding-bottom: 1.25rem;}
+
+.hr-card-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(140, 197, 64, 0.14);
+  color: #4e7a2c;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
 }
 
 .hr-info-card h2 {
-  max-width: 340px;
-  font-size: 1.6rem;
+  margin: 0;
+  color: #0b3f24;
+  font-size: clamp(1.35rem, 2.2vw, 1.65rem);
+  font-weight: 800;
   line-height: 1.2;
+  letter-spacing: -0.02em;
 }
 
 .info-subtitle {
-  margin: 11px 0 24px;
+  margin: 0;
   color: #748078;
   font-size: 0.83rem;
   font-weight: 400;
-  line-height: 1.7;
+  line-height: 1.65;
 }
 
 .benefit-list {
   list-style: none;
   padding: 0;
-  margin: 0 0 26px;
+  margin: 0;
   display: flex;
   flex-direction: column;
-  gap: 19px;
+  gap: 14px;
 }
 
 .benefit-list li {
   display: flex;
   align-items: flex-start;
-  gap: 11px;
+  gap: 12px;
+  border-radius: 12px;
+  transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.benefit-list li:hover {
+  transform: translateY(-1px);
 }
 
 .benefit-icon {
-  width: 36px;
-  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
   border-radius: 10px;
-  background: #ffffff;
-  border: 1px solid #e1ead7;
-  color: #638e39;
+  background: linear-gradient(135deg, #e6f3d8, #d6ecc1);
+  color: #4e7a2c;
+  font-size: 1.05rem;
+}
+
+.benefit-body strong {
+  display: block;
+  margin-bottom: 0.2rem;
+  color: #284c33;
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+
+.benefit-body p {
+  margin: 0;
+  color: #7a867e;
+  font-size: 0.78rem;
+  line-height: 1.55;
+}
+
+.hr-meta-block {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border-radius: 14px;
+}
+
+.hr-meta-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #0b3f24;
+  font-size: 0.85rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+}
+
+.hr-meta-title i {
+  color: #5a8f2e;
+  font-size: 1rem;
+}
+
+.hr-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.hr-steps li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #42584c;
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+.hr-step-num {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  font-size: 1.05rem;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #075b36;
+  color: #b7ea6c;
+  font-size: 0.72rem;
+  font-weight: 800;
 }
 
-.benefit-list strong {
-  display: block;
-  margin-bottom: 0.2rem;
-  color: #31483b;
-  font-size: 0.82rem;
-}
-
-.benefit-list p {
+.hr-facts {
+  list-style: none;
   margin: 0;
-  color: #7a867e;
-  font-size: 0.77rem;
-  line-height: 1.6;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.hr-facts li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  color: #42584c;
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.hr-fact-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: #eef6e7;
+  color: #5a8f2e;
+  font-size: 0.85rem;
+  margin-top: 1px;
 }
 
 .hr-direct-box {
-  padding: 16px;
-  border-radius: 10px;
-  background: #ffffff;
-  border: 1px solid #e6ecdf;
-  color: #79857d;
-  font-size: 0.78rem;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #075b36 0%, #0a7a45 100%);
+  color: #d9ecd0;
+  font-size: 0.8rem;
+  box-shadow: 0 10px 24px rgba(7, 91, 54, 0.22);
 }
 
-.hr-direct-box strong {
-  display: block;
-  margin-bottom: 7px;
-  color: #31483b;
-  font-size: 0.87rem;
+.hr-direct-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 2px;
+  color: #ffffff;
+  font-size: 0.88rem;
+  font-weight: 800;
 }
 
-.hr-direct-box a {
-  color: #075b36;
+.hr-direct-title i {
+  color: #b7ea6c;
+  font-size: 1rem;
+}
+
+.hr-direct-line {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  line-height: 1.5;
+}
+
+.hr-direct-line a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #ffffff;
   font-weight: 600;
   text-decoration: none;
+  transition: color 0.2s ease;
 }
 
-.hr-direct-box a:hover {
+.hr-direct-line a:hover {
+  color: #b7ea6c;
   text-decoration: underline;
 }
 
+.hr-direct-line a i {
+  font-size: 0.82rem;
+  color: #b7ea6c;
+}
+
+.hr-direct-person {
+  color: #b7ea6c;
+  font-weight: 600;
+}
+
+/* ===== CONTACT DETAILS ===== */
 .contact-details {
   padding: 4rem 0 5rem;
   background: #ffffff;
@@ -1524,6 +1745,7 @@ const {
   cursor: pointer;
 }
 
+/* ===== RESPONSIVE 960 ===== */
 @media (max-width: 960px) {
   .banner-grid {
     grid-template-columns: 1fr;
@@ -1541,22 +1763,28 @@ const {
   .hr-info-card {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    column-gap: 24px;
+    column-gap: 20px;
+    row-gap: 1.25rem;
   }
 
-  .hr-info-card>.section-kicker,
-  .hr-info-card h2,
-  .hr-info-card .info-subtitle {
-    grid-column: 1;
+  .hr-card-head {
+    grid-column: 1 / -1;
   }
 
   .benefit-list {
+    grid-column: 1;
+  }
+
+  .hr-meta-block:nth-of-type(1) {
     grid-column: 2;
-    grid-row: 1 / span 3;
+  }
+
+  .hr-meta-block:nth-of-type(2) {
+    grid-column: 2;
   }
 
   .hr-direct-box {
-    grid-column: 1;
+    grid-column: 1 / -1;
   }
 
   .details-grid {
@@ -1568,6 +1796,7 @@ const {
   }
 }
 
+/* ===== RESPONSIVE 600 ===== */
 @media (max-width: 600px) {
   .recruitment-page {
     padding-bottom: 4rem;
@@ -1670,7 +1899,19 @@ const {
   }
 
   .hr-info-card {
-    display: block;
+    display: flex;
+    padding: 1.35rem 1.15rem;
+    border-radius: 16px;
+    gap: 1.15rem;
+  }
+
+  .benefit-list li {
+    padding: 10px 12px;
+  }
+
+  .hr-meta-block,
+  .hr-direct-box {
+    padding: 14px;
   }
 }
 </style>
