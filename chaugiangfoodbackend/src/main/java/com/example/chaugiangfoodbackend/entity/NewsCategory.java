@@ -25,6 +25,9 @@ public class NewsCategory {
     @Column(name = "name_en")
     private String nameEn;
 
+    @Column(name = "name_zh")
+    private String nameZh;
+
     @Column(nullable = false)
     private String slug;
 
@@ -33,6 +36,9 @@ public class NewsCategory {
 
     @Column(name = "description_en", columnDefinition = "TEXT")
     private String descriptionEn;
+
+    @Column(name = "description_zh", columnDefinition = "TEXT")
+    private String descriptionZh;
 
     @Column(name = "sort_order", nullable = false)
     private Integer sortOrder = 0;

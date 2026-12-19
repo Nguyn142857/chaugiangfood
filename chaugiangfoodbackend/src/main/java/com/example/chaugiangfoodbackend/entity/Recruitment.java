@@ -30,6 +30,9 @@ public class Recruitment {
     @Column(name = "position_name_en")
     private String positionNameEn;
 
+    @Column(name = "position_name_zh")
+    private String positionNameZh;
+
     @Column(length = 150)
     private String department;
 
@@ -48,11 +51,17 @@ public class Recruitment {
     @Column(name = "requirements_en", columnDefinition = "LONGTEXT")
     private String requirementsEn;
 
+    @Column(name = "requirements_zh", columnDefinition = "LONGTEXT")
+    private String requirementsZh;
+
     @Column(nullable = false, columnDefinition = "LONGTEXT")
     private String benefits;
 
     @Column(name = "benefits_en", columnDefinition = "LONGTEXT")
     private String benefitsEn;
+
+    @Column(name = "benefits_zh", columnDefinition = "LONGTEXT")
+    private String benefitsZh;
 
     @Column(name = "salary_min", precision = 15, scale = 2)
     private BigDecimal salaryMin;

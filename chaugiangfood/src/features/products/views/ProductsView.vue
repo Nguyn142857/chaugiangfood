@@ -13,7 +13,8 @@ import { resolveUploadUrl } from '../../../services/api'
 import { getProductCategories } from '../../../services/categories'
 import { getProducts } from '../../../services/products'
 import { setPageSeo } from '../../../seo/seo'
-import { categoryPathSlug, findCategoryBySlug, productCategoryRoute } from '../utils/categoryRoute'
+import { categoryPathSlug, findCategoryBySlug, isAllProductsCategory, productCategoryRoute } from '../utils/categoryRoute'
+import { localizedText } from '../../../utils/localizedContent'
 
 const route = useRoute()
 const router = useRouter()
@@ -23,10 +24,10 @@ interface Product {
   id: number
   sku: string
   name: string
-  nameEn: string | null
+  nameEn?: string | null
+  nameZh?: string | null
   slug: string
   shortDescription: string | null
-  manufacturer: string | null
   volume: string | null
   thumbnailUrl: string | null
   additionalImageUrls?: string[]
@@ -38,6 +39,7 @@ interface ProductCategory {
   categoryId: number
   categoryName: string | null
   categoryNameEn: string | null
+  categoryNameZh?: string | null
   isPrimary: boolean
 }
 
@@ -52,11 +54,14 @@ interface ProductPage {
 interface Category {
   id: number
   name: string
-  nameEn: string | null
+  nameEn?: string | null
+  nameZh?: string | null
   slug: string
   sortOrder: number
   description?: string | null
   descriptionEn?: string | null
+  descriptionZh?: string | null
+  imageUrl?: string | null
 }
 
 const resolveThumbnailUrl = (url: string | null) => resolveUploadUrl(url)
@@ -81,7 +86,19 @@ function productImageSize(product: Product) {
 }
 
 function productName(product: Product) {
-  return locale.value === 'en' && product.nameEn ? product.nameEn : product.name
+  return localizedText(locale.value, {
+    vi: product.name,
+    en: product.nameEn,
+    zh: product.nameZh
+  })
+}
+
+function categoryName(category: Category) {
+  return localizedText(locale.value, {
+    vi: category.name,
+    en: category.nameEn,
+    zh: category.nameZh
+  })
 }
 
 function handleThumbnailError(event: Event, product: Product) {
@@ -102,6 +119,17 @@ const totalElements = ref(0)
 const keyword = ref('')
 const selectedCategoryId = ref<number | null>(null)
 const loading = ref(false)
+
+/**
+ * Ảnh banner theo danh mục đang chọn (ảnh danh mục trong admin).
+ * Chưa chọn danh mục, hoặc danh mục chưa có ảnh → giữ video mặc định.
+ */
+const categoryBanner = computed(() => {
+  if (selectedCategoryId.value === null) return null
+  const category = categories.value.find((item) => item.id === selectedCategoryId.value)
+  const src = resolveUploadUrl(category?.imageUrl ?? null)
+  return src && category ? { src, alt: categoryName(category) } : null
+})
 const error = ref('')
 const categoryError = ref('')
 const categoriesLoaded = ref(false)
@@ -218,6 +246,13 @@ function currentQueryWithoutCategory(): LocationQuery {
   return query
 }
 
+/** Nút danh mục đang được chọn; nút "tất cả sản phẩm" sáng khi chưa chọn danh mục nào. */
+function isCategoryActive(category: Category) {
+  return isAllProductsCategory(category)
+    ? selectedCategoryId.value === null
+    : selectedCategoryId.value === category.id
+}
+
 /** Link của nút danh mục; bấm lại danh mục đang chọn thì quay về tất cả sản phẩm. */
 function categoryLink(category: Category) {
   const query = currentQueryWithoutCategory()
@@ -239,12 +274,15 @@ function updateBreadcrumb() {
     breadcrumbState.currentLabel = t('common.all')
     return
   }
-  const isEnglish = locale.value === 'en'
-  const name = isEnglish ? selectedCategory.nameEn || selectedCategory.name : selectedCategory.name
+  const name = categoryName(selectedCategory)
   breadcrumbState.currentLabel = name
   setPageSeo({
     title: name,
-    description: (isEnglish ? selectedCategory.descriptionEn : selectedCategory.description) || undefined
+    description: localizedText(locale.value, {
+      vi: selectedCategory.description,
+      en: selectedCategory.descriptionEn,
+      zh: selectedCategory.descriptionZh
+    }) || undefined
   })
 }
 
@@ -295,8 +333,9 @@ watch([categorySlugParam, legacyCategoryId, categoriesLoaded], () => {
   if (!categoriesLoaded.value) return
 
   const category = findCategoryBySlug(categories.value, categorySlugParam.value)
-  if (!category) {
-    // Slug không tồn tại (danh mục đã xóa hoặc đổi tên) → về trang tất cả sản phẩm
+  if (!category || isAllProductsCategory(category)) {
+    // Slug không tồn tại (danh mục đã xóa hoặc đổi tên), hoặc là danh mục "tất cả sản phẩm"
+    // (link cũ /products/category/all-product) → về trang tất cả sản phẩm
     void router.replace({ name: 'products', query: route.query })
     return
   }
@@ -363,6 +402,10 @@ onUnmounted(() => {
         @loadedmetadata="ensureVideoPlaying"
         @pause="ensureVideoPlaying"
       />
+      <Transition name="category-banner">
+        <img v-if="categoryBanner" :key="categoryBanner.src" :src="categoryBanner.src" :alt="categoryBanner.alt"
+          class="category-banner-img" decoding="async" fetchpriority="high">
+      </Transition>
     </header>
 
     <div class="products-container products-content">
@@ -372,10 +415,10 @@ onUnmounted(() => {
         <ul class="drink-nav-list">
           <li v-for="category in categories" :key="category.id" class="drink-nav-item">
             <router-link :to="categoryLink(category)" class="drink-nav-btn"
-              :class="{ 'is-active': selectedCategoryId === category.id }"
-              :aria-current="selectedCategoryId === category.id ? 'page' : undefined">
+              :class="{ 'is-active': isCategoryActive(category) }"
+              :aria-current="isCategoryActive(category) ? 'page' : undefined">
               <span class="drink-nav-label">
-                {{ locale === 'en' && category.nameEn ? category.nameEn : category.name }}
+                {{ categoryName(category) }}
               </span>
               <svg class="brush-stroke" viewBox="0 0 180 18" preserveAspectRatio="none" aria-hidden="true">
                 <path d="M4 11.5C45 5.5 130 4.5 176 9.5C155 13.5 55 15.5 2 14.5C1 13.5 2 12 4 11.5Z"
@@ -457,8 +500,41 @@ onUnmounted(() => {
 }
 
 .products-hero {
+  position: relative;
   padding: clamp(1rem, 8vw, 2rem) 0;
   color: #fff;
+}
+
+/* Ảnh danh mục phủ đúng lên khung video, đổi danh mục thì chuyển mờ dần */
+.category-banner-img {
+  position: absolute;
+  inset: clamp(1rem, 8vw, 2rem) 0;
+  width: 100%;
+  height: calc(100% - 2 * clamp(1rem, 8vw, 2rem));
+  border-radius: 14px;
+  object-fit: cover;
+  user-select: none;
+}
+
+.category-banner-enter-active,
+.category-banner-leave-active {
+  transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.category-banner-enter-from {
+  opacity: 0;
+  transform: scale(1.04);
+}
+
+.category-banner-leave-to {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .category-banner-enter-active,
+  .category-banner-leave-active {
+    transition: none;
+  }
 }
 
 .hero-video {
@@ -788,7 +864,11 @@ onUnmounted(() => {
   }
 
   .product-grid {
-    grid-template-columns: 1fr;
+    gap: 1.25rem 0.5rem;
+  }
+
+  .product-name {
+    font-size: 0.86rem;
   }
 }
 </style>

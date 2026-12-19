@@ -32,7 +32,7 @@ const { t } = useI18n()
         <div class="col-12 col-lg-6">
           <div class="cg-service-img-box">
             <img
-              :src="banner1"
+              :src="banner1" fetchpriority="high"
               alt="Beverage Products Development - Chau Giang Food"
               class="img-fluid w-100 h-100 object-fit-cover"
             />
@@ -77,7 +77,7 @@ const { t } = useI18n()
         <!-- Ảnh nằm dưới 3 mục 01 - 02 - 03 -->
         <div class="mt-4 pt-2 text-center">
           <div class="cg-service-img-box">
-            <img
+            <img loading="lazy" decoding="async"
               :src="danhmuc"
               alt="Private Label Process - Chau Giang Food"
               class="img-fluid w-100"

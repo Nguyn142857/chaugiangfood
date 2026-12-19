@@ -25,6 +25,9 @@ public class Service {
     @Column(name = "title_en")
     private String titleEn;
 
+    @Column(name = "title_zh")
+    private String titleZh;
+
     @Column(nullable = false)
     private String slug;
 
@@ -34,11 +37,17 @@ public class Service {
     @Column(name = "short_description_en", columnDefinition = "TEXT")
     private String shortDescriptionEn;
 
+    @Column(name = "short_description_zh", columnDefinition = "TEXT")
+    private String shortDescriptionZh;
+
     @Column(columnDefinition = "LONGTEXT")
     private String content;
 
     @Column(name = "content_en", columnDefinition = "LONGTEXT")
     private String contentEn;
+
+    @Column(name = "content_zh", columnDefinition = "LONGTEXT")
+    private String contentZh;
 
     @Column(name = "thumbnail_url", length = 500)
     private String thumbnailUrl;

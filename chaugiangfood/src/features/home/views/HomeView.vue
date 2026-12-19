@@ -49,13 +49,13 @@ const { t } = useI18n()
         <div class="about-grid">
           <div class="about-gallery">
             <div class="gallery-col">
-              <img :src="aboutImage2" alt="Chau Giang beverage products" class="ratio-3-4" />
-              <img :src="aboutImage1" alt="Chau Giang production" class="ratio-4-3" />
+              <img loading="lazy" decoding="async" :src="aboutImage2" alt="Chau Giang beverage products" class="ratio-3-4" />
+              <img loading="lazy" decoding="async" :src="aboutImage1" alt="Chau Giang production" class="ratio-4-3" />
             </div>
 
             <div class="gallery-col">
-              <img :src="aboutImage3" alt="Chau Giang factory" class="ratio-4-3" />
-              <img :src="aboutImage4" alt="Chau Giang team" class="ratio-3-4" />
+              <img loading="lazy" decoding="async" :src="aboutImage3" alt="Chau Giang factory" class="ratio-4-3" />
+              <img loading="lazy" decoding="async" :src="aboutImage4" alt="Chau Giang team" class="ratio-3-4" />
             </div>
           </div>
 
@@ -91,7 +91,7 @@ const { t } = useI18n()
           </div>
 
           <div class="director-media">
-            <img :src="directorImage" alt="Mrs. Le Thi Tu" />
+            <img loading="lazy" decoding="async" :src="directorImage" alt="Mrs. Le Thi Tu" />
           </div>
         </div>
       </div>

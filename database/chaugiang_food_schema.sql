@@ -1,5 +1,5 @@
 -- ============================================================
--- CHAUGIANG FOOD - DATABASE SCHEMA (VI, EN, ZH, AR)
+-- CHAUGIANG FOOD - DATABASE SCHEMA (VI, EN, ZH)
 -- Yêu cầu: MySQL 8.0.19+ (dùng row alias cho INSERT ... ON DUPLICATE KEY UPDATE)
 -- Stack: Java Spring Boot + Vue.js 3 + MySQL 8.0+
 -- Charset: utf8mb4 | Engine: InnoDB
@@ -98,12 +98,10 @@ CREATE TABLE categories (
     name VARCHAR(255) NOT NULL,
     name_en VARCHAR(255) NULL,
     name_zh VARCHAR(255) NULL,
-    name_ar VARCHAR(255) NULL,
     slug VARCHAR(255) NOT NULL,
     description TEXT NULL,
     description_en TEXT NULL,
     description_zh TEXT NULL,
-    description_ar TEXT NULL,
     image_url VARCHAR(500) NULL,
     sort_order INT NOT NULL DEFAULT 0,
     is_active BOOLEAN NOT NULL DEFAULT TRUE,
@@ -125,40 +123,23 @@ CREATE TABLE products (
     name VARCHAR(255) NOT NULL,
     name_en VARCHAR(255) NULL,
     name_zh VARCHAR(255) NULL,
-    name_ar VARCHAR(255) NULL,
     slug VARCHAR(255) NOT NULL,
     short_description TEXT NULL,
     short_description_en TEXT NULL,
     short_description_zh TEXT NULL,
-    short_description_ar TEXT NULL,
     description LONGTEXT NULL,
     description_en LONGTEXT NULL,
     description_zh LONGTEXT NULL,
-    description_ar LONGTEXT NULL,
-    manufacturer VARCHAR(255) NULL,
-    raw_materials TEXT NULL,
-    raw_materials_en TEXT NULL,
-    raw_materials_zh TEXT NULL,
-    raw_materials_ar TEXT NULL,
     volume_ml INT UNSIGNED NULL,
     packing_specification VARCHAR(255) NULL,
     packing_specification_en VARCHAR(255) NULL,
     packing_specification_zh VARCHAR(255) NULL,
-    packing_specification_ar VARCHAR(255) NULL,
-    place_of_origin VARCHAR(255) NULL,
-    place_of_origin_en VARCHAR(255) NULL,
-    place_of_origin_zh VARCHAR(255) NULL,
-    place_of_origin_ar VARCHAR(255) NULL,
-    shelf_life_months SMALLINT UNSIGNED NULL,
-    sales_locations VARCHAR(255) NULL,
-    sales_locations_en VARCHAR(255) NULL,
-    sales_locations_zh VARCHAR(255) NULL,
-    sales_locations_ar VARCHAR(255) NULL,
     selling_points TEXT NULL,
     selling_points_en TEXT NULL,
     selling_points_zh TEXT NULL,
-    selling_points_ar TEXT NULL,
-    payment_terms VARCHAR(500) NULL,
+    packaging_type VARCHAR(30) NULL COMMENT 'Loai lon/chai B2B, VD CAN_330_SLEEK; quyet dinh quy cach dong goi va MOQ',
+    production_model VARCHAR(20) NULL COMMENT 'Nguyen lieu: OEM, ODM hoac OEM_ODM',
+    shelf_life_months INT UNSIGNED NULL COMMENT 'Han su dung: 12, 18 hoac 24 thang',
     moq_quantity INT UNSIGNED NULL,
     moq_unit VARCHAR(50) NULL,
     thumbnail_url VARCHAR(500) NULL,
@@ -176,16 +157,15 @@ CREATE TABLE products (
     CONSTRAINT fk_products_updated_by FOREIGN KEY (updated_by) REFERENCES users(id)
         ON DELETE SET NULL ON UPDATE CASCADE,
     CONSTRAINT chk_products_volume CHECK (volume_ml IS NULL OR volume_ml > 0),
-    CONSTRAINT chk_products_shelf_life CHECK (shelf_life_months IS NULL OR shelf_life_months > 0),
     CONSTRAINT chk_products_moq CHECK (moq_quantity IS NULL OR moq_quantity > 0),
     INDEX idx_products_status_created (status, created_at),
     INDEX idx_products_featured (is_featured, status),
     INDEX idx_products_volume (volume_ml),
     INDEX idx_products_name (name),
     FULLTEXT INDEX ft_products_search (
-        name, name_en, name_zh, name_ar,
-        short_description, short_description_en, short_description_zh, short_description_ar,
-        description, description_en, description_zh, description_ar
+        name, name_en, name_zh,
+        short_description, short_description_en, short_description_zh,
+        description, description_en, description_zh
     )
 ) ENGINE=InnoDB;
 
@@ -254,6 +234,21 @@ CREATE TABLE company_certifications (
     CONSTRAINT uq_company_cert UNIQUE (cert_code, certificate_number)
 ) ENGINE=InnoDB;
 
+-- Thư viện chứng nhận: sản phẩm chọn chứng nhận có sẵn (ảnh chỉ tải lên một lần ở company_certifications)
+CREATE TABLE product_certificate_links (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    product_id BIGINT UNSIGNED NOT NULL,
+    company_certification_id BIGINT UNSIGNED NOT NULL,
+    sort_order INT NOT NULL DEFAULT 0,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT uq_product_certificate_link UNIQUE (product_id, company_certification_id),
+    CONSTRAINT fk_product_certificate_link_product FOREIGN KEY (product_id) REFERENCES products(id)
+        ON DELETE CASCADE ON UPDATE CASCADE,
+    CONSTRAINT fk_product_certificate_link_cert FOREIGN KEY (company_certification_id)
+        REFERENCES company_certifications(id) ON DELETE CASCADE ON UPDATE CASCADE,
+    INDEX idx_product_certificate_link_cert (company_certification_id)
+) ENGINE=InnoDB;
+
 -- ============================================================
 -- 3. SERVICE MANAGEMENT
 -- ============================================================
@@ -263,16 +258,13 @@ CREATE TABLE services (
     title VARCHAR(255) NOT NULL,
     title_en VARCHAR(255) NULL,
     title_zh VARCHAR(255) NULL,
-    title_ar VARCHAR(255) NULL,
     slug VARCHAR(255) NOT NULL,
     short_description TEXT NULL,
     short_description_en TEXT NULL,
     short_description_zh TEXT NULL,
-    short_description_ar TEXT NULL,
     content LONGTEXT NULL,
     content_en LONGTEXT NULL,
     content_zh LONGTEXT NULL,
-    content_ar LONGTEXT NULL,
     thumbnail_url VARCHAR(500) NULL,
     status ENUM('DRAFT','PUBLISHED','ARCHIVED') NOT NULL DEFAULT 'DRAFT',
     sort_order INT NOT NULL DEFAULT 0,
@@ -309,12 +301,10 @@ CREATE TABLE news_categories (
     name VARCHAR(255) NOT NULL,
     name_en VARCHAR(255) NULL,
     name_zh VARCHAR(255) NULL,
-    name_ar VARCHAR(255) NULL,
     slug VARCHAR(255) NOT NULL,
     description TEXT NULL,
     description_en TEXT NULL,
     description_zh TEXT NULL,
-    description_ar TEXT NULL,
     sort_order INT NOT NULL DEFAULT 0,
     is_active BOOLEAN NOT NULL DEFAULT TRUE,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -330,27 +320,22 @@ CREATE TABLE news (
     title VARCHAR(255) NOT NULL,
     title_en VARCHAR(255) NULL,
     title_zh VARCHAR(255) NULL,
-    title_ar VARCHAR(255) NULL,
     slug VARCHAR(255) NOT NULL,
     summary TEXT NULL,
     summary_en TEXT NULL,
     summary_zh TEXT NULL,
-    summary_ar TEXT NULL,
     content LONGTEXT NOT NULL,
     content_en LONGTEXT NULL,
     content_zh LONGTEXT NULL,
-    content_ar LONGTEXT NULL,
     image_url VARCHAR(500) NULL,
     video_url VARCHAR(500) NULL,
     seo_title VARCHAR(255) NULL,
     seo_title_en VARCHAR(255) NULL,
     seo_title_zh VARCHAR(255) NULL,
-    seo_title_ar VARCHAR(255) NULL,
     seo_description VARCHAR(500) NULL,
     seo_description_en VARCHAR(500) NULL,
     seo_description_zh VARCHAR(500) NULL,
-    seo_description_ar VARCHAR(500) NULL,
-    event_type ENUM('NEWS','EVENT') NOT NULL DEFAULT 'NEWS',
+    event_type VARCHAR(20) NOT NULL DEFAULT 'NEWS' COMMENT 'Ma loai noi dung (news_content_types.code)',
     status ENUM('DRAFT','PUBLISHED','ARCHIVED') NOT NULL DEFAULT 'DRAFT',
     is_featured BOOLEAN NOT NULL DEFAULT FALSE,
     published_at DATETIME NULL,
@@ -372,9 +357,9 @@ CREATE TABLE news (
     INDEX idx_news_category (news_category_id),
     INDEX idx_news_type (event_type),
     FULLTEXT INDEX ft_news_search (
-        title, title_en, title_zh, title_ar,
-        summary, summary_en, summary_zh, summary_ar,
-        content, content_en, content_zh, content_ar
+        title, title_en, title_zh,
+        summary, summary_en, summary_zh,
+        content, content_en, content_zh
     )
 ) ENGINE=InnoDB;
 
@@ -385,7 +370,6 @@ CREATE TABLE news_images (
     caption VARCHAR(255) NULL,
     caption_en VARCHAR(255) NULL,
     caption_zh VARCHAR(255) NULL,
-    caption_ar VARCHAR(255) NULL,
     sort_order INT NOT NULL DEFAULT 0,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT fk_news_images_news FOREIGN KEY (news_id) REFERENCES news(id)
@@ -403,7 +387,6 @@ CREATE TABLE recruitment (
     position_name VARCHAR(255) NOT NULL,
     position_name_en VARCHAR(255) NULL,
     position_name_zh VARCHAR(255) NULL,
-    position_name_ar VARCHAR(255) NULL,
     department VARCHAR(150) NULL,
     location VARCHAR(255) NULL,
     employment_type ENUM('FULL_TIME','PART_TIME','CONTRACT','INTERN') NOT NULL DEFAULT 'FULL_TIME',
@@ -411,11 +394,9 @@ CREATE TABLE recruitment (
     requirements LONGTEXT NOT NULL,
     requirements_en LONGTEXT NULL,
     requirements_zh LONGTEXT NULL,
-    requirements_ar LONGTEXT NULL,
     benefits LONGTEXT NOT NULL,
     benefits_en LONGTEXT NULL,
     benefits_zh LONGTEXT NULL,
-    benefits_ar LONGTEXT NULL,
     salary_min DECIMAL(15,2) NULL,
     salary_max DECIMAL(15,2) NULL,
     deadline DATE NULL,
@@ -534,20 +515,16 @@ CREATE TABLE site_contents (
     title VARCHAR(255) NULL,
     title_en VARCHAR(255) NULL,
     title_zh VARCHAR(255) NULL,
-    title_ar VARCHAR(255) NULL,
     subtitle TEXT NULL,
     subtitle_en TEXT NULL,
     subtitle_zh TEXT NULL,
-    subtitle_ar TEXT NULL,
     content LONGTEXT NULL,
     content_en LONGTEXT NULL,
     content_zh LONGTEXT NULL,
-    content_ar LONGTEXT NULL,
     media_url VARCHAR(500) NULL,
     button_text VARCHAR(100) NULL,
     button_text_en VARCHAR(100) NULL,
     button_text_zh VARCHAR(100) NULL,
-    button_text_ar VARCHAR(100) NULL,
     button_url VARCHAR(500) NULL,
     sort_order INT NOT NULL DEFAULT 0,
     is_active BOOLEAN NOT NULL DEFAULT TRUE,
@@ -566,21 +543,17 @@ CREATE TABLE site_banners (
     tag VARCHAR(100) NULL,
     tag_en VARCHAR(100) NULL,
     tag_zh VARCHAR(100) NULL,
-    tag_ar VARCHAR(100) NULL,
     title VARCHAR(255) NULL,
     title_en VARCHAR(255) NULL,
     title_zh VARCHAR(255) NULL,
-    title_ar VARCHAR(255) NULL,
     description TEXT NULL,
     description_en TEXT NULL,
     description_zh TEXT NULL,
-    description_ar TEXT NULL,
     image_url VARCHAR(500) NOT NULL,
     mobile_image_url VARCHAR(500) NULL,
     button_text VARCHAR(100) NULL,
     button_text_en VARCHAR(100) NULL,
     button_text_zh VARCHAR(100) NULL,
-    button_text_ar VARCHAR(100) NULL,
     button_url VARCHAR(500) NULL,
     sort_order INT NOT NULL DEFAULT 0,
     is_active BOOLEAN NOT NULL DEFAULT TRUE,
@@ -690,9 +663,153 @@ JOIN permissions p ON p.code IN (
 INSERT INTO site_settings (setting_key, setting_value, setting_type, description) VALUES
 ('site_name', 'Châu Giang Food', 'TEXT', 'Tên website'),
 ('default_language', 'vi', 'TEXT', 'Ngôn ngữ mặc định'),
-('supported_languages', '["vi","en","zh","ar"]', 'JSON', 'Danh sách ngôn ngữ hỗ trợ'),
+('supported_languages', '["vi","en","zh"]', 'JSON', 'Danh sách ngôn ngữ hỗ trợ'),
 ('contact_email', '', 'TEXT', 'Email liên hệ'),
 ('contact_phone', '', 'TEXT', 'Số điện thoại liên hệ'),
 ('contact_address', '', 'TEXT', 'Địa chỉ công ty'),
 ('facebook_url', '', 'URL', 'Đường dẫn Facebook'),
 ('youtube_url', '', 'URL', 'Đường dẫn YouTube');
+
+-- ============================================================
+-- LOẠI VỎ (Lon, Chai PET, ...) — packaging_types.kind lưu mã
+-- ============================================================
+CREATE TABLE IF NOT EXISTS packaging_kinds (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    code VARCHAR(20) NOT NULL,
+    name VARCHAR(100) NOT NULL,
+    name_en VARCHAR(100) NULL,
+    name_zh VARCHAR(100) NULL,
+    unit VARCHAR(30) NOT NULL,
+    unit_en VARCHAR(30) NULL,
+    unit_zh VARCHAR(30) NULL,
+    sort_order INT NOT NULL DEFAULT 0,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    CONSTRAINT uq_packaging_kinds_code UNIQUE (code)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+INSERT INTO packaging_kinds (code, name, name_en, name_zh, unit, unit_en, unit_zh, sort_order) VALUES
+    ('can', 'Lon', 'can', '罐', 'lon', 'cans', '罐', 10),
+    ('pet', 'Chai PET', 'PET bottle', 'PET瓶', 'chai', 'bottles', '瓶', 20)
+ON DUPLICATE KEY UPDATE code = code;
+
+-- ============================================================
+-- LOẠI LON / CHAI (quy cách đóng gói B2B + MOQ), quản lý trong admin
+-- products.packaging_type lưu mã (packaging_types.code)
+-- ============================================================
+CREATE TABLE IF NOT EXISTS packaging_types (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    code VARCHAR(30) NOT NULL,
+    kind VARCHAR(20) NOT NULL COMMENT 'Ma loai vo (packaging_kinds.code)',
+    size_ml INT NOT NULL,
+    style VARCHAR(20) NULL COMMENT 'slim | standard | sleek | square',
+    container_feet INT NULL COMMENT '20 hoac 40; NULL khi chua co so lieu container',
+    sort_order INT NOT NULL DEFAULT 0,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    CONSTRAINT uq_packaging_types_code UNIQUE (code),
+    CONSTRAINT chk_packaging_types_size CHECK (size_ml > 0),
+    CONSTRAINT chk_packaging_types_container CHECK (container_feet IS NULL OR container_feet IN (20, 40))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 ;
+
+CREATE TABLE IF NOT EXISTS packaging_type_options (
+    packaging_type_id BIGINT UNSIGNED NOT NULL,
+    sort_order INT NOT NULL,
+    units_per_carton INT NOT NULL,
+    cartons_per_container INT NULL,
+    PRIMARY KEY (packaging_type_id, sort_order),
+    CONSTRAINT fk_packaging_type_options_type FOREIGN KEY (packaging_type_id)
+        REFERENCES packaging_types (id) ON DELETE CASCADE,
+    CONSTRAINT chk_packaging_type_options_units CHECK (units_per_carton > 0),
+    CONSTRAINT chk_packaging_type_options_cartons CHECK (cartons_per_container IS NULL OR cartons_per_container > 0)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 ;
+
+INSERT INTO packaging_types (code, kind, size_ml, style, container_feet, sort_order) VALUES
+    ('CAN_250_SLIM',     'can', 250, 'slim',     20, 10),
+    ('CAN_330_STANDARD', 'can', 330, 'standard', 20, 20),
+    ('CAN_330_SLEEK',    'can', 330, 'sleek',    20, 30),
+    ('CAN_500_SLEEK',    'can', 500, 'sleek',    20, 40),
+    ('PET_250',          'pet', 250, NULL,       20, 50),
+    ('PET_450',          'pet', 450, NULL,       40, 60),
+    ('PET_500_SQUARE',   'pet', 500, 'square',   20, 70),
+    ('CAN_240',          'can', 240, NULL,     NULL, 80),
+    ('CAN_320',          'can', 320, NULL,     NULL, 90),
+    ('CAN_325',          'can', 325, NULL,     NULL, 100),
+    ('CAN_490',          'can', 490, NULL,     NULL, 110),
+    ('PET_490',          'pet', 490, NULL,     NULL, 120),
+    ('PET_500',          'pet', 500, NULL,     NULL, 130)
+ON DUPLICATE KEY UPDATE code = code;
+
+INSERT IGNORE INTO packaging_type_options (packaging_type_id, sort_order, units_per_carton, cartons_per_container)
+SELECT t.id, o.sort_order, o.units, o.cartons
+FROM packaging_types t
+JOIN (
+    SELECT 'CAN_250_SLIM' AS code, 0 AS sort_order, 24 AS units, 3090 AS cartons
+    UNION ALL SELECT 'CAN_250_SLIM', 1, 12, 5760
+    UNION ALL SELECT 'CAN_330_STANDARD', 0, 24, 2377
+    UNION ALL SELECT 'CAN_330_SLEEK', 0, 24, 2220
+    UNION ALL SELECT 'CAN_330_SLEEK', 1, 12, 4500
+    UNION ALL SELECT 'CAN_500_SLEEK', 0, 24, 1530
+    UNION ALL SELECT 'CAN_500_SLEEK', 1, 12, 3000
+    UNION ALL SELECT 'PET_250', 0, 24, 2548
+    UNION ALL SELECT 'PET_450', 0, 24, 2210
+    UNION ALL SELECT 'PET_500_SQUARE', 0, 20, 2800
+    UNION ALL SELECT 'CAN_240', 0, 24, NULL
+    UNION ALL SELECT 'PET_500', 0, 24, NULL
+) o ON o.code = t.code;
+
+-- ============================================================
+-- LỰA CHỌN TRONG BẢNG THÔNG SỐ SẢN PHẨM (quản lý trong admin)
+-- products.production_model lưu mã (production_models.code),
+-- products.shelf_life_months lưu số tháng (shelf_life_options.months)
+-- ============================================================
+CREATE TABLE IF NOT EXISTS production_models (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    code VARCHAR(20) NOT NULL,
+    name VARCHAR(100) NOT NULL,
+    name_en VARCHAR(100) NULL,
+    name_zh VARCHAR(100) NULL,
+    sort_order INT NOT NULL DEFAULT 0,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    CONSTRAINT uq_production_models_code UNIQUE (code)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS shelf_life_options (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    months INT NOT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT uq_shelf_life_options_months UNIQUE (months),
+    CONSTRAINT chk_shelf_life_options_months CHECK (months > 0 AND months <= 120)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+INSERT INTO production_models (code, name, name_en, name_zh, sort_order) VALUES
+    ('OEM', 'OEM', 'OEM', 'OEM', 10),
+    ('ODM', 'ODM', 'ODM', 'ODM', 20),
+    ('OEM_ODM', 'OEM / ODM', 'OEM / ODM', 'OEM / ODM', 30)
+ON DUPLICATE KEY UPDATE code = code;
+
+INSERT IGNORE INTO shelf_life_options (months) VALUES (12), (18), (24);
+
+-- ============================================================
+-- LOẠI NỘI DUNG BÀI VIẾT (quản lý trong admin)
+-- news.event_type lưu mã (news_content_types.code); trang chi tiết /home/blog/{url_slug}/{slug}
+-- ============================================================
+CREATE TABLE IF NOT EXISTS news_content_types (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    code VARCHAR(20) NOT NULL,
+    url_slug VARCHAR(50) NOT NULL,
+    name VARCHAR(100) NOT NULL,
+    name_en VARCHAR(100) NULL,
+    name_zh VARCHAR(100) NULL,
+    sort_order INT NOT NULL DEFAULT 0,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    CONSTRAINT uq_news_content_types_code UNIQUE (code),
+    CONSTRAINT uq_news_content_types_url_slug UNIQUE (url_slug)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+INSERT INTO news_content_types (code, url_slug, name, name_en, name_zh, sort_order) VALUES
+    ('NEWS', 'news', 'Tin tức', 'News', '新闻', 10),
+    ('EVENT', 'event', 'Sự kiện', 'Event', '活动', 20)
+ON DUPLICATE KEY UPDATE code = code;

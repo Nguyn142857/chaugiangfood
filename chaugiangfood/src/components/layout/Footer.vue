@@ -19,7 +19,7 @@ const { t } = useI18n()
     <div class="container cg-footer-content position-relative z-1">
       <div class="row gy-4 justify-content-start">
         <div class="col-12 col-lg-7 cg-footer-main-column text-start">
-          <img :src="CGlogo" class="cg-footer-logo mb-3" alt="Chau Giang Food Logo" />
+          <img loading="lazy" decoding="async" :src="CGlogo" class="cg-footer-logo mb-3" alt="Chau Giang Food Logo" />
           <h2 class="cg-company-name mb-4">
             {{ t('home.companyname') }}
           </h2>
@@ -101,7 +101,7 @@ const { t } = useI18n()
               class="cg-social-btn"
               aria-label="Facebook"
             >
-              <img src="../../assets/social image - square/Facebook.png" alt="Facebook" />
+              <img loading="lazy" decoding="async" src="../../assets/social image - square/Facebook.png" alt="Facebook" />
             </a>
             <a
               href="https://www.pinterest.com/cgbeverage/"
@@ -110,7 +110,7 @@ const { t } = useI18n()
               class="cg-social-btn"
               aria-label="Pinterest"
             >
-              <img src="../../assets/social image - square/Pinterest.png" alt="Pinterest" />
+              <img loading="lazy" decoding="async" src="../../assets/social image - square/Pinterest.png" alt="Pinterest" />
             </a>
             <a
               href="https://www.youtube.com/@chaugiangbeverage"
@@ -119,7 +119,7 @@ const { t } = useI18n()
               class="cg-social-btn"
               aria-label="YouTube"
             >
-              <img src="../../assets/social image - square/Youtube.png" alt="YouTube" />
+              <img loading="lazy" decoding="async" src="../../assets/social image - square/Youtube.png" alt="YouTube" />
             </a>
             <a
               href="https://www.linkedin.com/company/chau-giang-co-ltd/"
@@ -128,7 +128,7 @@ const { t } = useI18n()
               class="cg-social-btn"
               aria-label="LinkedIn"
             >
-              <img src="../../assets/social image - square/Linkedin.png" alt="LinkedIn" />
+              <img loading="lazy" decoding="async" src="../../assets/social image - square/Linkedin.png" alt="LinkedIn" />
             </a>
           </div>
         </div>

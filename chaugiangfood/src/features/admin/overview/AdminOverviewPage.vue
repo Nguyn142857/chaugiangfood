@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { Applicant, Article, Contact, Product, Recruitment, Report } from '../shared/types'
+import { newsContentTypeName } from '../../news/newsContentTypes'
 
 defineProps<{
   report: Report | null
@@ -211,7 +212,7 @@ function productStatus(status: Product['status']) {
               </div>
               <div>
                 <strong>{{ item.title }}</strong>
-                <small>{{ item.eventType === 'EVENT' ? 'Sự kiện' : 'Tin tức' }} · {{ item.featured ? 'Nổi bật' :
+                <small>{{ newsContentTypeName(item.eventType, 'vi') }} · {{ item.featured ? 'Nổi bật' :
                   'Thường' }}</small>
               </div>
               <span :class="['status-pill', item.status.toLowerCase()]">{{ item.status === 'PUBLISHED' ? 'Đã đăng' :

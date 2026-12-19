@@ -1,3 +1,5 @@
+import { localizedText } from '../../../utils/localizedContent'
+
 /** Vị trí tuyển dụng đã chuẩn hóa để hiển thị trên giao diện. */
 export interface JobItem {
   id: string
@@ -16,14 +18,19 @@ export interface JobItem {
 export interface RecruitmentResponse {
   id: number
   positionName: string
-  positionNameEn: string | null
+  positionNameEn?: string | null
+  positionNameZh?: string | null
   department: string | null
   location: string | null
   employmentType: string
   quantity: number | null
   deadline: string | null
   requirements: string | null
+  requirementsEn?: string | null
+  requirementsZh?: string | null
   benefits: string | null
+  benefitsEn?: string | null
+  benefitsZh?: string | null
   salaryMin: number | string | null
   salaryMax: number | string | null
 }
@@ -59,18 +66,27 @@ export function listDetails(value: string): string[] {
     .filter(Boolean)
 }
 
-/** Chuyển dữ liệu API thành JobItem; dùng tên tiếng Anh khi giao diện là tiếng Anh. */
+/** Chuyển dữ liệu API thành nội dung theo ngôn ngữ hiện tại, có fallback khi chưa dịch. */
 export function toJobItem(job: RecruitmentResponse, locale: string): JobItem {
   return {
     id: String(job.id),
-    title: locale === 'en' && job.positionNameEn ? job.positionNameEn : job.positionName,
+    title: localizedText(locale, {
+      vi: job.positionName, en: job.positionNameEn,
+      zh: job.positionNameZh
+    }),
     department: job.department || 'Châu Giang Food',
     location: job.location || 'TP. Hồ Chí Minh',
     type: employmentTypeLabels[job.employmentType] || job.employmentType.replaceAll('_', ' '),
     salary: formatSalary(job.salaryMin, job.salaryMax),
     quantity: job.quantity || 1,
     deadline: job.deadline,
-    requirements: job.requirements || '',
-    benefits: job.benefits || ''
+    requirements: localizedText(locale, {
+      vi: job.requirements, en: job.requirementsEn,
+      zh: job.requirementsZh
+    }),
+    benefits: localizedText(locale, {
+      vi: job.benefits, en: job.benefitsEn,
+      zh: job.benefitsZh
+    })
   }
 }

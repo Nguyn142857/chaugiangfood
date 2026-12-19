@@ -1,15 +1,21 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref } from 'vue'
+import { RouterLink, useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { resolveUploadUrl } from '../../../services/api'
 import { getProductCategories } from '../../../services/categories'
+import { localizedText } from '../../../utils/localizedContent'
+import { productCategoryRoute } from '../utils/categoryRoute'
 
 const { locale } = useI18n()
+const route = useRoute()
 
 interface CategoryItem {
   id: number
+  slug?: string | null
   name: string
-  nameEn: string | null
+  nameEn?: string | null
+  nameZh?: string | null
   imageUrl: string | null
   sortOrder: number | null
 }
@@ -18,10 +24,12 @@ function isCategoryItem(value: unknown): value is CategoryItem {
   if (typeof value !== 'object' || value === null) return false
   return 'id' in value
     && typeof value.id === 'number'
+    && (!('slug' in value) || typeof value.slug === 'string' || value.slug === null)
     && 'name' in value
     && typeof value.name === 'string'
     && 'nameEn' in value
     && (typeof value.nameEn === 'string' || value.nameEn === null)
+    && (!('nameZh' in value) || typeof value.nameZh === 'string' || value.nameZh === null)
     && 'imageUrl' in value
     && (typeof value.imageUrl === 'string' || value.imageUrl === null)
     && 'sortOrder' in value
@@ -29,6 +37,21 @@ function isCategoryItem(value: unknown): value is CategoryItem {
 }
 
 const resolveCategoryImageUrl = (url: string | null) => resolveUploadUrl(url)
+
+function categoryName(category: CategoryItem) {
+  return localizedText(locale.value, {
+    vi: category.name,
+    en: category.nameEn,
+    zh: category.nameZh
+  })
+}
+
+function categoryRoute(category: CategoryItem) {
+  return {
+    ...productCategoryRoute(category),
+    query: route.query.lang ? { lang: route.query.lang } : {}
+  }
+}
 
 const categoryItems = ref<CategoryItem[]>([])
 const categoryLoading = ref(false)
@@ -100,19 +123,25 @@ onUnmounted(() => {
       </p>
 
       <div v-else class="category-grid">
-        <article v-for="category in categoryItems" :key="category.id" class="category-card">
+        <RouterLink
+          v-for="category in categoryItems"
+          :key="category.id"
+          :to="categoryRoute(category)"
+          class="category-card"
+          :aria-label="categoryName(category)"
+        >
           <img
             v-if="category.imageUrl && !failedCategoryImageIds.includes(category.id)"
             :src="category.imageUrl"
-            :alt="locale === 'en' && category.nameEn ? category.nameEn : category.name"
+            :alt="categoryName(category)"
             loading="lazy"
             @error="handleCategoryImageError(category.id)"
           />
           <div v-else class="category-image-placeholder" aria-hidden="true">CG FOOD</div>
           <div class="category-overlay">
-            <h3>{{ locale === 'en' && category.nameEn ? category.nameEn : category.name }}</h3>
+            <h3>{{ categoryName(category) }}</h3>
           </div>
-        </article>
+        </RouterLink>
       </div>
     </div>
   </section>
@@ -164,17 +193,26 @@ onUnmounted(() => {
 
 .category-card {
   position: relative;
+  display: block;
   aspect-ratio: 1 / 1;
   overflow: hidden;
   border: 1px solid #dbe8db;
   border-radius: 20px;
   background: #edf3e9;
+  color: inherit;
+  text-decoration: none;
   transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
 
-.category-card:hover {
+.category-card:hover,
+.category-card:focus-visible {
   transform: translateY(-6px);
   box-shadow: 0 18px 36px rgba(5, 115, 59, 0.12);
+}
+
+.category-card:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 3px;
 }
 
 .category-card img {
@@ -196,7 +234,8 @@ onUnmounted(() => {
   letter-spacing: 0.16em;
 }
 
-.category-card:hover img {
+.category-card:hover img,
+.category-card:focus-visible img {
   transform: scale(1.06);
 }
 
@@ -216,7 +255,8 @@ onUnmounted(() => {
   transition: opacity 0.3s ease, transform 0.3s ease;
 }
 
-.category-card:hover .category-overlay {
+.category-card:hover .category-overlay,
+.category-card:focus-visible .category-overlay {
   opacity: 1;
   transform: translateY(0);
 }

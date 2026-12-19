@@ -1,0 +1,17 @@
+# Chế độ HTTP: chỉ dùng lúc xin chứng chỉ SSL lần đầu (deploy/scripts/init-ssl.sh tự bật/tắt).
+# ${DOMAIN} được thay bằng giá trị trong .env khi container khởi động.
+
+include /etc/nginx/snippets/webp-map.conf;
+
+server {
+    listen 80;
+    listen [::]:80;
+    server_name ${DOMAIN} www.${DOMAIN};
+
+    # Let's Encrypt kiểm tra quyền sở hữu domain qua đường dẫn này
+    location /.well-known/acme-challenge/ {
+        root /var/www/certbot;
+    }
+
+    include /etc/nginx/snippets/site.conf;
+}

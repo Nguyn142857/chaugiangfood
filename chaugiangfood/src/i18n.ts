@@ -2,24 +2,22 @@ import { createI18n } from 'vue-i18n'
 import vi from './locales/vi'
 import en from './locales/en'
 import zh from './locales/zh'
-import ar from './locales/ar'
 
-export type LanguageCode = 'vi' | 'en' | 'zh' | 'ar'
+export type LanguageCode = 'vi' | 'en' | 'zh'
 
-export const languageCodes: LanguageCode[] = ['vi', 'en', 'zh', 'ar']
+export const languageCodes: LanguageCode[] = ['vi', 'en', 'zh']
 export const defaultLanguage: LanguageCode = 'en'
 
 // Mã chuẩn BCP 47 dùng cho <html lang>, hreflang và og:locale
-export const htmlLang: Record<LanguageCode, string> = { vi: 'vi', en: 'en', zh: 'zh-CN', ar: 'ar' }
-export const ogLocale: Record<LanguageCode, string> = { vi: 'vi_VN', en: 'en_US', zh: 'zh_CN', ar: 'ar_AR' }
+export const htmlLang: Record<LanguageCode, string> = { vi: 'vi', en: 'en', zh: 'zh-CN' }
+export const ogLocale: Record<LanguageCode, string> = { vi: 'vi_VN', en: 'en_US', zh: 'zh_CN' }
 // Giá trị tham số ?lang= trên URL (dùng mã chuẩn để Google hiểu đúng)
-export const urlLang: Record<LanguageCode, string> = { vi: 'vi', en: 'en', zh: 'zh', ar: 'ar' }
+export const urlLang: Record<LanguageCode, string> = { vi: 'vi', en: 'en', zh: 'zh' }
 
 export function parseLanguage(value: string | null | undefined): LanguageCode | null {
   if (!value) return null
   const code = value.toLowerCase()
   if (code === 'cn' || code === 'zh' || code === 'zh-cn') return 'zh'
-  if (code === 'ar') return 'ar'
   return languageCodes.includes(code as LanguageCode) ? (code as LanguageCode) : null
 }
 
@@ -36,5 +34,5 @@ export default createI18n({
   legacy: false,
   locale: initialLocale,
   fallbackLocale: 'en',
-  messages: { vi, en, zh, ar }
+  messages: { vi, en, zh }
 })

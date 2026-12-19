@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { CategoryEditorForm } from '../shared/form-types'
+import { useAutoSlug } from '../shared/useAutoSlug'
 
 const { form, kind, imageUploading } = defineProps<{
   form: CategoryEditorForm
@@ -13,6 +14,14 @@ const emit = defineEmits<{
   'upload-image': [file: File]
   'update:form': [form: CategoryEditorForm]
 }>()
+
+// Slug tự sinh theo tên tiếng Việt
+const { normalizeSlug } = useAutoSlug({
+  source: () => form.name,
+  getSlug: () => form.slug,
+  setSlug: (slug) => { form.slug = slug },
+  isNew: () => !form.id
+})
 
 function onImageSelected(event: Event) {
   const input = event.target as HTMLInputElement
@@ -41,10 +50,16 @@ function removeImage() {
       <form class="form-grid" @submit.prevent="emit('save')">
         <label>Tên tiếng Việt<input v-model="form.name" required maxlength="255"></label>
         <label>Tên tiếng Anh<input v-model="form.nameEn" maxlength="255"></label>
-        <label>Slug<input v-model="form.slug" required maxlength="255" placeholder="ten-danh-muc"></label>
+        <label>Tên tiếng Trung<input v-model="form.nameZh" maxlength="255"></label>
+        <label>
+          Slug
+          <input v-model="form.slug" required maxlength="255" placeholder="ten-danh-muc" @blur="normalizeSlug">
+          <small>Tự sinh theo tên tiếng Việt.</small>
+        </label>
         <label>Thứ tự<input v-model="form.sortOrder" type="number" min="0" required></label>
         <label class="full-field">Mô tả<textarea v-model="form.description" rows="3"></textarea></label>
         <label class="full-field">Mô tả tiếng Anh<textarea v-model="form.descriptionEn" rows="3"></textarea></label>
+        <label class="full-field">Mô tả tiếng Trung<textarea v-model="form.descriptionZh" rows="3"></textarea></label>
         <label v-if="kind === 'product'" class="full-field">
           Ảnh danh mục
           <input type="file" accept="image/jpeg,image/png,image/webp,image/gif"

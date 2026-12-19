@@ -43,7 +43,10 @@ export function useJobApplication() {
   const { locale } = useI18n()
 
   // --- Danh sách vị trí ---
-  const openJobs = ref<JobItem[]>([])
+  const recruitmentResponses = ref<RecruitmentResponse[]>([])
+  const openJobs = computed(() =>
+    recruitmentResponses.value.map((job) => toJobItem(job, locale.value))
+  )
   const jobsLoading = ref(true)
   const jobsErrorMessage = ref('')
 
@@ -78,7 +81,7 @@ export function useJobApplication() {
     jobsErrorMessage.value = ''
     try {
       const jobs = await getOpenRecruitments<RecruitmentResponse[]>()
-      openJobs.value = jobs.map((job) => toJobItem(job, locale.value))
+      recruitmentResponses.value = jobs
 
       // Chọn sẵn vị trí theo ?position=<id> trên URL, nếu không có thì chọn vị trí đầu tiên
       const requestedPosition = typeof route.query.position === 'string' ? route.query.position : ''

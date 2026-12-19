@@ -9,10 +9,15 @@ import BanneImageNews1 from '../../../assets/social image - square/signature mai
 import BanneImageNews2 from '../../../assets/social image - square/signature mail 2.jpg'
 import BanneImageNews3 from '../../../assets/social image - square/signature mail 3.jpg'
 import { breadcrumbState } from '../../../utils/breadcrumbState'
-import { getNewsImageUrl, getNewsPage } from '../../../services/news'
+import { getNewsCategories, getNewsImageUrl, getNewsPage } from '../../../services/news'
+import NewsCategorySlider, { type SliderItem } from '../components/NewsCategorySlider.vue'
+import { localizedText } from '../../../utils/localizedContent'
+import { loadNewsContentTypes, newsContentTypeName, newsContentTypeSlug } from '../newsContentTypes'
 
-type NewsType = 'NEWS' | 'EVENT'
-type NewsFilter = 'ALL' | NewsType
+/** Mã loại nội dung (VD NEWS, EVENT), danh sách quản lý trong admin */
+type NewsType = string
+
+void loadNewsContentTypes().catch(() => undefined)
 
 interface BannerSlide {
   image: string
@@ -46,21 +51,28 @@ const slides: BannerSlide[] = [
   }
 ]
 
+/** Danh mục tin lấy từ /api/news/categories */
 interface NewsCategory {
+  id: number
+  name: string
+  nameEn?: string | null
+  nameZh?: string | null
   slug: string
-  label: string
-  type: NewsType
+  articleCount: number
 }
 
 interface NewsArticle {
   id: number
   title: string
   titleEn?: string
+  titleZh?: string
   slug: string
   summary?: string
   summaryEn?: string
+  summaryZh?: string
   imageUrl?: string
   eventType: NewsType
+  newsCategoryId?: number | null
   featured: boolean
   publishedAt?: string
 }
@@ -84,45 +96,95 @@ const searchQuery = ref('')
 let articlesController: AbortController | null = null
 
 const pageSize = 9
-const categories: NewsCategory[] = [
-  { slug: 'news', label: 'Tin tức', type: 'NEWS' },
-  { slug: 'event', label: 'Sự kiện', type: 'EVENT' }
-]
+/** Khóa của tab "Tất cả" trong thanh trượt (không trùng slug danh mục nào). */
+const ALL_KEY = '__all__'
 
-const activeCategorySlug = computed(() =>
-  typeof route.params.category === 'string' ? route.params.category.toLowerCase() : ''
+const categories = ref<NewsCategory[]>([])
+const categoriesLoaded = ref(false)
+const totalArticleCount = ref<number | null>(null)
+let categoriesController: AbortController | null = null
+
+const routeCategory = computed(() =>
+  typeof route.params.category === 'string' ? route.params.category : ''
 )
+const activeCategorySlug = computed(() => routeCategory.value.toLowerCase())
 const activeCategory = computed(() =>
-  categories.find((category) => category.slug === activeCategorySlug.value)
+  categories.value.find((category) => category.slug.toLowerCase() === activeCategorySlug.value)
 )
-const activeType = computed<NewsFilter>(() => activeCategory.value?.type || 'ALL')
+/** Chỉ hiện danh mục đã có bài; danh mục đang mở vẫn hiện dù chưa có bài. */
+const visibleCategories = computed(() =>
+  categories.value.filter((category) =>
+    category.articleCount > 0 || category.slug.toLowerCase() === activeCategorySlug.value)
+)
 
 function articleTitle(article: NewsArticle) {
-  return locale.value === 'en' && article.titleEn ? article.titleEn : article.title
+  return localizedText(locale.value, {
+    vi: article.title, en: article.titleEn, zh: article.titleZh
+  })
 }
 
 function articleSummary(article: NewsArticle) {
-  return locale.value === 'en' && article.summaryEn ? article.summaryEn : article.summary
+  return localizedText(locale.value, {
+    vi: article.summary, en: article.summaryEn, zh: article.summaryZh
+  })
 }
 
 function categoryLabel(category: NewsCategory) {
-  if (locale.value === 'en') return category.type === 'NEWS' ? 'News' : 'Events'
-  if (locale.value === 'zh') return category.type === 'NEWS' ? '新闻' : '活动'
-  return category.label
+  return localizedText(locale.value, {
+    vi: category.name, en: category.nameEn, zh: category.nameZh
+  })
+}
+
+/** Nhãn trên thẻ bài viết: tên danh mục tin, nếu chưa gán danh mục thì dùng loại Tin tức/Sự kiện. */
+function articleCategoryLabel(article: NewsArticle) {
+  const category = categories.value.find((item) => item.id === article.newsCategoryId)
+  return category ? categoryLabel(category) : newsTypeLabel(article.eventType)
+}
+
+const sliderItems = computed<SliderItem[]>(() => [
+  { key: ALL_KEY, label: t('common.all'), count: totalArticleCount.value ?? undefined },
+  ...visibleCategories.value.map((category) => ({
+    key: category.slug.toLowerCase(),
+    label: categoryLabel(category),
+    count: category.articleCount
+  }))
+])
+const activeSliderKey = computed(() => activeCategorySlug.value || ALL_KEY)
+
+function onSelectCategory(key: string) {
+  changeCategory(key === ALL_KEY ? undefined : key)
+}
+
+async function loadCategories() {
+  categoriesController?.abort()
+  const controller = new AbortController()
+  categoriesController = controller
+  try {
+    // Gọi song song: danh sách danh mục và tổng số bài (cho tab "Tất cả")
+    const [items, all] = await Promise.all([
+      getNewsCategories<NewsCategory[]>(controller.signal),
+      getNewsPage<PageResponse<NewsArticle>>(new URLSearchParams({ page: '0', size: '1' }), controller.signal)
+    ])
+    categories.value = items
+    totalArticleCount.value = all.totalElements
+  } catch (error) {
+    if (error instanceof DOMException && error.name === 'AbortError') return
+    categories.value = []
+  } finally {
+    if (categoriesController === controller) categoriesLoaded.value = true
+  }
 }
 
 function newsTypeLabel(type: NewsType) {
-  if (locale.value === 'en') return type === 'EVENT' ? 'Event' : 'News'
-  if (locale.value === 'zh') return type === 'EVENT' ? '活动' : '新闻'
-  return type === 'EVENT' ? 'Sự kiện' : 'Tin tức'
+  return newsContentTypeName(type, locale.value)
 }
 
 const visibleArticles = computed(() => {
   const keyword = searchQuery.value.trim().toLowerCase()
   if (!keyword) return articles.value
   return articles.value.filter((article) => {
-    const title = article.title.toLowerCase()
-    const summary = summaryText(article.summary).toLowerCase()
+    const title = articleTitle(article).toLowerCase()
+    const summary = summaryText(articleSummary(article)).toLowerCase()
     return title.includes(keyword) || summary.includes(keyword)
   })
 })
@@ -139,31 +201,6 @@ const gridArticles = computed(() => {
   return visibleArticles.value.filter((item) => item.id !== spotlightArticle.value?.id)
 })
 
-async function loadArticlesByType(type: NewsType, requiredCount: number, signal: AbortSignal) {
-  const size = Math.min(Math.max(requiredCount, 1), 100)
-  const collected: NewsArticle[] = []
-  let pages = 1
-  let totalElements = 0
-  let pageNumber = 0
-
-  while (collected.length < requiredCount && pageNumber < pages) {
-    const params = new URLSearchParams({
-      type,
-      page: String(pageNumber),
-      size: String(size)
-    })
-    const result = await getNewsPage<PageResponse<NewsArticle>>(params, signal)
-    if (pageNumber === 0) {
-      pages = result.totalPages
-      totalElements = result.totalElements
-    }
-    collected.push(...result.content)
-    pageNumber += 1
-  }
-
-  return { articles: collected, totalElements }
-}
-
 async function loadArticles() {
   articlesController?.abort()
   const controller = new AbortController()
@@ -172,29 +209,11 @@ async function loadArticles() {
   errorMessage.value = ''
 
   try {
-    if (activeType.value === 'ALL') {
-      const requiredCount = (page.value + 1) * pageSize
-      const [news, events] = await Promise.all([
-        loadArticlesByType('NEWS', requiredCount, controller.signal),
-        loadArticlesByType('EVENT', requiredCount, controller.signal)
-      ])
-      const allArticles = [...news.articles, ...events.articles].sort(
-        (left, right) =>
-          new Date(right.publishedAt || 0).getTime() - new Date(left.publishedAt || 0).getTime()
-      )
-
-      articles.value = allArticles.slice(page.value * pageSize, (page.value + 1) * pageSize)
-      totalPages.value = Math.ceil((news.totalElements + events.totalElements) / pageSize)
-    } else {
-      const params = new URLSearchParams({
-        type: activeType.value,
-        page: String(page.value),
-        size: String(pageSize)
-      })
-      const result = await getNewsPage<PageResponse<NewsArticle>>(params, controller.signal)
-      articles.value = result.content
-      totalPages.value = result.totalPages
-    }
+    const params = new URLSearchParams({ page: String(page.value), size: String(pageSize) })
+    if (routeCategory.value) params.set('category', activeCategory.value?.slug ?? routeCategory.value)
+    const result = await getNewsPage<PageResponse<NewsArticle>>(params, controller.signal)
+    articles.value = result.content
+    totalPages.value = result.totalPages
   } catch (error) {
     if (error instanceof DOMException && error.name === 'AbortError') return
     articles.value = []
@@ -212,11 +231,11 @@ function changeCategory(slug?: string) {
   void router.push({ name: 'blog', params })
 }
 
+/** Link chi tiết dạng /home/blog/{đường dẫn loại nội dung}/<slug> như trong sitemap (tránh trùng URL). */
 function articleRoute(article: NewsArticle) {
-  const category = categories.find((item) => item.type === article.eventType) || categories[0]
   return {
     name: 'news-detail',
-    params: { category: category.slug, slug: article.slug }
+    params: { category: newsContentTypeSlug(article.eventType), slug: article.slug }
   }
 }
 
@@ -259,23 +278,35 @@ function summaryText(value?: string) {
 
 watch(
   activeCategorySlug,
-  (slug) => {
-    if (slug && !activeCategory.value) {
-      void router.replace({ name: 'blog' })
-      return
-    }
-
+  () => {
     page.value = 0
-    breadcrumbState.currentLabel = activeCategory.value
-      ? categoryLabel(activeCategory.value)
-      : t('common.all')
     void loadArticles()
   },
   { immediate: true }
 )
 
+// Slug danh mục không tồn tại (đã xóa/đổi tên, hoặc link cũ /home/blog/news) → về trang tất cả
+watch([categoriesLoaded, activeCategorySlug], ([loaded, slug]) => {
+  if (loaded && slug && categories.value.length && !activeCategory.value) {
+    void router.replace({ name: 'blog' })
+  }
+})
+
+watch(
+  [activeCategory, locale],
+  () => {
+    breadcrumbState.currentLabel = activeCategory.value
+      ? categoryLabel(activeCategory.value)
+      : t('common.all')
+  },
+  { immediate: true }
+)
+
+void loadCategories()
+
 onUnmounted(() => {
   articlesController?.abort()
+  categoriesController?.abort()
   breadcrumbState.currentLabel = ''
 })
 </script>
@@ -315,17 +346,9 @@ onUnmounted(() => {
     <!-- ===== STICKY TOOLBAR ===== -->
     <section class="news-toolbar-wrap">
       <div class="news-shell news-toolbar">
-        <nav class="news-tabs" role="tablist" :aria-label="t('news.filter')">
-          <button type="button" role="tab" :aria-selected="activeType === 'ALL'"
-            :class="{ 'is-active': activeType === 'ALL' }" @click="changeCategory()">
-            {{ t('common.all') }}
-          </button>
-          <button v-for="category in categories" :key="category.slug" type="button" role="tab"
-            :aria-selected="activeCategorySlug === category.slug"
-            :class="{ 'is-active': activeCategorySlug === category.slug }" @click="changeCategory(category.slug)">
-            {{ categoryLabel(category) }}
-          </button>
-        </nav>
+        <NewsCategorySlider class="news-category-slider" :items="sliderItems" :active-key="activeSliderKey"
+          :nav-label="t('news.filter')" :prev-label="t('news.prevCategories')"
+          :next-label="t('news.nextCategories')" @select="onSelectCategory" />
 
         <label class="news-search">
           <i class="bi bi-search" aria-hidden="true"></i>
@@ -357,7 +380,7 @@ onUnmounted(() => {
               @error="useFallbackImage" />
             <div class="spotlight-gradient"></div>
             <div class="spotlight-badges">
-              <span class="badge-type">{{ newsTypeLabel(spotlightArticle.eventType) }}</span>
+              <span class="badge-type">{{ articleCategoryLabel(spotlightArticle) }}</span>
               <span class="badge-featured">{{ t('common.featured') }}</span>
             </div>
             <div class="spotlight-body">
@@ -381,7 +404,7 @@ onUnmounted(() => {
             <RouterLink class="news-card-image" :to="articleRoute(article)">
               <img :src="imageUrl(article.imageUrl)" :alt="articleTitle(article)" loading="lazy"
                 @error="useFallbackImage" />
-              <span class="news-card-category">{{ newsTypeLabel(article.eventType) }}</span>
+              <span class="news-card-category">{{ articleCategoryLabel(article) }}</span>
               <span v-if="article.featured" class="news-featured-label">
                 ★ {{ t('common.featured') }}
               </span>
@@ -653,38 +676,10 @@ onUnmounted(() => {
   gap: 16px;
 }
 
-.news-tabs {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 4px;
-  border-radius: 999px;
-  background: var(--news-surface);
-  border: 1px solid var(--news-border);
-}
-
-.news-tabs button {
-  padding: 8px 18px;
-  border: 0;
-  border-radius: 999px;
-  background: transparent;
-  color: var(--news-muted);
-  font: inherit;
-  font-size: 0.86rem;
-  font-weight: 700;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.news-tabs button:hover {
-  color: var(--news-green);
-}
-
-.news-tabs button.is-active {
-  background: var(--news-green);
-  color: #fff;
-  box-shadow: 0 6px 16px rgba(5, 115, 59, 0.28);
+.news-category-slider {
+  flex: 1 1 520px;
+  min-width: 0;
+  max-width: 980px;
 }
 
 .news-search {
@@ -1258,9 +1253,11 @@ onUnmounted(() => {
     align-items: stretch;
   }
 
-  .news-tabs {
-    justify-content: center;
-    overflow-x: auto;
+  /* Thanh công cụ xếp dọc: giới hạn bề ngang để thanh danh mục trượt thay vì tràn */
+  .news-category-slider {
+    flex: 0 0 auto;
+    width: 100%;
+    max-width: 100%;
   }
 
   .news-search {

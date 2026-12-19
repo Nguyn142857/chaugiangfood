@@ -31,6 +31,9 @@ public class News {
     @Column(name = "title_en")
     private String titleEn;
 
+    @Column(name = "title_zh")
+    private String titleZh;
+
     @Column(nullable = false)
     private String slug;
 
@@ -40,11 +43,17 @@ public class News {
     @Column(name = "summary_en", columnDefinition = "TEXT")
     private String summaryEn;
 
+    @Column(name = "summary_zh", columnDefinition = "TEXT")
+    private String summaryZh;
+
     @Column(nullable = false, columnDefinition = "LONGTEXT")
     private String content;
 
     @Column(name = "content_en", columnDefinition = "LONGTEXT")
     private String contentEn;
+
+    @Column(name = "content_zh", columnDefinition = "LONGTEXT")
+    private String contentZh;
 
     @Column(name = "image_url", length = 500)
     private String imageUrl;
@@ -58,15 +67,21 @@ public class News {
     @Column(name = "seo_title_en", length = 255)
     private String seoTitleEn;
 
+    @Column(name = "seo_title_zh", length = 255)
+    private String seoTitleZh;
+
     @Column(name = "seo_description", length = 500)
     private String seoDescription;
 
     @Column(name = "seo_description_en", length = 500)
     private String seoDescriptionEn;
 
-    @Enumerated(EnumType.STRING)
-    @Column(name = "event_type", nullable = false, length = 10)
-    private NewsEventType eventType = NewsEventType.NEWS;
+    @Column(name = "seo_description_zh", length = 500)
+    private String seoDescriptionZh;
+
+    /** Mã loại nội dung (news_content_types.code), VD NEWS, EVENT */
+    @Column(name = "event_type", nullable = false, length = 20)
+    private String eventType = "NEWS";
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)

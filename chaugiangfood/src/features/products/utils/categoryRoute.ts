@@ -17,8 +17,22 @@ export function categoryPathSlug(category: CategoryLike): string {
   return toSlug(category.slug || category.name) || String(category.id)
 }
 
-/** Route tới trang sản phẩm đã lọc theo danh mục: /products/category/<slug> */
+/**
+ * Danh mục "tất cả sản phẩm" do admin tạo trong database (ví dụ slug "All-product", tên "tất cả").
+ * Danh mục này không có sản phẩm gắn riêng, nên link của nó phải về trang tất cả sản phẩm.
+ */
+const ALL_PRODUCTS_SLUGS = new Set(['all', 'all-product', 'all-products', 'tat-ca', 'tat-ca-san-pham'])
+
+export function isAllProductsCategory(category: CategoryLike): boolean {
+  return ALL_PRODUCTS_SLUGS.has(categoryPathSlug(category))
+}
+
+/**
+ * Route của một danh mục: /products/category/<slug>,
+ * riêng danh mục "tất cả sản phẩm" thì về /products.
+ */
 export function productCategoryRoute(category: CategoryLike) {
+  if (isAllProductsCategory(category)) return { name: 'products' as const }
   return { name: 'products-category' as const, params: { categorySlug: categoryPathSlug(category) } }
 }
 

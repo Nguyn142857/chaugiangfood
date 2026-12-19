@@ -4,7 +4,6 @@ import { useI18n } from 'vue-i18n'
 import FlagVi from './FlagVi.vue'
 import FlagEn from './FlagEn.vue'
 import FlagCn from './FlagCn.vue'
-import FlagAr from './FlagAr.vue'
 import { htmlLang, type LanguageCode } from '../../i18n'
 
 type LangCode = LanguageCode
@@ -22,8 +21,7 @@ const wrapperRef = ref<HTMLElement | null>(null)
 const languages: LangItem[] = [
   { code: 'en', label: 'English', short: 'EN' },
   { code: 'vi', label: 'Tiếng Việt', short: 'VI' },
-  { code: 'zh', label: '中文', short: 'ZH' },
-  { code: 'ar', label: 'العربية', short: 'AR' }
+  { code: 'zh', label: '中文', short: 'ZH' }
 ]
 
 const currentLang = computed<LangItem>(() => {
@@ -33,18 +31,16 @@ const currentLang = computed<LangItem>(() => {
 const selectLang = (code: LangCode) => {
   locale.value = code
   localStorage.setItem('lang', code)
-  applyDocumentDirection(code)
+  applyDocumentLang(code)
   isOpen.value = false
 }
 
-function applyDocumentDirection(code: LangCode) {
-  const isArabic = code === 'ar'
-  document.documentElement.lang = htmlLang[code]
-  document.documentElement.dir = isArabic ? 'rtl' : 'ltr'
+function applyDocumentLang(code: LangCode) {
+  document.documentElement.lang = htmlLang[code] || htmlLang.en
 }
 
 watch(locale, (code) => {
-  applyDocumentDirection(code as LangCode)
+  applyDocumentLang(code as LangCode)
 })
 
 const handleClickOutside = (event: MouseEvent) => {
@@ -55,7 +51,7 @@ const handleClickOutside = (event: MouseEvent) => {
 
 onMounted(() => {
   document.addEventListener('click', handleClickOutside)
-  applyDocumentDirection(locale.value as LangCode)
+  applyDocumentLang(locale.value as LangCode)
 })
 onUnmounted(() => document.removeEventListener('click', handleClickOutside))
 </script>
@@ -71,8 +67,7 @@ onUnmounted(() => document.removeEventListener('click', handleClickOutside))
     >
       <FlagVi v-if="currentLang.code === 'vi'" :width="24" :height="17" />
       <FlagEn v-else-if="currentLang.code === 'en'" :size="20" />
-      <FlagCn v-else-if="currentLang.code === 'zh'" :size="20" />
-      <FlagAr v-else :size="20" />
+      <FlagCn v-else :size="20" />
 
       <span class="cg-lang-code">{{ currentLang.short }}</span>
       <i class="bi bi-chevron-down cg-chevron" :class="{ 'is-open': isOpen }"></i>
@@ -90,8 +85,7 @@ onUnmounted(() => document.removeEventListener('click', handleClickOutside))
           <span class="d-flex align-items-center gap-2">
             <FlagVi v-if="lang.code === 'vi'" :width="24" :height="17" />
             <FlagEn v-else-if="lang.code === 'en'" :size="20" />
-            <FlagCn v-else-if="lang.code === 'zh'" :size="20" />
-            <FlagAr v-else :size="20" />
+            <FlagCn v-else :size="20" />
             <span>{{ lang.label }}</span>
           </span>
           <i v-if="locale === lang.code" class="bi bi-check2 text-success fw-bold"></i>

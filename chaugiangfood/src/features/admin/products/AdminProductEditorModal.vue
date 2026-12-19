@@ -1,10 +1,17 @@
 <script setup lang="ts">
 import type { ProductEditorForm } from '../shared/form-types'
-import type { ProductCategoryOption } from '../shared/types'
+import type {
+  AdminCertification, AdminProductionModel, AdminShelfLifeOption, ProductCategoryOption
+} from '../shared/types'
 import { useProductEditorForm } from './useProductEditorForm'
+import { computed } from 'vue'
+import { findPackagingType, hasContainerSpec, packagingAdminLabel, packagingTypes } from '../../products/packagingTypes'
 
 const props = defineProps<{
   categoryOptions: ProductCategoryOption[]
+  certificationOptions: AdminCertification[]
+  productionModelOptions: AdminProductionModel[]
+  shelfLifeOptions: AdminShelfLifeOption[]
 }>()
 const form = defineModel<ProductEditorForm>('form', { required: true })
 const emit = defineEmits<{
@@ -12,9 +19,11 @@ const emit = defineEmits<{
   save: []
   'upload-image': [file: File]
   'upload-additional-images': [files: File[]]
+  'upload-safety-certificate-images': [files: File[]]
 }>()
 
 const {
+  normalizeSlug,
   removeAdditionalImage,
   removeThumbnailImage,
   addCategory,
@@ -36,6 +45,22 @@ function onAdditionalImagesSelected(event: Event) {
   const files = Array.from(input.files || [])
   if (files.length) emit('upload-additional-images', files)
 }
+
+/** Tick / bỏ tick một chứng nhận trong thư viện; giữ thứ tự theo lúc chọn. */
+function toggleCertification(id: number, checked: boolean) {
+  const ids = form.value.certificationIds
+  if (checked && !ids.includes(id)) ids.push(id)
+  if (!checked) form.value.certificationIds = ids.filter((item) => item !== id)
+}
+
+/** Tên loại bao bì trong ô chọn, VD "Lon 330ml (Sleek) — 24 lon/thùng, 12 lon/thùng — 20'". */
+const packagingOptions = computed(() => packagingTypes.value.map((type) => ({
+  value: type.code,
+  label: packagingAdminLabel(type)
+})))
+
+/** Loại chưa có số liệu container thì vẫn cho nhập tay quy cách đóng gói và MOQ. */
+const needsManualPacking = computed(() => !hasContainerSpec(findPackagingType(form.value.packagingType)))
 </script>
 
 <template>
@@ -54,12 +79,12 @@ function onAdditionalImagesSelected(event: Event) {
         <label>Tên sản phẩm tiếng Anh
           <input v-model="form.nameEn" maxlength="255" placeholder="English product name">
         </label>
+        <label>Tên sản phẩm tiếng Trung<input v-model="form.nameZh" maxlength="255"></label>
         <label>
           Slug
-          <input v-model="form.slug" required maxlength="255" placeholder="ten-san-pham">
-          <small>Slug tự sinh theo tên sản phẩm. Slug trùng sẽ tự thêm số thứ tự.</small>
+          <input v-model="form.slug" required maxlength="255" placeholder="ten-san-pham" @blur="normalizeSlug">
+          <small>Tự sinh theo tên sản phẩm. Slug trùng sẽ tự thêm số thứ tự.</small>
         </label>
-        <label>Nhà sản xuất<input v-model="form.manufacturer"></label>
         <label>Dung tích / quy cách<input v-model="form.volume"></label>
         <div class="full-field product-category-editor">
           <div class="category-editor-heading">
@@ -126,19 +151,66 @@ function onAdditionalImagesSelected(event: Event) {
         </div>
         <label class="full-field">Mô tả ngắn<textarea v-model="form.shortDescription" rows="2"></textarea></label>
         <label class="full-field">Mô tả ngắn tiếng Anh<textarea v-model="form.shortDescriptionEn" rows="2"></textarea></label>
+        <label class="full-field">Mô tả ngắn tiếng Trung<textarea v-model="form.shortDescriptionZh" rows="2"></textarea></label>
         <label class="full-field">Mô tả chi tiết<textarea v-model="form.description" rows="4"></textarea></label>
         <label class="full-field">Mô tả chi tiết tiếng Anh<textarea v-model="form.descriptionEn" rows="4"></textarea></label>
-        <label class="full-field">Nguyên liệu<textarea v-model="form.rawMaterials" rows="2"></textarea></label>
-        <label class="full-field">Nguyên liệu tiếng Anh<textarea v-model="form.rawMaterialsEn" rows="2"></textarea></label>
-        <label>Quy cách đóng gói<input v-model="form.packingSpecification"></label>
-        <label>Chứng nhận an toàn<input v-model="form.safetyCertificate" maxlength="150"></label>
-        <label>Nơi sản xuất<input v-model="form.placeOfOrigin"></label>
-        <label>Hạn sử dụng<input v-model="form.shelfLife"></label>
-        <label class="full-field">Điểm bán<textarea v-model="form.salesLocations" rows="2"></textarea></label>
+        <label class="full-field">Mô tả chi tiết tiếng Trung<textarea v-model="form.descriptionZh" rows="4"></textarea></label>
+        <label class="full-field">
+          Loại lon / chai (quy cách đóng gói + MOQ)
+          <select v-model="form.packagingType">
+            <option value="">Chưa chọn — dùng quy cách và MOQ tự nhập bên dưới</option>
+            <option v-for="option in packagingOptions" :key="option.value" :value="option.value">{{ option.label }}</option>
+          </select>
+          <small>Chọn loại thì trang sản phẩm tự hiện số lon/chai mỗi thùng, số thùng mỗi container và MOQ "1 x 20' FCL / SKU, cho phép ghép vị". Loại ghi "chưa có số liệu container" vẫn cần nhập quy cách và MOQ bên dưới. Thêm / sửa loại bao bì ở mục "Loại bao bì".</small>
+        </label>
+        <template v-if="needsManualPacking">
+          <label>Quy cách đóng gói<input v-model="form.packingSpecification"></label>
+          <label>Quy cách đóng gói tiếng Anh<input v-model="form.packingSpecificationEn"></label>
+          <label>Quy cách đóng gói tiếng Trung<input v-model="form.packingSpecificationZh"></label>
+          <label>Số lượng đặt tối thiểu<input v-model="form.moq"></label>
+        </template>
+        <label>
+          Nguyên liệu
+          <select v-model="form.productionModel">
+            <option value="">Chưa chọn</option>
+            <option v-for="model in props.productionModelOptions" :key="model.id" :value="model.code">
+              {{ model.name }}
+            </option>
+          </select>
+          <small>Thêm / sửa ở mục "Nguyên liệu".</small>
+        </label>
+        <label>
+          Hạn sử dụng
+          <select v-model="form.shelfLifeMonths">
+            <option value="">Chưa chọn</option>
+            <option v-for="option in props.shelfLifeOptions" :key="option.id" :value="String(option.months)">
+              {{ option.months }} tháng
+            </option>
+          </select>
+          <small>Thêm / sửa ở mục "Hạn sử dụng".</small>
+        </label>
+        <div class="full-field safety-certificate-editor">
+          <strong>Chứng nhận</strong>
+          <small>Tick chọn từ thư viện; trang sản phẩm chỉ hiện tên gọn (VD: ISO 22000, HACCP). Thêm chứng nhận mới ở mục "Chứng nhận".</small>
+          <div v-if="props.certificationOptions.length" class="certification-picker" role="group"
+            aria-label="Chọn chứng nhận từ thư viện">
+            <label v-for="certification in props.certificationOptions" :key="certification.id"
+              class="certification-option"
+              :class="{ 'is-selected': form.certificationIds.includes(certification.id) }">
+              <input type="checkbox" :checked="form.certificationIds.includes(certification.id)"
+                @change="toggleCertification(certification.id, ($event.target as HTMLInputElement).checked)">
+              <img v-if="certification.certificateUrl" :src="certification.certificateUrl" alt="" loading="lazy">
+              <span v-else class="certification-option-noimg" aria-hidden="true">✓</span>
+              <span>{{ certification.certName }}</span>
+            </label>
+          </div>
+          <small v-else>Thư viện chứng nhận đang trống.</small>
+          <input v-model="form.safetyCertificate" maxlength="150" placeholder="Chứng nhận khác ngoài thư viện, VD: FDA (không bắt buộc)"
+            aria-label="Chứng nhận khác">
+        </div>
         <label class="full-field">Ưu điểm sản phẩm<textarea v-model="form.sellingPoints" rows="2"></textarea></label>
         <label class="full-field">Ưu điểm sản phẩm tiếng Anh<textarea v-model="form.sellingPointsEn" rows="2"></textarea></label>
-        <label>Điều khoản thanh toán<input v-model="form.paymentTerms"></label>
-        <label>Số lượng đặt tối thiểu<input v-model="form.moq"></label>
+        <label class="full-field">Ưu điểm sản phẩm tiếng Trung<textarea v-model="form.sellingPointsZh" rows="2"></textarea></label>
         <label>
           Trạng thái
           <select v-model="form.status">
@@ -199,7 +271,56 @@ function onAdditionalImagesSelected(event: Event) {
   cursor: pointer;
 }
 
-.additional-product-images {
+.certification-picker {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 8px;
+}
+
+/* Tiền tố .form-grid để thắng quy tắc chung `.admin-shell .form-grid label/input` */
+.form-grid .certification-option {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid #e5ece7;
+  border-radius: 10px;
+  font-size: 13px;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.form-grid .certification-option input {
+  flex: 0 0 auto;
+  width: auto;
+  padding: 0;
+  accent-color: #08733c;
+}
+
+.form-grid .certification-option.is-selected {
+  border-color: #8cc540;
+  background: #f4faec;
+}
+
+.certification-option img,
+.certification-option-noimg {
+  flex: 0 0 auto;
+  width: 36px;
+  height: 36px;
+  border-radius: 6px;
+  object-fit: contain;
+  background: #f5f7f5;
+}
+
+.certification-option-noimg {
+  display: grid;
+  place-items: center;
+  color: #08733c;
+}
+
+.additional-product-images,
+.safety-certificate-editor {
   display: grid;
   gap: 10px;
 }

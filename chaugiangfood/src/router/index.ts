@@ -187,6 +187,12 @@ const routes: RouteRecordRaw[] = [
     component: () => import('../features/admin/views/AdminView.vue')
   },
   {
+    // Trang tạo / sửa bài viết: /admin/news/new hoặc /admin/news/{slug}
+    path: '/admin/news/:slug',
+    name: 'admin-news-editor',
+    component: () => import('../features/admin/views/AdminView.vue')
+  },
+  {
     path: '/admin/news-categories',
     name: 'admin-news-categories',
     component: () => import('../features/admin/views/AdminView.vue')
@@ -204,6 +210,36 @@ const routes: RouteRecordRaw[] = [
   {
     path: '/admin/contacts',
     name: 'admin-contacts',
+    component: () => import('../features/admin/views/AdminView.vue')
+  },
+  {
+    path: '/admin/certifications',
+    name: 'admin-certifications',
+    component: () => import('../features/admin/views/AdminView.vue')
+  },
+  {
+    path: '/admin/packaging-types',
+    name: 'admin-packaging-types',
+    component: () => import('../features/admin/views/AdminView.vue')
+  },
+  {
+    path: '/admin/production-models',
+    name: 'admin-production-models',
+    component: () => import('../features/admin/views/AdminView.vue')
+  },
+  {
+    path: '/admin/shelf-life-options',
+    name: 'admin-shelf-life-options',
+    component: () => import('../features/admin/views/AdminView.vue')
+  },
+  {
+    path: '/admin/news-content-types',
+    name: 'admin-news-content-types',
+    component: () => import('../features/admin/views/AdminView.vue')
+  },
+  {
+    path: '/admin/packaging-kinds',
+    name: 'admin-packaging-kinds',
     component: () => import('../features/admin/views/AdminView.vue')
   },
   {

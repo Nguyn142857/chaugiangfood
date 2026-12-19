@@ -221,7 +221,7 @@ const toolbar = [
   [{ script: 'sub' }, { script: 'super' }],
   [{ list: 'ordered' }, { list: 'bullet' }],
   [{ indent: '-1' }, { indent: '+1' }],
-  [{ direction: 'rtl' }, { align: [] }],
+  [{ align: [] }],
   ['blockquote', 'code-block'],
   ['link', 'image'],
   ['clean']

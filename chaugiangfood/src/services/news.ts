@@ -8,6 +8,11 @@ export function getNewsPage<T>(params: URLSearchParams, signal?: AbortSignal): P
   )
 }
 
+/** Danh mục tin đang bật kèm số bài đã xuất bản (articleCount). */
+export function getNewsCategories<T>(signal?: AbortSignal): Promise<T> {
+  return requestJson<T>('/api/news/categories', { signal }, () => 'Unable to load news categories.')
+}
+
 export function getNewsArticle<T>(slug: string, signal?: AbortSignal): Promise<T> {
   return requestJson<T>(
     `/api/news/${encodeURIComponent(slug)}`,

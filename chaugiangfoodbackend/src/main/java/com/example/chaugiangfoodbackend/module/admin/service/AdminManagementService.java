@@ -25,6 +25,7 @@ public class AdminManagementService {
     private final ContactRequestRepository contactRequestRepository;
     private final CategoryRepository categoryRepository;
     private final ProductCategoryMappingRepository productCategoryMappingRepository;
+    private final NewsContentTypeRepository newsContentTypeRepository;
     private final NewsCategoryRepository newsCategoryRepository;
 
     public AdminManagementService(ProductsRepository productsRepository, NewsRepository newsRepository,
@@ -33,7 +34,8 @@ public class AdminManagementService {
                                   ContactRequestRepository contactRequestRepository,
                                   CategoryRepository categoryRepository,
                                   NewsCategoryRepository newsCategoryRepository,
-                                  ProductCategoryMappingRepository productCategoryMappingRepository) {
+                                  ProductCategoryMappingRepository productCategoryMappingRepository,
+                                  NewsContentTypeRepository newsContentTypeRepository) {
         this.productsRepository = productsRepository;
         this.newsRepository = newsRepository;
         this.recruitmentRepository = recruitmentRepository;
@@ -42,6 +44,7 @@ public class AdminManagementService {
         this.categoryRepository = categoryRepository;
         this.newsCategoryRepository = newsCategoryRepository;
         this.productCategoryMappingRepository = productCategoryMappingRepository;
+        this.newsContentTypeRepository = newsContentTypeRepository;
     }
 
     @Transactional(readOnly = true)
@@ -116,6 +119,13 @@ public class AdminManagementService {
     @Transactional(readOnly = true)
     public Page<News> getNews(Pageable pageable) {
         return newsRepository.findByDeletedAtIsNullOrderByCreatedAtDesc(pageable);
+    }
+
+    /** Bài viết (mọi trạng thái, trừ đã xóa) theo slug, cho trang sửa bài /admin/news/{slug}. */
+    @Transactional(readOnly = true)
+    public News getNewsBySlug(String slug) {
+        return newsRepository.findFirstBySlugAndDeletedAtIsNull(slug)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Article not found"));
     }
 
     @Transactional
@@ -255,11 +265,20 @@ public class AdminManagementService {
                 && news.getStatus() != NewsStatus.PUBLISHED;
         news.setTitle(request.title());
         news.setTitleEn(request.titleEn());
+        news.setTitleZh(request.titleZh());
         news.setSlug(request.slug());
         news.setSummary(request.summary());
         news.setSummaryEn(request.summaryEn());
+        news.setSummaryZh(request.summaryZh());
         news.setContent(request.content());
         news.setContentEn(request.contentEn());
+        news.setContentZh(request.contentZh());
+        news.setSeoTitle(request.seoTitle());
+        news.setSeoTitleEn(request.seoTitleEn());
+        news.setSeoTitleZh(request.seoTitleZh());
+        news.setSeoDescription(request.seoDescription());
+        news.setSeoDescriptionEn(request.seoDescriptionEn());
+        news.setSeoDescriptionZh(request.seoDescriptionZh());
         news.setImageUrl(request.imageUrl());
         news.setVideoUrl(request.videoUrl());
         if (request.newsCategoryId() != null
@@ -267,6 +286,9 @@ public class AdminManagementService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "News category not found");
         }
         news.setNewsCategoryId(request.newsCategoryId());
+        if (!newsContentTypeRepository.existsByCode(request.eventType())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unknown content type: " + request.eventType());
+        }
         news.setEventType(request.eventType());
         news.setStatus(request.status());
         news.setFeatured(request.featured());
@@ -285,9 +307,11 @@ public class AdminManagementService {
     private void applyCategory(Category category, CategoryRequest request) {
         category.setName(request.name());
         category.setNameEn(request.nameEn());
+        category.setNameZh(request.nameZh());
         category.setSlug(request.slug());
         category.setDescription(request.description());
         category.setDescriptionEn(request.descriptionEn());
+        category.setDescriptionZh(request.descriptionZh());
         category.setImageUrl(request.imageUrl());
         category.setSortOrder(request.sortOrder());
         category.setActive(request.active());
@@ -303,9 +327,11 @@ public class AdminManagementService {
     private void applyNewsCategory(NewsCategory category, CategoryRequest request) {
         category.setName(request.name());
         category.setNameEn(request.nameEn());
+        category.setNameZh(request.nameZh());
         category.setSlug(request.slug());
         category.setDescription(request.description());
         category.setDescriptionEn(request.descriptionEn());
+        category.setDescriptionZh(request.descriptionZh());
         category.setSortOrder(request.sortOrder());
         category.setActive(request.active());
     }
@@ -318,14 +344,17 @@ public class AdminManagementService {
         recruitment.setPositionCode(request.positionCode());
         recruitment.setPositionName(request.positionName());
         recruitment.setPositionNameEn(request.positionNameEn());
+        recruitment.setPositionNameZh(request.positionNameZh());
         recruitment.setDepartment(request.department());
         recruitment.setLocation(request.location());
         recruitment.setEmploymentType(request.employmentType());
         recruitment.setQuantity(request.quantity());
         recruitment.setRequirements(request.requirements());
         recruitment.setRequirementsEn(request.requirementsEn());
+        recruitment.setRequirementsZh(request.requirementsZh());
         recruitment.setBenefits(request.benefits());
         recruitment.setBenefitsEn(request.benefitsEn());
+        recruitment.setBenefitsZh(request.benefitsZh());
         recruitment.setSalaryMin(request.salaryMin());
         recruitment.setSalaryMax(request.salaryMax());
         recruitment.setDeadline(request.deadline());

@@ -113,7 +113,7 @@ const packagingTips: DesignTip[] = [
         <div class="col-12 col-lg-6">
           <div class="cg-service-img-box">
             <img
-              :src="banner1"
+              :src="banner1" fetchpriority="high"
               alt="Beverage Packaging Design - Chau Giang Food"
               class="img-fluid w-100 h-100 object-fit-cover"
             />
@@ -153,7 +153,7 @@ const packagingTips: DesignTip[] = [
           <!-- Cột phải: Hình ảnh minh họa -->
           <div class="col-12 col-lg-5">
             <div class="cg-guideline-img-box h-100">
-              <img
+              <img loading="lazy" decoding="async"
                 :src="designGuidelineImage"
                 alt="Useful Tips for Great Beverage Packaging Design"
                 class="img-fluid w-100 h-100 object-fit-cover"

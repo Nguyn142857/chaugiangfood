@@ -780,8 +780,8 @@ onUnmounted(() => {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 176px;
-  height: 176px;
+  width: var(--qa-coconut-ring, 104px);
+  height: var(--qa-coconut-ring, 104px);
   border-radius: 50%;
   border: 2.5px solid rgba(140, 197, 64, 0.85);
   pointer-events: none;
@@ -802,7 +802,8 @@ onUnmounted(() => {
 .qa-coconut-img {
   position: relative;
   z-index: 1;
-  width: 158px;
+  width: 72px;
+  max-height: 112px;
   height: auto;
   object-fit: contain;
   display: block;
@@ -941,11 +942,19 @@ onUnmounted(() => {
   .qa-coconut-right {
     right: 16px;
     bottom: 16px;
+    --qa-coconut-ring: 72px;
   }
 
   .qa-coconut-img {
-    width: 54px;
-    max-height: 72px;
+    width: 44px;
+    max-height: 68px;
+  }
+}
+/* Người dùng bật "giảm chuyển động": dừng hiệu ứng lắc và vòng tròn chạy liên tục */
+@media (prefers-reduced-motion: reduce) {
+  .qa-coconut-right,
+  .qa-coconut-right::after {
+    animation: none;
   }
 }
 </style>

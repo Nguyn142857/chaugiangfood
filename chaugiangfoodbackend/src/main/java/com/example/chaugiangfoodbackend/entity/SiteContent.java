@@ -27,17 +27,26 @@ public class SiteContent {
     @Column(name = "title_en")
     private String titleEn;
 
+    @Column(name = "title_zh")
+    private String titleZh;
+
     @Column(columnDefinition = "TEXT")
     private String subtitle;
 
     @Column(name = "subtitle_en", columnDefinition = "TEXT")
     private String subtitleEn;
 
+    @Column(name = "subtitle_zh", columnDefinition = "TEXT")
+    private String subtitleZh;
+
     @Column(columnDefinition = "LONGTEXT")
     private String content;
 
     @Column(name = "content_en", columnDefinition = "LONGTEXT")
     private String contentEn;
+
+    @Column(name = "content_zh", columnDefinition = "LONGTEXT")
+    private String contentZh;
 
     @Column(name = "media_url", length = 500)
     private String mediaUrl;
@@ -47,6 +56,9 @@ public class SiteContent {
 
     @Column(name = "button_text_en", length = 100)
     private String buttonTextEn;
+
+    @Column(name = "button_text_zh", length = 100)
+    private String buttonTextZh;
 
     @Column(name = "button_url", length = 500)
     private String buttonUrl;
