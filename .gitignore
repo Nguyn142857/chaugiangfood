@@ -43,3 +43,7 @@ chaugiangfoodbackend/chaugiangfood-image-backup/
 # Dữ liệu production khi chạy docker-compose (MySQL, ảnh upload, CV, SSL) và bản sao lưu
 /data/
 /backups/
+
+# Bản xuất dữ liệu DB có dữ liệu thật (tài khoản, liên hệ khách hàng, hồ sơ ứng tuyển) — không commit
+/database/data.sql
+/database/data_*.sql
