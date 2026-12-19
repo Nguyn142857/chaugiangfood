@@ -30,9 +30,12 @@ export interface CertificationEditorForm {
 export interface PackagingTypeEditorForm {
   id: number
   code: string
+  /** Loại vỏ: chỉ để lọc chất liệu trong form, backend suy ra từ chất liệu */
   kind: string
+  material: string
   sizeMl: string
-  style: '' | 'slim' | 'standard' | 'sleek' | 'square'
+  /** Mã kiểu, rỗng = không có kiểu */
+  style: string
   containerFeet: '' | '20' | '40'
   sortOrder: string
   options: { unitsPerCarton: string, cartonsPerContainer: string }[]
@@ -71,6 +74,16 @@ export interface PackagingKindEditorForm {
   unit: string
   unitEn: string
   unitZh: string
+  sortOrder: string
+}
+
+export interface PackagingNodeEditorForm {
+  id: number
+  code: string
+  parentCode: string
+  name: string
+  nameEn: string
+  nameZh: string
   sortOrder: string
 }
 

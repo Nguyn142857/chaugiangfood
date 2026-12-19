@@ -4,7 +4,7 @@ import com.example.chaugiangfoodbackend.entity.PackagingKind;
 import com.example.chaugiangfoodbackend.module.packaging.dto.PackagingKindRequest;
 import com.example.chaugiangfoodbackend.module.packaging.dto.PackagingKindResponse;
 import com.example.chaugiangfoodbackend.repository.PackagingKindRepository;
-import com.example.chaugiangfoodbackend.repository.PackagingTypeRepository;
+import com.example.chaugiangfoodbackend.repository.PackagingMaterialRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -15,23 +15,23 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Loại vỏ (bảng packaging_kinds). Loại bao bì lưu mã trong packaging_types.kind,
- * nên mã không đổi được sau khi tạo và không xóa được loại vỏ đang có loại bao bì dùng.
+ * Loại vỏ (bảng packaging_kinds): Lon, Chai, ... Chất liệu thuộc một loại vỏ,
+ * nên mã không đổi được sau khi tạo và không xóa được loại vỏ đang có chất liệu.
  */
 @Service
 public class PackagingKindService {
     private final PackagingKindRepository repository;
-    private final PackagingTypeRepository packagingTypeRepository;
+    private final PackagingMaterialRepository materialRepository;
 
-    public PackagingKindService(PackagingKindRepository repository, PackagingTypeRepository packagingTypeRepository) {
+    public PackagingKindService(PackagingKindRepository repository, PackagingMaterialRepository materialRepository) {
         this.repository = repository;
-        this.packagingTypeRepository = packagingTypeRepository;
+        this.materialRepository = materialRepository;
     }
 
     @Transactional(readOnly = true)
     public List<PackagingKindResponse> list() {
         Map<String, Long> counts = new HashMap<>();
-        for (Object[] row : packagingTypeRepository.countGroupByKind()) {
+        for (Object[] row : materialRepository.countGroupByKind()) {
             counts.put((String) row[0], (Long) row[1]);
         }
         return repository.findAllByOrderBySortOrderAscIdAsc().stream()
@@ -56,16 +56,16 @@ public class PackagingKindService {
         PackagingKind kind = getById(id);
         apply(kind, request);
         PackagingKind saved = repository.save(kind);
-        return PackagingKindResponse.from(saved, packagingTypeRepository.countByKind(saved.getCode()));
+        return PackagingKindResponse.from(saved, materialRepository.countByKindCode(saved.getCode()));
     }
 
     @Transactional
     public void delete(Long id) {
         PackagingKind kind = getById(id);
-        long used = packagingTypeRepository.countByKind(kind.getCode());
+        long used = materialRepository.countByKindCode(kind.getCode());
         if (used > 0) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
-                    "Loại vỏ đang được " + used + " loại bao bì dùng, hãy đổi hoặc xóa các loại bao bì đó trước");
+                    "Loại vỏ đang có " + used + " chất liệu, hãy xóa các chất liệu đó trước");
         }
         repository.delete(kind);
     }

@@ -690,8 +690,48 @@ CREATE TABLE IF NOT EXISTS packaging_kinds (
 
 INSERT INTO packaging_kinds (code, name, name_en, name_zh, unit, unit_en, unit_zh, sort_order) VALUES
     ('can', 'Lon', 'can', '罐', 'lon', 'cans', '罐', 10),
-    ('pet', 'Chai PET', 'PET bottle', 'PET瓶', 'chai', 'bottles', '瓶', 20)
+    ('bottle', 'Chai', 'bottle', '瓶', 'chai', 'bottles', '瓶', 20)
 ON DUPLICATE KEY UPDATE code = code;
+
+-- Chất liệu (thuộc loại vỏ) và kiểu (thuộc chất liệu)
+CREATE TABLE IF NOT EXISTS packaging_materials (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    code VARCHAR(20) NOT NULL,
+    kind_code VARCHAR(20) NOT NULL COMMENT 'Ma loai vo (packaging_kinds.code)',
+    name VARCHAR(100) NOT NULL,
+    name_en VARCHAR(100) NULL,
+    name_zh VARCHAR(100) NULL,
+    sort_order INT NOT NULL DEFAULT 0,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    CONSTRAINT uq_packaging_materials_code UNIQUE (code)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS packaging_styles (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    code VARCHAR(20) NOT NULL,
+    material_code VARCHAR(20) NOT NULL COMMENT 'Ma chat lieu (packaging_materials.code)',
+    name VARCHAR(100) NOT NULL,
+    name_en VARCHAR(100) NULL,
+    name_zh VARCHAR(100) NULL,
+    sort_order INT NOT NULL DEFAULT 0,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    CONSTRAINT uq_packaging_styles_code UNIQUE (code)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+INSERT INTO packaging_materials (code, kind_code, name, name_en, name_zh, sort_order) VALUES
+    ('aluminium', 'can', 'nhôm', 'aluminium', '铝', 10),
+    ('pet', 'bottle', 'PET', 'PET', 'PET', 20)
+ON DUPLICATE KEY UPDATE code = code;
+
+INSERT INTO packaging_styles (code, material_code, name, name_en, name_zh, sort_order) VALUES
+    ('slim', 'aluminium', 'Slim', 'Slim', '细高罐', 10),
+    ('standard', 'aluminium', 'Standard', 'Standard', '标准罐', 20),
+    ('sleek', 'aluminium', 'Sleek', 'Sleek', '时尚罐', 30),
+    ('square', 'pet', 'Vuông', 'Square', '方瓶', 40)
+ON DUPLICATE KEY UPDATE code = code;
+
 
 -- ============================================================
 -- LOẠI LON / CHAI (quy cách đóng gói B2B + MOQ), quản lý trong admin
@@ -701,6 +741,7 @@ CREATE TABLE IF NOT EXISTS packaging_types (
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     code VARCHAR(30) NOT NULL,
     kind VARCHAR(20) NOT NULL COMMENT 'Ma loai vo (packaging_kinds.code)',
+    material VARCHAR(20) NOT NULL COMMENT 'Ma chat lieu (packaging_materials.code)',
     size_ml INT NOT NULL,
     style VARCHAR(20) NULL COMMENT 'slim | standard | sleek | square',
     container_feet INT NULL COMMENT '20 hoac 40; NULL khi chua co so lieu container',
@@ -724,20 +765,20 @@ CREATE TABLE IF NOT EXISTS packaging_type_options (
     CONSTRAINT chk_packaging_type_options_cartons CHECK (cartons_per_container IS NULL OR cartons_per_container > 0)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 ;
 
-INSERT INTO packaging_types (code, kind, size_ml, style, container_feet, sort_order) VALUES
-    ('CAN_250_SLIM',     'can', 250, 'slim',     20, 10),
-    ('CAN_330_STANDARD', 'can', 330, 'standard', 20, 20),
-    ('CAN_330_SLEEK',    'can', 330, 'sleek',    20, 30),
-    ('CAN_500_SLEEK',    'can', 500, 'sleek',    20, 40),
-    ('PET_250',          'pet', 250, NULL,       20, 50),
-    ('PET_450',          'pet', 450, NULL,       40, 60),
-    ('PET_500_SQUARE',   'pet', 500, 'square',   20, 70),
-    ('CAN_240',          'can', 240, NULL,     NULL, 80),
-    ('CAN_320',          'can', 320, NULL,     NULL, 90),
-    ('CAN_325',          'can', 325, NULL,     NULL, 100),
-    ('CAN_490',          'can', 490, NULL,     NULL, 110),
-    ('PET_490',          'pet', 490, NULL,     NULL, 120),
-    ('PET_500',          'pet', 500, NULL,     NULL, 130)
+INSERT INTO packaging_types (code, kind, material, size_ml, style, container_feet, sort_order) VALUES
+    ('CAN_250_SLIM',     'can', 'aluminium', 250, 'slim',     20, 10),
+    ('CAN_330_STANDARD', 'can', 'aluminium', 330, 'standard', 20, 20),
+    ('CAN_330_SLEEK',    'can', 'aluminium', 330, 'sleek',    20, 30),
+    ('CAN_500_SLEEK',    'can', 'aluminium', 500, 'sleek',    20, 40),
+    ('PET_250',          'bottle', 'pet', 250, NULL,       20, 50),
+    ('PET_450',          'bottle', 'pet', 450, NULL,       40, 60),
+    ('PET_500_SQUARE',   'bottle', 'pet', 500, 'square',   20, 70),
+    ('CAN_240',          'can', 'aluminium', 240, NULL,     NULL, 80),
+    ('CAN_320',          'can', 'aluminium', 320, NULL,     NULL, 90),
+    ('CAN_325',          'can', 'aluminium', 325, NULL,     NULL, 100),
+    ('CAN_490',          'can', 'aluminium', 490, NULL,     NULL, 110),
+    ('PET_490',          'bottle', 'pet', 490, NULL,     NULL, 120),
+    ('PET_500',          'bottle', 'pet', 500, NULL,     NULL, 130)
 ON DUPLICATE KEY UPDATE code = code;
 
 INSERT IGNORE INTO packaging_type_options (packaging_type_id, sort_order, units_per_carton, cartons_per_container)

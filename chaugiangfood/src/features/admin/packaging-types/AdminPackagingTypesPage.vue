@@ -41,12 +41,13 @@ function packingLines(item: AdminPackagingType) {
   <section class="section-content admin-list-page">
     <AdminPageToolbar v-model:search-query="searchQuery" refreshable @refresh="emit('refresh')">
       <button class="primary-button" type="button" @click="emit('add')">
-        + Thêm loại bao bì
+        + Thêm dung tích
       </button>
     </AdminPageToolbar>
 
     <p class="packaging-hint">
-      Sản phẩm chọn loại lon / chai ở đây để trang sản phẩm tự hiện quy cách đóng gói và MOQ.
+      Cấp 4 của bao bì: Loại vỏ &gt; Chất liệu &gt; Kiểu &gt; <strong>Dung tích</strong>, kèm quy cách đóng thùng.
+      Sản phẩm chọn ở đây để trang sản phẩm tự hiện quy cách đóng gói và MOQ.
       Loại chưa có số liệu container thì MOQ lấy theo ô admin nhập ở từng sản phẩm.
     </p>
 

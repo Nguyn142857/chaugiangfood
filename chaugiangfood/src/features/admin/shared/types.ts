@@ -5,6 +5,8 @@ export type Section =
   | 'certifications'
   | 'packaging-types'
   | 'packaging-kinds'
+  | 'packaging-materials'
+  | 'packaging-styles'
   | 'production-models'
   | 'shelf-life-options'
   | 'news'
@@ -190,10 +192,13 @@ export interface Report {
 export interface AdminPackagingType {
   id: number
   code: string
-  /** Mã loại vỏ (VD can, pet) */
+  /** Mã loại vỏ (VD can, bottle), suy ra từ chất liệu */
   kind: string
+  /** Mã chất liệu (VD aluminium, pet) */
+  material: string
   sizeMl: number
-  style?: 'slim' | 'standard' | 'sleek' | 'square' | null
+  /** Mã kiểu (VD sleek), null nếu không có kiểu */
+  style?: string | null
   containerFeet?: 20 | 40 | null
   sortOrder: number
   options: { unitsPerCarton: number, cartonsPerContainer?: number | null }[]
@@ -241,5 +246,19 @@ export interface AdminPackagingKind {
   unitEn?: string | null
   unitZh?: string | null
   sortOrder: number
+  materialCount: number
+}
+
+/** Chất liệu (parentCode = mã loại vỏ) hoặc kiểu bao bì (parentCode = mã chất liệu). */
+export interface AdminPackagingNode {
+  id: number
+  code: string
+  parentCode: string
+  name: string
+  nameEn?: string | null
+  nameZh?: string | null
+  sortOrder: number
+  /** Số kiểu của chất liệu (với kiểu luôn 0) */
+  childCount: number
   packagingTypeCount: number
 }
