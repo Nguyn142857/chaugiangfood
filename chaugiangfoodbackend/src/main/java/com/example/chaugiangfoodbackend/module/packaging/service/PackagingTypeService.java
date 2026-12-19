@@ -4,7 +4,10 @@ import com.example.chaugiangfoodbackend.entity.PackagingOption;
 import com.example.chaugiangfoodbackend.entity.PackagingType;
 import com.example.chaugiangfoodbackend.module.packaging.dto.PackagingTypeRequest;
 import com.example.chaugiangfoodbackend.module.packaging.dto.PackagingTypeResponse;
-import com.example.chaugiangfoodbackend.repository.PackagingKindRepository;
+import com.example.chaugiangfoodbackend.entity.PackagingMaterial;
+import com.example.chaugiangfoodbackend.entity.PackagingStyle;
+import com.example.chaugiangfoodbackend.repository.PackagingMaterialRepository;
+import com.example.chaugiangfoodbackend.repository.PackagingStyleRepository;
 import com.example.chaugiangfoodbackend.repository.PackagingTypeRepository;
 import com.example.chaugiangfoodbackend.repository.ProductsRepository;
 import org.springframework.http.HttpStatus;
@@ -24,14 +27,17 @@ import java.util.Map;
 public class PackagingTypeService {
     private final PackagingTypeRepository packagingTypeRepository;
     private final ProductsRepository productsRepository;
-    private final PackagingKindRepository packagingKindRepository;
+    private final PackagingMaterialRepository materialRepository;
+    private final PackagingStyleRepository styleRepository;
 
     public PackagingTypeService(PackagingTypeRepository packagingTypeRepository,
                                 ProductsRepository productsRepository,
-                                PackagingKindRepository packagingKindRepository) {
+                                PackagingMaterialRepository materialRepository,
+                                PackagingStyleRepository styleRepository) {
         this.packagingTypeRepository = packagingTypeRepository;
         this.productsRepository = productsRepository;
-        this.packagingKindRepository = packagingKindRepository;
+        this.materialRepository = materialRepository;
+        this.styleRepository = styleRepository;
     }
 
     @Transactional(readOnly = true)
@@ -96,12 +102,27 @@ public class PackagingTypeService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "Container type is required when cartons per container is set");
         }
-        if (!packagingKindRepository.existsByCode(request.kind())) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unknown packaging kind: " + request.kind());
+        PackagingMaterial material = materialRepository.findByCode(request.material())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                        "Unknown packaging material: " + request.material()));
+        String styleCode = request.style() == null || request.style().isBlank() ? null : request.style();
+        if (styleCode != null) {
+            PackagingStyle style = styleRepository.findByCode(styleCode)
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                            "Unknown packaging style: " + styleCode));
+            if (!style.getMaterialCode().equals(material.getCode())) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                        "Kiểu bao bì không thuộc chất liệu đã chọn");
+            }
         }
-        type.setKind(request.kind());
+        if (packagingTypeRepository.existsCombination(material.getCode(), styleCode, request.sizeMl(), type.getId())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Đã có loại bao bì cùng chất liệu, kiểu và dung tích");
+        }
+        type.setMaterial(material.getCode());
+        type.setKind(material.getKindCode());
         type.setSizeMl(request.sizeMl());
-        type.setStyle(request.style() == null || request.style().isBlank() ? null : request.style());
+        type.setStyle(styleCode);
         type.setContainerFeet(feet);
         type.setSortOrder(request.sortOrder() == null ? 0 : request.sortOrder());
         type.getOptions().clear();

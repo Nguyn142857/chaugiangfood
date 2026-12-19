@@ -12,11 +12,11 @@ public record PackagingKindResponse(
         String unitEn,
         String unitZh,
         Integer sortOrder,
-        long packagingTypeCount
+        long materialCount
 ) {
-    public static PackagingKindResponse from(PackagingKind kind, long packagingTypeCount) {
+    public static PackagingKindResponse from(PackagingKind kind, long materialCount) {
         return new PackagingKindResponse(kind.getId(), kind.getCode(), kind.getName(), kind.getNameEn(),
                 kind.getNameZh(), kind.getUnit(), kind.getUnitEn(), kind.getUnitZh(), kind.getSortOrder(),
-                packagingTypeCount);
+                materialCount);
     }
 }

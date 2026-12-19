@@ -243,6 +243,16 @@ const routes: RouteRecordRaw[] = [
     component: () => import('../features/admin/views/AdminView.vue')
   },
   {
+    path: '/admin/packaging-materials',
+    name: 'admin-packaging-materials',
+    component: () => import('../features/admin/views/AdminView.vue')
+  },
+  {
+    path: '/admin/packaging-styles',
+    name: 'admin-packaging-styles',
+    component: () => import('../features/admin/views/AdminView.vue')
+  },
+  {
     path: '/admin/catelogyproduct',
     name: 'admin-catelogy-product',
     component: () => import('../features/admin/views/AdminView.vue')

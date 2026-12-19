@@ -7,9 +7,12 @@ import { localizedText } from '../../utils/localizedContent'
  * lấy từ GET /api/packaging-types; sản phẩm lưu mã loại bao bì (VD CAN_330_SLEEK).
  * MOQ: 1 container / SKU, cho phép ghép vị — chỉ hiện khi loại bao bì đã có loại container.
  */
-/** Mã loại vỏ (VD can, pet), danh sách quản lý trong admin (mục "Loại vỏ") */
+/**
+ * Bao bì 4 cấp: Loại vỏ (Lon, Chai) > Chất liệu (nhôm, PET) > Kiểu (Slim, Sleek, Vuông ...) > Dung tích.
+ * Ba cấp đầu là mã, danh sách quản lý trong admin; cấp cuối là loại bao bì (kèm quy cách đóng thùng).
+ */
 export type PackagingKind = string
-export type PackagingStyle = 'slim' | 'standard' | 'sleek' | 'square'
+export type PackagingStyle = string
 
 export interface PackagingOption {
   unitsPerCarton: number
@@ -20,7 +23,10 @@ export interface PackagingOption {
 export interface PackagingType {
   id: number
   code: string
+  /** Loại vỏ, suy ra từ chất liệu */
   kind: PackagingKind
+  /** Mã chất liệu (VD aluminium, pet) */
+  material: string
   sizeMl: number
   style?: PackagingStyle | null
   /** Loại container: 20' hoặc 40'; null khi chưa có số liệu */
@@ -43,21 +49,38 @@ export interface PackagingKindItem {
   sortOrder: number
 }
 
+/** Chất liệu (thuộc loại vỏ) hoặc kiểu (thuộc chất liệu); parentCode là mã mục cha. */
+export interface PackagingNodeItem {
+  id: number
+  code: string
+  parentCode: string
+  name: string
+  nameEn?: string | null
+  nameZh?: string | null
+  sortOrder: number
+}
+
 /** Danh sách dùng chung cho cả website và admin; tải một lần, admin gọi lại với force sau khi sửa. */
 export const packagingTypes = ref<PackagingType[]>([])
 export const packagingKinds = ref<PackagingKindItem[]>([])
+export const packagingMaterials = ref<PackagingNodeItem[]>([])
+export const packagingStyles = ref<PackagingNodeItem[]>([])
 let loadingPromise: Promise<PackagingType[]> | null = null
 
-/** Tải loại bao bì kèm loại vỏ (cần cả hai để ghép tên và đơn vị). */
+/** Tải loại bao bì kèm loại vỏ, chất liệu và kiểu (cần đủ để ghép tên, đơn vị và chọn theo cấp). */
 export function loadPackagingTypes(force = false): Promise<PackagingType[]> {
   if (!force && loadingPromise) return loadingPromise
   loadingPromise = Promise.all([
     requestJson<PackagingType[]>('/api/packaging-types'),
-    requestJson<PackagingKindItem[]>('/api/packaging-kinds')
+    requestJson<PackagingKindItem[]>('/api/packaging-kinds'),
+    requestJson<PackagingNodeItem[]>('/api/packaging-materials'),
+    requestJson<PackagingNodeItem[]>('/api/packaging-styles')
   ])
-    .then(([items, kinds]) => {
+    .then(([items, kinds, materials, styles]) => {
       packagingTypes.value = items
       packagingKinds.value = kinds
+      packagingMaterials.value = materials
+      packagingStyles.value = styles
       return items
     })
     .catch((error) => {
@@ -73,6 +96,23 @@ export function findPackagingType(code?: string | null): PackagingType | undefin
 
 function findKind(code: string) {
   return packagingKinds.value.find((item) => item.code === code)
+}
+
+function findNode(list: PackagingNodeItem[], code?: string | null) {
+  return code ? list.find((item) => item.code === code) : undefined
+}
+
+function nodeName(node: PackagingNodeItem | undefined, code: string, locale: string) {
+  return node ? localizedText(locale, { vi: node.name, en: node.nameEn, zh: node.nameZh }) : code
+}
+
+/** Tên chất liệu / kiểu theo ngôn ngữ; chưa tải được danh sách thì dùng mã. */
+export function packagingMaterialName(code: string, locale: string) {
+  return nodeName(findNode(packagingMaterials.value, code), code, locale)
+}
+
+export function packagingStyleName(code: string, locale: string) {
+  return nodeName(findNode(packagingStyles.value, code), code, locale)
 }
 
 /** Tên loại vỏ theo ngôn ngữ; chưa tải được danh sách thì dùng mã. */
@@ -92,14 +132,12 @@ export function hasContainerSpec(type?: PackagingType): type is PackagingType & 
   return !!type?.containerFeet
 }
 
-const ADMIN_STYLE_LABELS: Record<PackagingStyle, string> = {
-  slim: 'Slim', standard: 'Standard', sleek: 'Sleek', square: 'Vuông'
-}
-
-/** Tên ngắn tiếng Việt cho admin, VD "Lon 330ml (Sleek)". */
-export function packagingAdminName(type: Pick<PackagingType, 'kind' | 'sizeMl' | 'style'>) {
+/** Tên ngắn tiếng Việt cho admin, VD "Lon nhôm 330ml (Sleek)". */
+export function packagingAdminName(type: Pick<PackagingType, 'kind' | 'material' | 'sizeMl' | 'style'>) {
   const kind = findKind(type.kind)?.name || type.kind
-  return `${kind} ${type.sizeMl}ml${type.style ? ` (${ADMIN_STYLE_LABELS[type.style]})` : ''}`
+  const material = packagingMaterialName(type.material, 'vi')
+  const style = type.style ? ` (${packagingStyleName(type.style, 'vi')})` : ''
+  return `${kind} ${material} ${type.sizeMl}ml${style}`
 }
 
 /** Mô tả đầy đủ cho admin, VD "Lon 330ml (Sleek) — 24 lon/thùng, 12 lon/thùng — container 20'". */
@@ -114,10 +152,14 @@ export function packagingAdminLabel(type: PackagingType) {
 
 type Translate = (key: string, params?: Record<string, unknown>) => string
 
-/** Tên loại bao bì theo ngôn ngữ, VD "Lon 330ml (Sleek)" / "330ml can (Sleek)". */
+/** Tên loại bao bì theo ngôn ngữ, VD "Lon nhôm 330ml (Sleek)" / "330ml aluminium can (Sleek)". */
 export function packagingTypeLabel(type: PackagingType, t: Translate, locale: string) {
-  const base = t('products.packagingName', { name: packagingKindName(type.kind, locale), size: type.sizeMl })
-  return type.style ? `${base} (${t(`products.packagingStyle.${type.style}`)})` : base
+  const base = t('products.packagingName', {
+    kind: packagingKindName(type.kind, locale),
+    material: packagingMaterialName(type.material, locale),
+    size: type.sizeMl
+  })
+  return type.style ? `${base} (${packagingStyleName(type.style, locale)})` : base
 }
 
 /** Các dòng quy cách đóng gói, VD "24 lon/thùng, 2.220 thùng / container 20'". */

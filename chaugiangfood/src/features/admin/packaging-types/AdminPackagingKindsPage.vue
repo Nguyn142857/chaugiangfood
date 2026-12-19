@@ -35,8 +35,8 @@ const filteredItems = computed(() => {
     </AdminPageToolbar>
 
     <p class="spec-hint">
-      Loại vỏ dùng cho ô "Loại vỏ" ở mục Loại bao bì. Tên ghép thành tên bao bì (VD "Lon" → "Lon 330ml"),
-      đơn vị dùng trong quy cách đóng thùng (VD "lon" → "24 lon/thùng"), theo ngôn ngữ đang xem.
+      Cấp 1 của bao bì: <strong>Loại vỏ</strong> &gt; Chất liệu &gt; Kiểu &gt; Dung tích. Tên ghép thành tên bao bì
+      (VD "Lon" + "nhôm" → "Lon nhôm 330ml"), đơn vị dùng trong quy cách đóng thùng (VD "24 lon/thùng").
     </p>
 
     <div v-if="loading" class="loading-state">Đang tải dữ liệu...</div>
@@ -47,7 +47,7 @@ const filteredItems = computed(() => {
             <th>Tên (VI)</th>
             <th>Tên EN / ZH</th>
             <th>Đơn vị (VI / EN / ZH)</th>
-            <th>Loại bao bì dùng</th>
+            <th>Chất liệu</th>
             <th></th>
           </tr>
         </thead>
@@ -61,11 +61,11 @@ const filteredItems = computed(() => {
             </td>
             <td>{{ item.nameEn || '—' }} / {{ item.nameZh || '—' }}</td>
             <td>{{ item.unit }} / {{ item.unitEn || '—' }} / {{ item.unitZh || '—' }}</td>
-            <td>{{ item.packagingTypeCount }}</td>
+            <td>{{ item.materialCount }}</td>
             <td class="actions">
               <button type="button" @click="emit('edit', item)">Sửa</button>
-              <button type="button" class="danger-text" :disabled="item.packagingTypeCount > 0"
-                :title="item.packagingTypeCount > 0 ? 'Đang có loại bao bì dùng loại vỏ này' : undefined"
+              <button type="button" class="danger-text" :disabled="item.materialCount > 0"
+                :title="item.materialCount > 0 ? 'Loại vỏ đang có chất liệu' : undefined"
                 @click="emit('delete', item)">Xóa</button>
             </td>
           </tr>

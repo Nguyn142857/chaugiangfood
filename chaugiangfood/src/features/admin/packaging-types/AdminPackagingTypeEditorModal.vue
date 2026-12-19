@@ -1,7 +1,9 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import type { PackagingTypeEditorForm } from '../shared/form-types'
-import { packagingAdminName, packagingKinds, packagingKindUnit } from '../../products/packagingTypes'
+import {
+  packagingAdminName, packagingKinds, packagingKindUnit, packagingMaterials, packagingStyles
+} from '../../products/packagingTypes'
 
 const form = defineModel<PackagingTypeEditorForm>('form', { required: true })
 const emit = defineEmits<{
@@ -12,9 +14,33 @@ const emit = defineEmits<{
 const unit = computed(() => form.value.kind ? packagingKindUnit(form.value.kind, 'vi') : 'đơn vị')
 const previewName = computed(() => packagingAdminName({
   kind: form.value.kind,
+  material: form.value.material,
   sizeMl: Number(form.value.sizeMl) || 0,
   style: form.value.style || null
 }))
+
+// Chọn theo cấp: Loại vỏ > Chất liệu > Kiểu; đổi cấp trên thì bỏ lựa chọn cấp dưới không còn hợp lệ
+const materialOptions = computed(() => packagingMaterials.value.filter((item) => item.parentCode === form.value.kind))
+const styleOptions = computed(() => packagingStyles.value.filter((item) => item.parentCode === form.value.material))
+watch(() => form.value.kind, () => {
+  if (!materialOptions.value.some((item) => item.code === form.value.material)) {
+    form.value.material = materialOptions.value.length === 1 ? materialOptions.value[0].code : ''
+  }
+})
+watch(() => form.value.material, () => {
+  if (form.value.style && !styleOptions.value.some((item) => item.code === form.value.style)) form.value.style = ''
+})
+
+/** Mã gợi ý khi tạo mới, VD CAN_330_SLEEK / PET_500_SQUARE; người dùng sửa tay thì thôi gợi ý. */
+const codeEdited = ref(false)
+const suggestedCode = computed(() => {
+  if (!form.value.material || !form.value.sizeMl) return ''
+  const prefix = form.value.kind === 'can' ? 'CAN' : form.value.material.toUpperCase()
+  return [prefix, form.value.sizeMl, form.value.style.toUpperCase()].filter(Boolean).join('_')
+})
+watch(suggestedCode, (code) => {
+  if (!form.value.id && !codeEdited.value && code) form.value.code = code
+})
 /** Đã nhập số thùng / container ở dòng nào thì bắt buộc chọn loại container. */
 const containerRequired = computed(() => form.value.options.some((option) => option.cartonsPerContainer.trim()))
 
@@ -46,8 +72,8 @@ function normalizeCode() {
         <label>
           Mã
           <input v-model="form.code" required maxlength="30" pattern="[A-Z0-9_]{2,30}" :disabled="form.id > 0"
-            placeholder="VD: CAN_330_SLEEK" @blur="normalizeCode">
-          <small>{{ form.id ? 'Mã không đổi được vì sản phẩm lưu theo mã.' : 'Chữ in hoa, số và dấu gạch dưới.' }}</small>
+            placeholder="VD: CAN_330_SLEEK" @input="codeEdited = true" @blur="normalizeCode">
+          <small>{{ form.id ? 'Mã không đổi được vì sản phẩm lưu theo mã.' : 'Tự gợi ý theo lựa chọn bên dưới; sửa được.' }}</small>
         </label>
         <label>
           Loại vỏ
@@ -57,17 +83,23 @@ function normalizeCode() {
           </select>
           <small>Thêm / sửa ở mục "Loại vỏ".</small>
         </label>
-        <label>Dung tích (ml)<input v-model="form.sizeMl" type="number" min="1" max="10000" required></label>
+        <label>
+          Chất liệu
+          <select v-model="form.material" required :disabled="!form.kind">
+            <option value="" disabled>{{ form.kind ? 'Chọn chất liệu' : 'Chọn loại vỏ trước' }}</option>
+            <option v-for="material in materialOptions" :key="material.id" :value="material.code">{{ material.name }}</option>
+          </select>
+          <small>Thêm / sửa ở mục "Chất liệu".</small>
+        </label>
         <label>
           Kiểu
-          <select v-model="form.style">
-            <option value="">Không ghi kiểu</option>
-            <option value="slim">Slim</option>
-            <option value="standard">Standard</option>
-            <option value="sleek">Sleek</option>
-            <option value="square">Vuông</option>
+          <select v-model="form.style" :disabled="!form.material">
+            <option value="">Không có kiểu</option>
+            <option v-for="style in styleOptions" :key="style.id" :value="style.code">{{ style.name }}</option>
           </select>
+          <small>Thêm / sửa ở mục "Kiểu bao bì".</small>
         </label>
+        <label>Dung tích (ml)<input v-model="form.sizeMl" type="number" min="1" max="10000" required></label>
         <label>
           Loại container
           <select v-model="form.containerFeet" :required="containerRequired">

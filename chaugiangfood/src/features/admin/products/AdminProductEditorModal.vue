@@ -4,8 +4,11 @@ import type {
   AdminCertification, AdminProductionModel, AdminShelfLifeOption, ProductCategoryOption
 } from '../shared/types'
 import { useProductEditorForm } from './useProductEditorForm'
-import { computed } from 'vue'
-import { findPackagingType, hasContainerSpec, packagingAdminLabel, packagingTypes } from '../../products/packagingTypes'
+import { computed, ref, watch } from 'vue'
+import {
+  findPackagingType, hasContainerSpec, packagingAdminLabel, packagingKinds, packagingMaterials, packagingStyles,
+  packagingTypes
+} from '../../products/packagingTypes'
 
 const props = defineProps<{
   categoryOptions: ProductCategoryOption[]
@@ -53,11 +56,72 @@ function toggleCertification(id: number, checked: boolean) {
   if (!checked) form.value.certificationIds = ids.filter((item) => item !== id)
 }
 
-/** Tên loại bao bì trong ô chọn, VD "Lon 330ml (Sleek) — 24 lon/thùng, 12 lon/thùng — 20'". */
-const packagingOptions = computed(() => packagingTypes.value.map((type) => ({
-  value: type.code,
-  label: packagingAdminLabel(type)
-})))
+/**
+ * Chọn bao bì theo 4 cấp: Loại vỏ > Chất liệu > Kiểu > Dung tích; cấp cuối là loại bao bì (mã lưu vào sản phẩm).
+ * NO_STYLE: loại bao bì không có kiểu.
+ */
+const NO_STYLE = '__none'
+const pickedKind = ref('')
+const pickedMaterial = ref('')
+const pickedStyle = ref('')
+
+/** Đồng bộ các ô chọn theo loại bao bì đang lưu (mở form sửa, hoặc đổi sản phẩm). */
+watch([() => form.value.packagingType, packagingTypes], () => {
+  const type = findPackagingType(form.value.packagingType)
+  if (!type) return
+  pickedKind.value = type.kind
+  pickedMaterial.value = type.material
+  pickedStyle.value = type.style || NO_STYLE
+}, { immediate: true })
+
+const materialOptions = computed(() => packagingMaterials.value.filter((item) => item.parentCode === pickedKind.value))
+const typesOfMaterial = computed(() => packagingTypes.value.filter((type) => type.material === pickedMaterial.value))
+/** Chỉ hiện kiểu đang có loại bao bì; "Không có kiểu" khi có loại bao bì không ghi kiểu. */
+const styleOptions = computed(() => {
+  const used = new Set(typesOfMaterial.value.map((type) => type.style || NO_STYLE))
+  const options = packagingStyles.value
+    .filter((style) => style.parentCode === pickedMaterial.value && used.has(style.code))
+    .map((style) => ({ value: style.code, label: style.name }))
+  return used.has(NO_STYLE) ? [{ value: NO_STYLE, label: 'Không có kiểu' }, ...options] : options
+})
+const sizeOptions = computed(() => typesOfMaterial.value
+  .filter((type) => (type.style || NO_STYLE) === pickedStyle.value)
+  .sort((left, right) => left.sizeMl - right.sizeMl)
+  .map((type) => {
+    // Chỉ hiện dung tích + quy cách, VD "330ml — 24 lon/thùng — container 20'" (vỏ / chất liệu / kiểu đã chọn ở trên)
+    const details = packagingAdminLabel(type).split(' — ').slice(1)
+    return { value: type.code, label: [`${type.sizeMl}ml`, ...details].join(' — ') }
+  }))
+
+function pickKind(value: string) {
+  pickedKind.value = value
+  const materials = materialOptions.value
+  pickedMaterial.value = materials.length === 1 ? materials[0].code : ''
+  pickStyleDefault()
+}
+
+function pickMaterial(value: string) {
+  pickedMaterial.value = value
+  pickStyleDefault()
+}
+
+/** Chỉ có một lựa chọn kiểu thì chọn sẵn; đổi cấp trên thì bỏ dung tích đã chọn. */
+function pickStyleDefault() {
+  pickedStyle.value = styleOptions.value.length === 1 ? styleOptions.value[0].value : ''
+  form.value.packagingType = ''
+}
+
+function pickStyle(value: string) {
+  pickedStyle.value = value
+  form.value.packagingType = sizeOptions.value.length === 1 ? sizeOptions.value[0].value : ''
+}
+
+function clearPackaging() {
+  pickedKind.value = ''
+  pickedMaterial.value = ''
+  pickedStyle.value = ''
+  form.value.packagingType = ''
+}
 
 /** Loại chưa có số liệu container thì vẫn cho nhập tay quy cách đóng gói và MOQ. */
 const needsManualPacking = computed(() => !hasContainerSpec(findPackagingType(form.value.packagingType)))
@@ -155,14 +219,50 @@ const needsManualPacking = computed(() => !hasContainerSpec(findPackagingType(fo
         <label class="full-field">Mô tả chi tiết<textarea v-model="form.description" rows="4"></textarea></label>
         <label class="full-field">Mô tả chi tiết tiếng Anh<textarea v-model="form.descriptionEn" rows="4"></textarea></label>
         <label class="full-field">Mô tả chi tiết tiếng Trung<textarea v-model="form.descriptionZh" rows="4"></textarea></label>
-        <label class="full-field">
-          Loại lon / chai (quy cách đóng gói + MOQ)
-          <select v-model="form.packagingType">
-            <option value="">Chưa chọn — dùng quy cách và MOQ tự nhập bên dưới</option>
-            <option v-for="option in packagingOptions" :key="option.value" :value="option.value">{{ option.label }}</option>
-          </select>
-          <small>Chọn loại thì trang sản phẩm tự hiện số lon/chai mỗi thùng, số thùng mỗi container và MOQ "1 x 20' FCL / SKU, cho phép ghép vị". Loại ghi "chưa có số liệu container" vẫn cần nhập quy cách và MOQ bên dưới. Thêm / sửa loại bao bì ở mục "Loại bao bì".</small>
-        </label>
+        <fieldset class="full-field packaging-picker">
+          <legend>Bao bì (quy cách đóng gói + MOQ)</legend>
+          <div class="packaging-grid">
+          <label>
+            Loại vỏ
+            <select :value="pickedKind" @change="pickKind(($event.target as HTMLSelectElement).value)">
+              <option value="">Chưa chọn</option>
+              <option v-for="kind in packagingKinds" :key="kind.id" :value="kind.code">{{ kind.name }}</option>
+            </select>
+          </label>
+          <label>
+            Chất liệu
+            <select :value="pickedMaterial" :disabled="!pickedKind"
+              @change="pickMaterial(($event.target as HTMLSelectElement).value)">
+              <option value="" disabled>Chọn chất liệu</option>
+              <option v-for="material in materialOptions" :key="material.id" :value="material.code">{{ material.name }}</option>
+            </select>
+          </label>
+          <label>
+            Kiểu
+            <select :value="pickedStyle" :disabled="!pickedMaterial"
+              @change="pickStyle(($event.target as HTMLSelectElement).value)">
+              <option value="" disabled>Chọn kiểu</option>
+              <option v-for="style in styleOptions" :key="style.value" :value="style.value">{{ style.label }}</option>
+            </select>
+          </label>
+          <label>
+            Dung tích
+            <select v-model="form.packagingType" :disabled="!pickedStyle">
+              <option value="" disabled>Chọn dung tích</option>
+              <option v-for="size in sizeOptions" :key="size.value" :value="size.value">{{ size.label }}</option>
+            </select>
+          </label>
+          <small>
+            <template v-if="form.packagingType">
+              Đã chọn: <strong>{{ packagingAdminLabel(findPackagingType(form.packagingType)!) }}</strong>
+              · <button type="button" class="link-button" @click="clearPackaging">Bỏ chọn</button>
+            </template>
+            <template v-else>Chưa chọn — dùng quy cách và MOQ tự nhập bên dưới.</template>
+            Có loại container thì trang sản phẩm tự hiện quy cách và MOQ "1 x 20' FCL / SKU". Thêm / sửa ở các mục
+            Loại vỏ, Chất liệu, Kiểu bao bì, Dung tích &amp; quy cách.
+          </small>
+          </div>
+        </fieldset>
         <template v-if="needsManualPacking">
           <label>Quy cách đóng gói<input v-model="form.packingSpecification"></label>
           <label>Quy cách đóng gói tiếng Anh<input v-model="form.packingSpecificationEn"></label>
@@ -381,6 +481,47 @@ const needsManualPacking = computed(() => !hasContainerSpec(findPackagingType(fo
 @media (max-width: 520px) {
   .category-editor-row {
     grid-template-columns: 1fr;
+  }
+}
+.packaging-picker {
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid #dfe8e2;
+  border-radius: 10px;
+}
+
+.packaging-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.packaging-picker legend {
+  padding: 0 6px;
+  color: #43574b;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.packaging-picker small {
+  grid-column: 1 / -1;
+  color: #66776c;
+  font-weight: 400;
+}
+
+.packaging-picker .link-button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #ac5148;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+@media (max-width: 700px) {
+  .packaging-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 </style>

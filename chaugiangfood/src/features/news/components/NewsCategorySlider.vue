@@ -335,8 +335,9 @@ watch(() => props.activeKey, async () => {
 @media (prefers-reduced-motion: reduce) {
   .cat-slider-track,
   .cat-slider-tab,
-  .cat-slider-count {
-    transition: none;
+  .cat-slider-count,
+  .cat-slider-arrow {
+    transition: none; 
   }
 }
 </style>

@@ -34,7 +34,8 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/auth/login", "/swagger-ui/**", "/v3/api-docs/**", "/error").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/products/**", "/api/categories/**",
-                                "/api/news/**", "/api/services/**", "/api/recruitments/**", "/api/packaging-types", "/api/packaging-kinds", "/api/production-models", "/api/news-content-types",
+                                "/api/news/**", "/api/services/**", "/api/recruitments/**", "/api/packaging-types", "/api/packaging-kinds",
+                                "/api/packaging-materials", "/api/packaging-styles", "/api/production-models", "/api/news-content-types",
                                 "/api/sitemap.xml").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/translations", "/api/contacts",
                                 "/api/recruitments/*/applications").permitAll()

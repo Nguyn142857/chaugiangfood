@@ -11,6 +11,8 @@ import AdminCertificationsPage from '../certifications/AdminCertificationsPage.v
 import AdminContactDetailModal from '../contacts/AdminContactDetailModal.vue'
 import AdminPackagingKindEditorModal from '../packaging-types/AdminPackagingKindEditorModal.vue'
 import AdminPackagingKindsPage from '../packaging-types/AdminPackagingKindsPage.vue'
+import AdminPackagingNodeEditorModal from '../packaging-types/AdminPackagingNodeEditorModal.vue'
+import AdminPackagingNodesPage from '../packaging-types/AdminPackagingNodesPage.vue'
 import AdminPackagingTypeEditorModal from '../packaging-types/AdminPackagingTypeEditorModal.vue'
 import AdminPackagingTypesPage from '../packaging-types/AdminPackagingTypesPage.vue'
 import AdminContactsPage from '../contacts/AdminContactsPage.vue'
@@ -35,6 +37,7 @@ import type {
   AdminCertification,
   AdminNewsContentType,
   AdminPackagingKind,
+  AdminPackagingNode,
   AdminPackagingType,
   AdminProductionModel,
   AdminShelfLifeOption,
@@ -59,6 +62,7 @@ import type {
   ContactReviewForm,
   NewsContentTypeEditorForm,
   PackagingKindEditorForm,
+  PackagingNodeEditorForm,
   PackagingTypeEditorForm,
   ProductEditorForm,
   ProductionModelEditorForm,
@@ -79,13 +83,16 @@ import { createAdminContactsApi } from '../../../services/admin/contacts'
 import { createAdminReportsApi } from '../../../services/admin/reports'
 import { createAdminUploadsApi } from '../../../services/admin/uploads'
 import { createAdminCertificationsApi } from '../../../services/admin/certifications'
-import { createAdminPackagingKindsApi, createAdminPackagingTypesApi } from '../../../services/admin/packagingTypes'
+import {
+  createAdminPackagingKindsApi, createAdminPackagingMaterialsApi, createAdminPackagingStylesApi,
+  createAdminPackagingTypesApi
+} from '../../../services/admin/packagingTypes'
 import {
   createAdminNewsContentTypesApi, createAdminProductionModelsApi, createAdminShelfLifeOptionsApi
 } from '../../../services/admin/productSpecOptions'
 import { loadNewsContentTypes, newsContentTypes } from '../../news/newsContentTypes'
 import { loadProductionModels } from '../../products/productionModels'
-import { loadPackagingTypes, packagingKinds } from '../../products/packagingTypes'
+import { loadPackagingTypes, packagingKinds, packagingMaterials } from '../../products/packagingTypes'
 
 interface PageResult<T> {
   content: T[]
@@ -138,6 +145,8 @@ const newsCategories = ref<AdminCategory[]>([])
 const certifications = ref<AdminCertification[]>([])
 const packagingTypeItems = ref<AdminPackagingType[]>([])
 const packagingKindItems = ref<AdminPackagingKind[]>([])
+const packagingMaterialItems = ref<AdminPackagingNode[]>([])
+const packagingStyleItems = ref<AdminPackagingNode[]>([])
 const productionModelItems = ref<AdminProductionModel[]>([])
 const shelfLifeItems = ref<AdminShelfLifeOption[]>([])
 const newsContentTypeItems = ref<AdminNewsContentType[]>([])
@@ -150,8 +159,10 @@ const sectionLabels: Record<Section, string> = {
   products: 'Sản phẩm',
   'product-categories': 'Danh mục sản phẩm',
   certifications: 'Chứng nhận',
-  'packaging-types': 'Loại bao bì',
+  'packaging-types': 'Dung tích & quy cách',
   'packaging-kinds': 'Loại vỏ',
+  'packaging-materials': 'Chất liệu',
+  'packaging-styles': 'Kiểu bao bì',
   'production-models': 'Nguyên liệu',
   'shelf-life-options': 'Hạn sử dụng',
   news: 'Bài viết',
@@ -168,6 +179,8 @@ const sectionIcons: Record<Section, string> = {
   certifications: '✓',
   'packaging-types': '▣',
   'packaging-kinds': '◍',
+  'packaging-materials': '◐',
+  'packaging-styles': '◇',
   'production-models': '⚙',
   'shelf-life-options': '◷',
   news: '▤',
@@ -182,8 +195,10 @@ const sectionDescriptions: Record<Section, string> = {
   products: 'Quản lý danh mục và thông tin sản phẩm',
   'product-categories': 'Tổ chức các nhóm sản phẩm',
   certifications: 'Thư viện chứng nhận dùng chung cho sản phẩm',
-  'packaging-types': 'Loại lon / chai: quy cách đóng thùng, container và MOQ',
-  'packaging-kinds': 'Các loại vỏ (Lon, Chai PET ...): tên và đơn vị đếm theo ngôn ngữ',
+  'packaging-types': 'Cấp 4 của bao bì: dung tích theo vỏ / chất liệu / kiểu, kèm quy cách đóng thùng, container và MOQ',
+  'packaging-kinds': 'Cấp 1 của bao bì: loại vỏ (Lon, Chai ...), tên và đơn vị đếm theo ngôn ngữ',
+  'packaging-materials': 'Cấp 2 của bao bì: chất liệu của từng loại vỏ (nhôm, PET, thủy tinh ...)',
+  'packaging-styles': 'Cấp 3 của bao bì: kiểu của từng chất liệu (Slim, Standard, Sleek, Vuông ...)',
   'production-models': 'Các lựa chọn nguyên liệu / mô hình sản xuất (OEM, ODM ...) cho sản phẩm',
   'shelf-life-options': 'Các mốc hạn sử dụng (số tháng) cho sản phẩm',
   news: 'Quản lý tin tức và sự kiện',
@@ -199,7 +214,10 @@ const navGroups: { label: string, sections: Section[] }[] = [
   {
     label: 'SẢN PHẨM',
     sections: [
-      'products', 'product-categories', 'packaging-types', 'packaging-kinds', 'production-models', 'shelf-life-options', 'certifications']
+      'products', 'product-categories',
+      'packaging-kinds', 'packaging-materials', 'packaging-styles', 'packaging-types',
+      'production-models', 'shelf-life-options', 'certifications'
+    ]
   },
   { label: 'TIN TỨC', sections: ['news', 'news-categories', 'news-content-types'] },
   { label: 'TUYỂN DỤNG', sections: ['recruitments', 'applications'] },
@@ -314,7 +332,7 @@ const contactForm = reactive<ContactReviewForm>({
   responseNote: ''
 })
 
-const editor = ref<'product' | 'article' | 'category' | 'certification' | 'packaging-type' | 'packaging-kind' | 'production-model' | 'shelf-life' | 'news-content-type' | 'recruitment' | null>(null)
+const editor = ref<'product' | 'article' | 'category' | 'certification' | 'packaging-type' | 'packaging-kind' | 'packaging-node' | 'production-model' | 'shelf-life' | 'news-content-type' | 'recruitment' | null>(null)
 const categoryEditorKind = ref<'product' | 'news'>('product')
 const selectedApplicant = ref<Applicant | null>(null)
 const selectedRecruitment = computed(() =>
@@ -463,6 +481,8 @@ const adminUploads = createAdminUploadsApi(adminRequest)
 const adminCertifications = createAdminCertificationsApi(adminRequest)
 const adminPackagingTypes = createAdminPackagingTypesApi(adminRequest)
 const adminPackagingKinds = createAdminPackagingKindsApi(adminRequest)
+const adminPackagingMaterials = createAdminPackagingMaterialsApi(adminRequest)
+const adminPackagingStyles = createAdminPackagingStylesApi(adminRequest)
 const adminProductionModels = createAdminProductionModelsApi(adminRequest)
 const adminShelfLifeOptions = createAdminShelfLifeOptionsApi(adminRequest)
 const adminNewsContentTypes = createAdminNewsContentTypesApi(adminRequest)
@@ -481,6 +501,8 @@ async function loadSection(section: Section, page = 0) {
     certifications: '/admin/certifications',
     'packaging-types': '/admin/packaging-types',
     'packaging-kinds': '/admin/packaging-kinds',
+    'packaging-materials': '/admin/packaging-materials',
+    'packaging-styles': '/admin/packaging-styles',
     'production-models': '/admin/production-models',
     'shelf-life-options': '/admin/shelf-life-options',
     news: '/admin/news',
@@ -556,8 +578,22 @@ async function loadSection(section: Section, page = 0) {
       packagingTypeItems.value = items
       totalElements.value = packagingTypeItems.value.length
     } else if (section === 'packaging-kinds') {
-      packagingKindItems.value = await adminPackagingKinds.list<AdminPackagingKind[]>()
+      const [kinds] = await Promise.all([
+        adminPackagingKinds.list<AdminPackagingKind[]>(),
+        loadPackagingTypes(true)
+      ])
+      packagingKindItems.value = kinds
       totalElements.value = packagingKindItems.value.length
+    } else if (section === 'packaging-materials' || section === 'packaging-styles') {
+      // Kèm danh sách loại vỏ / chất liệu để hiện tên mục cha và chọn trong form
+      const [materials, styles] = await Promise.all([
+        adminPackagingMaterials.list<AdminPackagingNode[]>(),
+        adminPackagingStyles.list<AdminPackagingNode[]>(),
+        loadPackagingTypes(true)
+      ])
+      packagingMaterialItems.value = materials
+      packagingStyleItems.value = styles
+      totalElements.value = (section === 'packaging-materials' ? materials : styles).length
     } else if (section === 'production-models') {
       await loadProductionModelItems()
       totalElements.value = productionModelItems.value.length
@@ -914,12 +950,15 @@ async function deleteCertification(item: AdminCertification) {
 
 // ---- Loại bao bì (lon / chai) --------------------------------------------
 const packagingTypeForm = reactive<PackagingTypeEditorForm>({
-  id: 0, code: '', kind: 'can', sizeMl: '', style: '', containerFeet: '', sortOrder: '0', options: []
+  id: 0, code: '', kind: '', material: '', sizeMl: '', style: '', containerFeet: '', sortOrder: '0', options: []
 })
 
 function openNewPackagingType() {
+  const kind = packagingKinds.value[0]?.code || ''
+  const materials = packagingMaterials.value.filter((item) => item.parentCode === kind)
   Object.assign(packagingTypeForm, {
-    id: 0, code: '', kind: packagingKinds.value[0]?.code || '', sizeMl: '', style: '', containerFeet: '', sortOrder: '0',
+    id: 0, code: '', kind, material: materials.length === 1 ? materials[0].code : '',
+    sizeMl: '', style: '', containerFeet: '', sortOrder: '0',
     options: [{ unitsPerCarton: '24', cartonsPerContainer: '' }]
   })
   editor.value = 'packaging-type'
@@ -930,6 +969,7 @@ function editPackagingType(item: AdminPackagingType) {
     id: item.id,
     code: item.code,
     kind: item.kind,
+    material: item.material,
     sizeMl: String(item.sizeMl),
     style: item.style || '',
     containerFeet: item.containerFeet ? String(item.containerFeet) : '',
@@ -948,7 +988,7 @@ async function savePackagingType() {
   try {
     await adminPackagingTypes.save(packagingTypeForm.id, {
       code: packagingTypeForm.code.trim(),
-      kind: packagingTypeForm.kind,
+      material: packagingTypeForm.material,
       sizeMl: Number(packagingTypeForm.sizeMl),
       style: packagingTypeForm.style || null,
       containerFeet: toNumber(packagingTypeForm.containerFeet),
@@ -1026,6 +1066,69 @@ async function deletePackagingKind(item: AdminPackagingKind) {
     await Promise.all([loadSection('packaging-kinds'), loadPackagingTypes(true)])
   } catch (error) {
     errorMessage.value = error instanceof Error ? error.message : 'Không thể xóa loại vỏ.'
+  }
+}
+
+// ---- Chất liệu (thuộc loại vỏ) và kiểu bao bì (thuộc chất liệu) ------------
+const packagingNodeLevel = ref<'material' | 'style'>('material')
+const packagingNodeForm = reactive<PackagingNodeEditorForm>({
+  id: 0, code: '', parentCode: '', name: '', nameEn: '', nameZh: '', sortOrder: '0'
+})
+/** Tên mục cha theo mã: loại vỏ (cho trang Chất liệu) / "vỏ chất liệu" (cho trang Kiểu). */
+const packagingKindNames = computed(() =>
+  Object.fromEntries(packagingKinds.value.map((kind) => [kind.code, kind.name])))
+const packagingMaterialNames = computed(() => Object.fromEntries(packagingMaterials.value.map((material) =>
+  [material.code, `${packagingKindNames.value[material.parentCode] || material.parentCode} ${material.name}`])))
+const packagingNodeParentOptions = computed(() => {
+  const names = packagingNodeLevel.value === 'material' ? packagingKindNames.value : packagingMaterialNames.value
+  return Object.entries(names).map(([code, label]) => ({ code, label }))
+})
+
+function openNewPackagingNode(level: 'material' | 'style') {
+  packagingNodeLevel.value = level
+  Object.assign(packagingNodeForm, { id: 0, code: '', parentCode: '', name: '', nameEn: '', nameZh: '', sortOrder: '0' })
+  editor.value = 'packaging-node'
+}
+
+function editPackagingNode(level: 'material' | 'style', item: AdminPackagingNode) {
+  packagingNodeLevel.value = level
+  Object.assign(packagingNodeForm, {
+    id: item.id, code: item.code, parentCode: item.parentCode, name: item.name,
+    nameEn: item.nameEn || '', nameZh: item.nameZh || '', sortOrder: String(item.sortOrder ?? 0)
+  })
+  editor.value = 'packaging-node'
+}
+
+async function savePackagingNode() {
+  errorMessage.value = ''
+  const level = packagingNodeLevel.value
+  const api = level === 'material' ? adminPackagingMaterials : adminPackagingStyles
+  try {
+    await api.save(packagingNodeForm.id, {
+      code: packagingNodeForm.code.trim(),
+      parentCode: packagingNodeForm.parentCode,
+      name: packagingNodeForm.name.trim(),
+      nameEn: packagingNodeForm.nameEn.trim() || null,
+      nameZh: packagingNodeForm.nameZh.trim() || null,
+      sortOrder: packagingNodeForm.sortOrder.trim() ? Number(packagingNodeForm.sortOrder) : 0
+    })
+    editor.value = null
+    successMessage.value = level === 'material' ? 'Đã lưu chất liệu.' : 'Đã lưu kiểu bao bì.'
+    await loadSection(level === 'material' ? 'packaging-materials' : 'packaging-styles')
+  } catch (error) {
+    errorMessage.value = error instanceof Error ? error.message : 'Không thể lưu.'
+  }
+}
+
+async function deletePackagingNode(level: 'material' | 'style', item: AdminPackagingNode) {
+  if (!window.confirm(`Xóa ${level === 'material' ? 'chất liệu' : 'kiểu'} "${item.name}"?`)) return
+  const api = level === 'material' ? adminPackagingMaterials : adminPackagingStyles
+  try {
+    await api.remove(item.id)
+    successMessage.value = level === 'material' ? 'Đã xóa chất liệu.' : 'Đã xóa kiểu bao bì.'
+    await loadSection(level === 'material' ? 'packaging-materials' : 'packaging-styles')
+  } catch (error) {
+    errorMessage.value = error instanceof Error ? error.message : 'Không thể xóa.'
   }
 }
 
@@ -1509,6 +1612,8 @@ function sectionFromRoute(path: string): Section {
   if (path === '/admin/certifications') return 'certifications'
   if (path === '/admin/packaging-types') return 'packaging-types'
   if (path === '/admin/packaging-kinds') return 'packaging-kinds'
+  if (path === '/admin/packaging-materials') return 'packaging-materials'
+  if (path === '/admin/packaging-styles') return 'packaging-styles'
   if (path === '/admin/production-models') return 'production-models'
   if (path === '/admin/shelf-life-options') return 'shelf-life-options'
   if (path === '/admin/news-categories') return 'news-categories'
@@ -1631,6 +1736,14 @@ onBeforeUnmount(closeCvPreview)
       <AdminPackagingKindsPage v-else-if="activeSection === 'packaging-kinds'" :items="packagingKindItems"
         :loading="loading" @add="openNewPackagingKind" @edit="editPackagingKind"
         @delete="deletePackagingKind" @refresh="loadSection('packaging-kinds')" />
+      <AdminPackagingNodesPage v-else-if="activeSection === 'packaging-materials'" level="material"
+        :items="packagingMaterialItems" :parent-names="packagingKindNames" :loading="loading"
+        @add="openNewPackagingNode('material')" @edit="editPackagingNode('material', $event)"
+        @delete="deletePackagingNode('material', $event)" @refresh="loadSection('packaging-materials')" />
+      <AdminPackagingNodesPage v-else-if="activeSection === 'packaging-styles'" level="style"
+        :items="packagingStyleItems" :parent-names="packagingMaterialNames" :loading="loading"
+        @add="openNewPackagingNode('style')" @edit="editPackagingNode('style', $event)"
+        @delete="deletePackagingNode('style', $event)" @refresh="loadSection('packaging-styles')" />
       <AdminProductionModelsPage v-else-if="activeSection === 'production-models'" :items="productionModelItems"
         :loading="loading" @add="openNewProductionModel" @edit="editProductionModel"
         @delete="deleteProductionModel" @refresh="loadSection('production-models')" />
@@ -1685,6 +1798,9 @@ onBeforeUnmount(closeCvPreview)
       @close="editor = null" @save="savePackagingType" />
     <AdminPackagingKindEditorModal v-else-if="editor === 'packaging-kind'" v-model:form="packagingKindForm"
       @close="editor = null" @save="savePackagingKind" />
+    <AdminPackagingNodeEditorModal v-else-if="editor === 'packaging-node'" v-model:form="packagingNodeForm"
+      :level="packagingNodeLevel" :parent-options="packagingNodeParentOptions"
+      @close="editor = null" @save="savePackagingNode" />
     <AdminProductionModelEditorModal v-else-if="editor === 'production-model'" v-model:form="productionModelForm"
       @close="editor = null" @save="saveProductionModel" />
     <AdminShelfLifeOptionEditorModal v-else-if="editor === 'shelf-life'" v-model:form="shelfLifeForm"

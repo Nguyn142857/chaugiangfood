@@ -32,10 +32,14 @@ public class PackagingType {
     @Column(nullable = false, length = 20)
     private String kind;
 
+    /** Mã chất liệu (packaging_materials.code), VD aluminium, pet; loại vỏ (kind) suy ra từ chất liệu */
+    @Column(nullable = false, length = 20)
+    private String material;
+
     @Column(name = "size_ml", nullable = false)
     private Integer sizeMl;
 
-    /** slim | standard | sleek | square, hoặc null */
+    /** Mã kiểu (packaging_styles.code), VD slim, sleek; null nếu không có kiểu */
     @Column(length = 20)
     private String style;
 
