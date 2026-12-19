@@ -23,6 +23,7 @@ DELETE FROM news;
 DELETE FROM news_categories;
 DELETE FROM service_images;
 DELETE FROM services;
+DELETE FROM product_certificate_links;
 DELETE FROM company_certifications;  -- bảng mới
 DELETE FROM product_certifications;
 DELETE FROM product_images;

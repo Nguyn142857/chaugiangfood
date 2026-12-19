@@ -5,6 +5,10 @@ export function createAdminNewsApi(request: AdminRequest) {
     list<T>(page: number, size: number): Promise<T> {
       return request<T>(`/api/admin/news?page=${page}&size=${size}`)
     },
+    /** Một bài viết (mọi trạng thái) theo slug, cho trang sửa /admin/news/{slug} */
+    getBySlug<T>(slug: string): Promise<T> {
+      return request<T>(`/api/admin/news/slug/${encodeURIComponent(slug)}`)
+    },
     listCategories<T>(): Promise<T> {
       return request<T>('/api/admin/news-categories')
     },

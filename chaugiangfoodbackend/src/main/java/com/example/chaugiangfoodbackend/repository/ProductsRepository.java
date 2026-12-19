@@ -5,6 +5,7 @@ import com.example.chaugiangfoodbackend.entity.ProductStatus;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -51,4 +52,39 @@ public interface ProductsRepository extends JpaRepository<Products, Long> {
     long countByDeletedAtIsNull();
     long countByStatusAndDeletedAtIsNull(ProductStatus status);
     List<Products> findByStatusAndDeletedAtIsNull(ProductStatus status);
+
+    /** Số sản phẩm chưa xóa theo từng mã loại bao bì: [packagingType, count]. */
+    @Query("""
+            select p.packagingType, count(p) from Products p
+            where p.deletedAt is null and p.packagingType is not null
+            group by p.packagingType
+            """)
+    List<Object[]> countActiveProductsByPackagingType();
+
+    @Query("select count(p) from Products p where p.deletedAt is null and p.packagingType = :code")
+    long countActiveByPackagingType(@Param("code") String code);
+
+    @Query("""
+            select p.productionModel, count(p) from Products p
+            where p.deletedAt is null and p.productionModel is not null
+            group by p.productionModel
+            """)
+    List<Object[]> countActiveProductsByProductionModel();
+
+    @Query("select count(p) from Products p where p.deletedAt is null and p.productionModel = :code")
+    long countActiveByProductionModel(@Param("code") String code);
+
+    @Query("""
+            select p.shelfLifeMonths, count(p) from Products p
+            where p.deletedAt is null and p.shelfLifeMonths is not null
+            group by p.shelfLifeMonths
+            """)
+    List<Object[]> countActiveProductsByShelfLife();
+
+    @Query("select count(p) from Products p where p.deletedAt is null and p.shelfLifeMonths = :months")
+    long countActiveByShelfLife(@Param("months") Integer months);
+
+    @Modifying
+    @Query("update Products p set p.shelfLifeMonths = :newMonths where p.shelfLifeMonths = :oldMonths")
+    int updateShelfLifeMonths(@Param("oldMonths") Integer oldMonths, @Param("newMonths") Integer newMonths);
 }

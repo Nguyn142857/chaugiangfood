@@ -14,29 +14,36 @@ import {
   ProductNotFoundError
 } from '../../../services/products'
 import { absoluteUrl, setPageSeo, setStructuredData } from '../../../seo/seo'
+import { localizedText } from '../../../utils/localizedContent'
+import {
+  findPackagingType, hasContainerSpec, loadPackagingTypes, packagingLines, packagingMoq, packagingTypeLabel
+} from '../packagingTypes'
+import { loadProductionModels, productionModelName } from '../productionModels'
 
 interface Product {
   id: number
   sku: string
   name: string
-  nameEn: string | null
+  nameEn?: string | null
+  nameZh?: string | null
   slug: string
   shortDescription: string | null
-  shortDescriptionEn: string | null
+  shortDescriptionEn?: string | null
+  shortDescriptionZh?: string | null
   description: string | null
-  descriptionEn: string | null
-  manufacturer: string | null
-  rawMaterials: string | null
-  rawMaterialsEn: string | null
+  descriptionEn?: string | null
+  descriptionZh?: string | null
   volume: string | null
   packingSpecification: string | null
+  packingSpecificationEn?: string | null
+  packingSpecificationZh?: string | null
   safetyCertificate: string | null
-  placeOfOrigin: string | null
-  shelfLife: string | null
-  salesLocations: string | null
   sellingPoints: string | null
-  sellingPointsEn: string | null
-  paymentTerms: string | null
+  sellingPointsEn?: string | null
+  sellingPointsZh?: string | null
+  packagingType?: string | null
+  productionModel?: string | null
+  shelfLifeMonths?: number | null
   moq: string | null
   thumbnailUrl: string | null
   additionalImageUrls?: string[]
@@ -47,7 +54,8 @@ interface Product {
 interface ProductCategory {
   categoryId: number
   categoryName: string | null
-  categoryNameEn: string | null
+  categoryNameEn?: string | null
+  categoryNameZh?: string | null
   isPrimary: boolean
 }
 
@@ -83,39 +91,77 @@ function updateBreadcrumb(productItem: Product) {
   const category = productItem.categories?.find((item) => item.isPrimary)
     || productItem.categories?.[0]
 
-  breadcrumbState.currentLabel = locale.value === 'en' && productItem.nameEn
-    ? productItem.nameEn
-    : productItem.name
+  breadcrumbState.currentLabel = productName(productItem)
   breadcrumbState.categoryLabel = category
-    ? (locale.value === 'en'
-      ? category.categoryNameEn || category.categoryName || ''
-      : category.categoryName || category.categoryNameEn || '')
+    ? localizedText(locale.value, {
+      vi: category.categoryName,
+      en: category.categoryNameEn,
+      zh: category.categoryNameZh
+    })
     : ''
   breadcrumbState.categoryTo = category
     ? `/products?categoryId=${category.categoryId}`
     : ''
 }
 
+function productName(item: Product) {
+  return localizedText(locale.value, {
+    vi: item.name,
+    en: item.nameEn,
+    zh: item.nameZh
+  })
+}
+
+function categoryName(category: ProductCategory) {
+  return localizedText(locale.value, {
+    vi: category.categoryName,
+    en: category.categoryNameEn,
+    zh: category.categoryNameZh
+  })
+}
+
 function categoryLabels(categories?: ProductCategory[]) {
   return (categories || [])
-    .map((category) => [category.categoryName, category.categoryNameEn].filter(Boolean).join(' / '))
+    .map(categoryName)
     .filter(Boolean)
     .join(', ')
 }
 
-const detailRows = computed(() => {
+interface DetailRow {
+  label: string
+  /** Nhiều dòng (VD các cách đóng thùng); dòng đầu có thể là tiêu đề loại bao bì */
+  lines: string[]
+}
+
+const productionModelLabel = computed(() => productionModelName(product.value?.productionModel, locale.value))
+
+/**
+ * Bảng thông số B2B: Dung tích, Nhà sản xuất, Nguyên liệu (OEM/ODM), Chứng nhận (chỉ tên gọn),
+ * Quy cách đóng gói + MOQ (theo loại lon/chai, nếu chưa chọn thì dùng chữ admin nhập), Hạn sử dụng.
+ */
+const detailRows = computed<DetailRow[]>(() => {
   if (!product.value) return []
+  const item = product.value
+  const packaging = findPackagingType(item.packagingType)
+  const packingText = localizedText(locale.value, {
+    vi: item.packingSpecification, en: item.packingSpecificationEn,
+    zh: item.packingSpecificationZh
+  }).trim()
+  const row = (label: string, ...values: (string | null | undefined)[]): DetailRow => {
+    const lines = values.map((value) => value?.trim() || '').filter(Boolean)
+    return { label, lines: lines.length ? lines : ['—'] }
+  }
   return [
-    { label: t('products.manufacturer'), value: product.value.manufacturer?.trim() || '—' },
-    { label: t('products.rawMaterials'), value: product.value.rawMaterials?.trim() || '—' },
-    { label: t('products.volume'), value: product.value.volume?.trim() || '—' },
-    { label: t('products.packing'), value: product.value.packingSpecification?.trim() || '—' },
-    { label: t('products.safety'), value: product.value.safetyCertificate?.trim() || '—' },
-    { label: t('products.origin'), value: product.value.placeOfOrigin?.trim() || '—' },
-    { label: t('products.shelfLife'), value: product.value.shelfLife?.trim() || '—' },
-    { label: t('products.sales'), value: product.value.salesLocations?.trim() || '—' },
-    { label: t('products.moq'), value: product.value.moq?.trim() || '—' },
-    { label: t('products.payment'), value: product.value.paymentTerms?.trim() || '—' }
+    row(t('products.volume'), item.volume),
+    row(t('products.manufacturer'), t('products.manufacturerName')),
+    row(t('products.rawMaterials'), productionModelLabel.value),
+    row(t('products.safety'), item.safetyCertificate),
+    packaging
+      ? row(t('products.packing'), packagingTypeLabel(packaging, t, locale.value),
+        ...(packaging.options.length ? packagingLines(packaging, t, locale.value) : [packingText]))
+      : row(t('products.packing'), packingText),
+    row(t('products.shelfLife'), item.shelfLifeMonths ? t('products.shelfLifeValue', { months: item.shelfLifeMonths }) : ''),
+    row(t('products.moq'), hasContainerSpec(packaging) ? packagingMoq(packaging, t) : item.moq)
   ]
 })
 
@@ -182,6 +228,9 @@ async function loadProduct(currentSlug: string) {
   loading.value = true
   error.value = ''
   notFound.value = false
+  // Danh sách loại bao bì (tải một lần); lỗi thì bảng thông số dùng quy cách / MOQ admin nhập tay
+  void loadPackagingTypes().catch(() => undefined)
+  void loadProductionModels().catch(() => undefined)
 
   try {
     const data = await getProductBySlug<Product>(currentSlug, requestController.signal)
@@ -224,11 +273,14 @@ function plainText(value: string | null | undefined) {
 // Cập nhật tiêu đề, mô tả, ảnh chia sẻ và dữ liệu có cấu trúc Product cho Google
 watch([product, locale], ([item]) => {
   if (!item) return
-  const isVi = locale.value === 'vi'
-  const name = isVi ? item.name : item.nameEn || item.name
+  const name = productName(item)
   const description = plainText(
-    (isVi ? item.shortDescription : item.shortDescriptionEn || item.shortDescription) ||
-      (isVi ? item.description : item.descriptionEn || item.description)
+    localizedText(locale.value, {
+      vi: item.shortDescription, en: item.shortDescriptionEn,
+      zh: item.shortDescriptionZh
+    }) || localizedText(locale.value, {
+      vi: item.description, en: item.descriptionEn, zh: item.descriptionZh
+    })
   ).slice(0, 300)
   const images = [item.thumbnailUrl, ...(item.additionalImageUrls || [])]
     .filter((url): url is string => Boolean(url))
@@ -241,8 +293,7 @@ watch([product, locale], ([item]) => {
     sku: item.sku || undefined,
     description: description || undefined,
     image: images.length ? images : undefined,
-    manufacturer: item.manufacturer ? { '@type': 'Organization', name: item.manufacturer } : undefined,
-    countryOfOrigin: item.placeOfOrigin || undefined
+    manufacturer: { '@type': 'Organization', name: t('products.manufacturerName') }
   })
 })
 
@@ -297,7 +348,8 @@ onUnmounted(() => {
                     v-if="selectedImageUrl && !mainImageFailed"
                     :key="selectedImageUrl"
                     :src="selectedImageUrl"
-                    :alt="locale === 'en' && product.nameEn ? product.nameEn : product.name"
+                    fetchpriority="high"
+                    :alt="productName(product)"
                     @error="handleMainImageError"
                   />
                 </Transition>
@@ -313,10 +365,10 @@ onUnmounted(() => {
                   type="button"
                   :class="{ active: selectedImageUrl === imageUrl }"
                   :aria-pressed="selectedImageUrl === imageUrl"
-                  :aria-label="`Xem ảnh ${index + 1} của ${product.name}`"
+                  :aria-label="`Xem ảnh ${index + 1} của ${productName(product)}`"
                   @click="selectedImageUrl = imageUrl; mainImageFailed = false"
                 >
-                  <img :src="imageUrl" :alt="`${product.name} - ảnh ${index + 1}`">
+                  <img :src="imageUrl" :alt="`${productName(product)} - ảnh ${index + 1}`" loading="lazy" decoding="async">
                 </button>
               </div>
             </div>
@@ -324,7 +376,7 @@ onUnmounted(() => {
 
           <div class="overview-specs-container">
             <div class="overview-specs">
-              <h1>{{ locale === 'en' && product.nameEn ? product.nameEn : product.name }}</h1>
+              <h1>{{ productName(product) }}</h1>
               <p v-if="categoryLabels(product.categories)" class="product-categories">
                 {{ categoryLabels(product.categories) }}
               </p>
@@ -334,7 +386,10 @@ onUnmounted(() => {
                 <dl class="specification-list"> 
                   <div v-for="row in detailRows" :key="row.label" class="specification-row">
                     <dt class="detail-label">{{ row.label }}</dt>
-                    <dd>{{ row.value }}</dd>
+                    <dd>
+                      <span v-for="(line, index) in row.lines" :key="index" class="specification-line"
+                        :class="{ 'specification-line--title': row.lines.length > 1 && index === 0 }">{{ line }}</span>
+                    </dd>
                   </div>
                 </dl>
               </div>
@@ -346,17 +401,23 @@ onUnmounted(() => {
           </div>
         </section>
 
-        <section v-if="product.description || product.descriptionEn" class="detail-section">
+        <section v-if="product.description || product.descriptionEn || product.descriptionZh" class="detail-section">
           <h2>{{ t('products.info') }}</h2>
           <p class="long-copy">
-            {{ locale === 'en' && product.descriptionEn ? product.descriptionEn : product.description }}
+            {{ localizedText(locale, {
+              vi: product.description, en: product.descriptionEn,
+              zh: product.descriptionZh
+            }) }}
           </p>
         </section>
 
-        <section v-if="product.sellingPoints || product.sellingPointsEn" class="detail-section">
+        <section v-if="product.sellingPoints || product.sellingPointsEn || product.sellingPointsZh" class="detail-section">
           <h2>{{ t('products.highlights') }}</h2>
           <p class="long-copy">
-            {{ locale === 'en' && product.sellingPointsEn ? product.sellingPointsEn : product.sellingPoints }}
+            {{ localizedText(locale, {
+              vi: product.sellingPoints, en: product.sellingPointsEn,
+              zh: product.sellingPointsZh
+            }) }}
           </p>
         </section>
       </article>
@@ -405,7 +466,7 @@ onUnmounted(() => {
                   class="related-title"
                   :to="{ name: 'product-detail', params: { slug: item.slug || String(item.id) } }"
                 >
-                  {{ item.name }}
+                  {{ productName(item) }}
                 </router-link>
               </h3>
               <p v-if="item.volume" class="related-volume">{{ item.volume }}</p>
@@ -417,10 +478,19 @@ onUnmounted(() => {
 
     <footerproductAPV />
     <Steps6make />
+
   </section>
 </template>
 
 <style scoped>
+.specification-line {
+  display: block;
+}
+
+.specification-line--title {
+  font-weight: 700;
+}
+
 .product-detail-page {
   min-height: 65vh;
 }
@@ -893,4 +963,5 @@ onUnmounted(() => {
     grid-template-columns: 1fr;
   }
 }
+
 </style>

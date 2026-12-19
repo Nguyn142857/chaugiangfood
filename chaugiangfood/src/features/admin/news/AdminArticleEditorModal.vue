@@ -2,10 +2,14 @@
 import AdminRichTextField from '../shared/AdminRichTextField.vue'
 import type { ArticleEditorForm } from '../shared/form-types'
 import type { AdminCategory } from '../shared/types'
+import { useAutoSlug } from '../shared/useAutoSlug'
+import { newsContentTypes } from '../../news/newsContentTypes'
 
-defineProps<{
+const props = defineProps<{
   categoryOptions: AdminCategory[]
   uploadCroppedImage: (file: File) => Promise<string>
+  /** Hiện như một trang riêng (/admin/news/{slug}) thay vì hộp thoại */
+  asPage?: boolean
 }>()
 
 const form = defineModel<ArticleEditorForm>('form', { required: true })
@@ -15,6 +19,14 @@ const emit = defineEmits<{
   'upload-image': [file: File]
 }>()
 
+// Slug tự sinh theo tiêu đề
+const { normalizeSlug } = useAutoSlug({
+  source: () => form.value.title,
+  getSlug: () => form.value.slug,
+  setSlug: (slug) => { form.value.slug = slug },
+  isNew: () => !form.value.id
+})
+
 function onImageSelected(event: Event) {
   const input = event.target as HTMLInputElement
   const file = input.files?.[0]
@@ -23,25 +35,34 @@ function onImageSelected(event: Event) {
 </script>
 
 <template>
-  <div class="modal-backdrop" @click.self="emit('close')">
-    <form class="editor-modal article-editor-modal" @submit.prevent="emit('save')">
+  <div :class="props.asPage ? 'article-editor-page' : 'modal-backdrop'"
+    @click.self="!props.asPage && emit('close')">
+    <form class="editor-modal article-editor-modal" :class="{ 'is-page': props.asPage }" @submit.prevent="emit('save')">
       <div class="modal-heading">
         <div>
           <p class="eyebrow">QUẢN LÝ NỘI DUNG</p>
           <h2>{{ form.id ? 'Chỉnh sửa bài viết' : 'Tạo bài viết' }}</h2>
         </div>
-        <button type="button" class="close-button" aria-label="Đóng" @click="emit('close')">×</button>
+        <button v-if="props.asPage" type="button" class="secondary-button" @click="emit('close')">← Danh sách bài viết</button>
+        <button v-else type="button" class="close-button" aria-label="Đóng" @click="emit('close')">×</button>
       </div>
       <div class="form-grid">
         <label>Tiêu đề<input v-model="form.title" required maxlength="255"></label>
         <label>Tiêu đề tiếng Anh<input v-model="form.titleEn"></label>
-        <label>Slug<input v-model="form.slug" required maxlength="255"></label>
+        <label>Tiêu đề tiếng Trung<input v-model="form.titleZh" maxlength="255"></label>
+        <label>
+          Slug
+          <input v-model="form.slug" required maxlength="255" placeholder="tieu-de-bai-viet" @blur="normalizeSlug">
+          <small>Tự sinh theo tiêu đề.</small>
+        </label>
         <label>
           Loại nội dung
-          <select v-model="form.eventType">
-            <option value="NEWS">Tin tức</option>
-            <option value="EVENT">Sự kiện</option>
+          <select v-model="form.eventType" required>
+            <option v-if="form.eventType && !newsContentTypes.some((type) => type.code === form.eventType)"
+              :value="form.eventType">{{ form.eventType }}</option>
+            <option v-for="type in newsContentTypes" :key="type.id" :value="type.code">{{ type.name }}</option>
           </select>
+          <small>Thêm / sửa ở mục "Loại nội dung".</small>
         </label>
         <label>
           Danh mục bài viết
@@ -58,7 +79,11 @@ function onImageSelected(event: Event) {
           :upload-cropped-image="uploadCroppedImage" />
         <AdminRichTextField v-model="form.summaryEn" label="Tóm tắt tiếng Anh" height="summary"
           :upload-cropped-image="uploadCroppedImage" />
+        <AdminRichTextField v-model="form.summaryZh" label="Tóm tắt tiếng Trung" height="summary"
+          :upload-cropped-image="uploadCroppedImage" />
         <AdminRichTextField v-model="form.contentEn" label="Nội dung bài viết tiếng Anh" height="content"
+          :upload-cropped-image="uploadCroppedImage" />
+        <AdminRichTextField v-model="form.contentZh" label="Nội dung bài viết tiếng Trung" height="content"
           :upload-cropped-image="uploadCroppedImage" />
         <label class="full-field">
           Ảnh bài viết
@@ -66,6 +91,12 @@ function onImageSelected(event: Event) {
           <small v-if="form.imageUrl">Đã có ảnh: {{ form.imageUrl }}</small>
         </label>
         <label>Video (URL)<input v-model="form.videoUrl" type="url"></label>
+        <label>Tiêu đề SEO<input v-model="form.seoTitle" maxlength="255"></label>
+        <label>Tiêu đề SEO tiếng Anh<input v-model="form.seoTitleEn" maxlength="255"></label>
+        <label>Tiêu đề SEO tiếng Trung<input v-model="form.seoTitleZh" maxlength="255"></label>
+        <label class="full-field">Mô tả SEO<textarea v-model="form.seoDescription" maxlength="500" rows="2"></textarea></label>
+        <label class="full-field">Mô tả SEO tiếng Anh<textarea v-model="form.seoDescriptionEn" maxlength="500" rows="2"></textarea></label>
+        <label class="full-field">Mô tả SEO tiếng Trung<textarea v-model="form.seoDescriptionZh" maxlength="500" rows="2"></textarea></label>
         <label>
           Trạng thái
           <select v-model="form.status">

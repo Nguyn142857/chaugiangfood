@@ -57,7 +57,7 @@ const whyChooseItems: WhyChooseItem[] = [
     <!-- Hero Banner 3 lớp -->
     <section class="hero-banner">
       <!-- Lớp 1: Ảnh nền biển, đồi và 2 cây dừa hai bên -->
-      <img :src="bgImage" alt="Chau Giang Background" class="hero-bg" />
+      <img :src="bgImage" alt="Chau Giang Background" class="hero-bg" fetchpriority="high" />
 
       <!-- Lớp 2: Nội dung chữ ở khoảng trống bầu trời phía trên -->
       <div class="hero-content">
@@ -70,7 +70,7 @@ const whyChooseItems: WhyChooseItem[] = [
 
       <!-- Lớp 3: Số 35th nằm đè lên mặt biển & bãi cát -->
       <!-- <div class="hero-35th">
-        <img :src="_35th" alt="35th Anniversary" />
+        <img loading="lazy" decoding="async" :src="_35th" alt="35th Anniversary" />
       </div> -->
     </section>
 
@@ -89,7 +89,7 @@ const whyChooseItems: WhyChooseItem[] = [
           <div v-for="item in whyChooseItems" :key="item.title" class="col">
             <div class="why-card h-100 text-center p-4">
               <div class="why-icon-wrap mx-auto mb-3">
-                <img :src="item.icon" :alt="item.alt" class="why-icon-img" />
+                <img loading="lazy" decoding="async" :src="item.icon" :alt="item.alt" class="why-icon-img" />
               </div>
               <h3 class="why-card-title mb-2">
                 {{ item.title === 'HIGH QUALITY' ? t('about.quality')

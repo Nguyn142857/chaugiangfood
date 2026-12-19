@@ -6,12 +6,24 @@ import AdminCvPreviewModal from '../applications/AdminCvPreviewModal.vue'
 import AdminApplicationsPage from '../applications/AdminApplicationsPage.vue'
 import AdminCategoryEditorModal from '../categories/AdminCategoryEditorModal.vue'
 import AdminCategoriesPage from '../categories/AdminCategoriesPage.vue'
+import AdminCertificationEditorModal from '../certifications/AdminCertificationEditorModal.vue'
+import AdminCertificationsPage from '../certifications/AdminCertificationsPage.vue'
 import AdminContactDetailModal from '../contacts/AdminContactDetailModal.vue'
+import AdminPackagingKindEditorModal from '../packaging-types/AdminPackagingKindEditorModal.vue'
+import AdminPackagingKindsPage from '../packaging-types/AdminPackagingKindsPage.vue'
+import AdminPackagingTypeEditorModal from '../packaging-types/AdminPackagingTypeEditorModal.vue'
+import AdminPackagingTypesPage from '../packaging-types/AdminPackagingTypesPage.vue'
 import AdminContactsPage from '../contacts/AdminContactsPage.vue'
 import AdminArticleEditorModal from '../news/AdminArticleEditorModal.vue'
 import AdminNewsPage from '../news/AdminNewsPage.vue'
+import AdminNewsContentTypeEditorModal from '../news-types/AdminNewsContentTypeEditorModal.vue'
+import AdminNewsContentTypesPage from '../news-types/AdminNewsContentTypesPage.vue'
 import AdminOverviewPage from '../overview/AdminOverviewPage.vue'
 import AdminProductEditorModal from '../products/AdminProductEditorModal.vue'
+import AdminProductionModelEditorModal from '../product-specs/AdminProductionModelEditorModal.vue'
+import AdminProductionModelsPage from '../product-specs/AdminProductionModelsPage.vue'
+import AdminShelfLifeOptionEditorModal from '../product-specs/AdminShelfLifeOptionEditorModal.vue'
+import AdminShelfLifeOptionsPage from '../product-specs/AdminShelfLifeOptionsPage.vue'
 import AdminProductsPage from '../products/AdminProductsPage.vue'
 import AdminRecruitmentEditorModal from '../recruitments/AdminRecruitmentEditorModal.vue'
 import AdminRecruitmentsPage from '../recruitments/AdminRecruitmentsPage.vue'
@@ -20,6 +32,12 @@ import CGlogo from '../../../assets/logo.png'
 import type {
   Applicant,
   AdminCategory,
+  AdminCertification,
+  AdminNewsContentType,
+  AdminPackagingKind,
+  AdminPackagingType,
+  AdminProductionModel,
+  AdminShelfLifeOption,
   Article,
   ApplicationStatus,
   Contact,
@@ -37,8 +55,14 @@ import type {
   ApplicationReviewForm,
   ArticleEditorForm,
   CategoryEditorForm,
+  CertificationEditorForm,
   ContactReviewForm,
+  NewsContentTypeEditorForm,
+  PackagingKindEditorForm,
+  PackagingTypeEditorForm,
   ProductEditorForm,
+  ProductionModelEditorForm,
+  ShelfLifeOptionEditorForm,
   ProductCategoryEditorForm,
   RecruitmentEditorForm
 } from '../shared/form-types'
@@ -54,6 +78,14 @@ import { createAdminApplicationsApi } from '../../../services/admin/applications
 import { createAdminContactsApi } from '../../../services/admin/contacts'
 import { createAdminReportsApi } from '../../../services/admin/reports'
 import { createAdminUploadsApi } from '../../../services/admin/uploads'
+import { createAdminCertificationsApi } from '../../../services/admin/certifications'
+import { createAdminPackagingKindsApi, createAdminPackagingTypesApi } from '../../../services/admin/packagingTypes'
+import {
+  createAdminNewsContentTypesApi, createAdminProductionModelsApi, createAdminShelfLifeOptionsApi
+} from '../../../services/admin/productSpecOptions'
+import { loadNewsContentTypes, newsContentTypes } from '../../news/newsContentTypes'
+import { loadProductionModels } from '../../products/productionModels'
+import { loadPackagingTypes, packagingKinds } from '../../products/packagingTypes'
 
 interface PageResult<T> {
   content: T[]
@@ -103,6 +135,12 @@ const productCategoryFilter = ref<number | null>(null)
 const articles = ref<Article[]>([])
 const productCategories = ref<AdminCategory[]>([])
 const newsCategories = ref<AdminCategory[]>([])
+const certifications = ref<AdminCertification[]>([])
+const packagingTypeItems = ref<AdminPackagingType[]>([])
+const packagingKindItems = ref<AdminPackagingKind[]>([])
+const productionModelItems = ref<AdminProductionModel[]>([])
+const shelfLifeItems = ref<AdminShelfLifeOption[]>([])
+const newsContentTypeItems = ref<AdminNewsContentType[]>([])
 const recruitments = ref<Recruitment[]>([])
 const applicants = ref<Applicant[]>([])
 const contacts = ref<Contact[]>([])
@@ -111,9 +149,15 @@ const sectionLabels: Record<Section, string> = {
   overview: 'Tổng quan',
   products: 'Sản phẩm',
   'product-categories': 'Danh mục sản phẩm',
+  certifications: 'Chứng nhận',
+  'packaging-types': 'Loại bao bì',
+  'packaging-kinds': 'Loại vỏ',
+  'production-models': 'Nguyên liệu',
+  'shelf-life-options': 'Hạn sử dụng',
   news: 'Bài viết',
   'news-categories': 'Danh mục bài viết',
-  recruitments: 'Tuyển dụng',
+  'news-content-types': 'Loại nội dung',
+  recruitments: 'Vị trí tuyển dụng',
   applications: 'Hồ sơ ứng tuyển',
   contacts: 'Phản hồi khách hàng'
 }
@@ -121,8 +165,14 @@ const sectionIcons: Record<Section, string> = {
   overview: '⌂',
   products: '◆',
   'product-categories': '▦',
+  certifications: '✓',
+  'packaging-types': '▣',
+  'packaging-kinds': '◍',
+  'production-models': '⚙',
+  'shelf-life-options': '◷',
   news: '▤',
   'news-categories': '≡',
+  'news-content-types': '◈',
   recruitments: '♢',
   applications: '♙',
   contacts: '◌'
@@ -131,15 +181,29 @@ const sectionDescriptions: Record<Section, string> = {
   overview: 'Theo dõi hiệu suất và hoạt động mới nhất',
   products: 'Quản lý danh mục và thông tin sản phẩm',
   'product-categories': 'Tổ chức các nhóm sản phẩm',
+  certifications: 'Thư viện chứng nhận dùng chung cho sản phẩm',
+  'packaging-types': 'Loại lon / chai: quy cách đóng thùng, container và MOQ',
+  'packaging-kinds': 'Các loại vỏ (Lon, Chai PET ...): tên và đơn vị đếm theo ngôn ngữ',
+  'production-models': 'Các lựa chọn nguyên liệu / mô hình sản xuất (OEM, ODM ...) cho sản phẩm',
+  'shelf-life-options': 'Các mốc hạn sử dụng (số tháng) cho sản phẩm',
   news: 'Quản lý tin tức và sự kiện',
   'news-categories': 'Quản lý danh mục nội dung',
+  'news-content-types': 'Các loại nội dung bài viết (Tin tức, Sự kiện ...) và đường dẫn của từng loại',
   recruitments: 'Quản lý vị trí tuyển dụng',
   applications: 'Xem và xử lý hồ sơ ứng tuyển',
   contacts: 'Theo dõi và phản hồi khách hàng'
 }
-const sections: Section[] = [
-  'overview', 'products', 'product-categories', 'news', 'news-categories',
-  'recruitments', 'applications', 'contacts'
+/** Thanh điều hướng chia theo phần: mỗi nhóm gom các mục cùng một phần của website. */
+const navGroups: { label: string, sections: Section[] }[] = [
+  { label: '', sections: ['overview'] },
+  {
+    label: 'SẢN PHẨM',
+    sections: [
+      'products', 'product-categories', 'packaging-types', 'packaging-kinds', 'production-models', 'shelf-life-options', 'certifications']
+  },
+  { label: 'TIN TỨC', sections: ['news', 'news-categories', 'news-content-types'] },
+  { label: 'TUYỂN DỤNG', sections: ['recruitments', 'applications'] },
+  { label: 'KHÁCH HÀNG', sections: ['contacts'] }
 ]
 
 const productForm = reactive<ProductEditorForm>({
@@ -147,23 +211,27 @@ const productForm = reactive<ProductEditorForm>({
   sku: '',
   name: '',
   nameEn: '',
+  nameZh: '',
   slug: '',
   shortDescription: '',
   shortDescriptionEn: '',
+  shortDescriptionZh: '',
   description: '',
   descriptionEn: '',
-  manufacturer: '',
-  rawMaterials: '',
-  rawMaterialsEn: '',
+  descriptionZh: '',
   volume: '',
   packingSpecification: '',
+  packingSpecificationEn: '',
+  packingSpecificationZh: '',
   safetyCertificate: '',
-  placeOfOrigin: '',
-  shelfLife: '',
-  salesLocations: '',
+  safetyCertificateImageUrls: [],
+  certificationIds: [],
   sellingPoints: '',
   sellingPointsEn: '',
-  paymentTerms: '',
+  sellingPointsZh: '',
+  packagingType: '',
+  productionModel: '',
+  shelfLifeMonths: '',
   moq: '',
   thumbnailUrl: '',
   additionalImageUrls: [],
@@ -176,15 +244,24 @@ const articleForm = reactive<ArticleEditorForm>({
   id: 0,
   title: '',
   titleEn: '',
+  titleZh: '',
   slug: '',
   summary: '',
   summaryEn: '',
+  summaryZh: '',
   content: '',
   contentEn: '',
+  contentZh: '',
   imageUrl: '',
   videoUrl: '',
+  seoTitle: '',
+  seoTitleEn: '',
+  seoTitleZh: '',
+  seoDescription: '',
+  seoDescriptionEn: '',
+  seoDescriptionZh: '',
   newsCategoryId: '',
-  eventType: 'NEWS' as 'NEWS' | 'EVENT',
+  eventType: 'NEWS',
   status: 'DRAFT' as NewsStatus,
   featured: false
 })
@@ -193,9 +270,11 @@ const categoryForm = reactive<CategoryEditorForm>({
   id: 0,
   name: '',
   nameEn: '',
+  nameZh: '',
   slug: '',
   description: '',
   descriptionEn: '',
+  descriptionZh: '',
   imageUrl: '',
   sortOrder: '0',
   active: true
@@ -206,14 +285,17 @@ const recruitmentForm = reactive<RecruitmentEditorForm>({
   positionCode: '',
   positionName: '',
   positionNameEn: '',
+  positionNameZh: '',
   department: '',
   location: '',
   employmentType: 'FULL_TIME' as Recruitment['employmentType'],
   quantity: '1',
   requirements: '',
   requirementsEn: '',
+  requirementsZh: '',
   benefits: '',
   benefitsEn: '',
+  benefitsZh: '',
   salaryMin: '',
   salaryMax: '',
   deadline: '',
@@ -232,7 +314,7 @@ const contactForm = reactive<ContactReviewForm>({
   responseNote: ''
 })
 
-const editor = ref<'product' | 'article' | 'category' | 'recruitment' | null>(null)
+const editor = ref<'product' | 'article' | 'category' | 'certification' | 'packaging-type' | 'packaging-kind' | 'production-model' | 'shelf-life' | 'news-content-type' | 'recruitment' | null>(null)
 const categoryEditorKind = ref<'product' | 'news'>('product')
 const selectedApplicant = ref<Applicant | null>(null)
 const selectedRecruitment = computed(() =>
@@ -259,7 +341,7 @@ const maxMonthlyActivity = computed(() =>
 
 async function uploadAdminImage(
   file: File,
-  folder: 'news' | 'products' | 'categories',
+  folder: 'news' | 'products' | 'categories' | 'certifications',
   updateForm = true
 ): Promise<string | null> {
   errorMessage.value = ''
@@ -273,12 +355,14 @@ async function uploadAdminImage(
   }
 
   if (folder === 'categories') categoryImageUploading.value = true
+  if (folder === 'certifications') certificationImageUploading.value = true
   try {
     const result = await adminUploads.upload<{ url: string }>(file, folder)
     if (updateForm) {
       if (folder === 'news') articleForm.imageUrl = result.url
       if (folder === 'products') productForm.thumbnailUrl = result.url
       if (folder === 'categories') categoryForm.imageUrl = result.url
+      if (folder === 'certifications') certificationForm.certificateUrl = result.url
     }
     return result.url
   } catch (error) {
@@ -286,6 +370,7 @@ async function uploadAdminImage(
     return null
   } finally {
     if (folder === 'categories') categoryImageUploading.value = false
+    if (folder === 'certifications') certificationImageUploading.value = false
   }
 }
 
@@ -314,6 +399,28 @@ async function uploadAdditionalProductImages(files: File[]) {
   }
 }
 
+const MAX_SAFETY_CERTIFICATE_IMAGES = 10
+
+// Ảnh chứng nhận an toàn: có thể dùng thay cho, hoặc kèm theo, phần chữ
+async function uploadSafetyCertificateImages(files: File[]) {
+  for (const file of files) {
+    if (productForm.safetyCertificateImageUrls.length >= MAX_SAFETY_CERTIFICATE_IMAGES) {
+      errorMessage.value = `Chỉ gắn được tối đa ${MAX_SAFETY_CERTIFICATE_IMAGES} ảnh chứng nhận.`
+      break
+    }
+    if (!file.type.startsWith('image/') || file.size > 10 * 1024 * 1024) {
+      errorMessage.value = 'Ảnh chứng nhận phải là tập tin ảnh dung lượng không vượt quá 10 MB.'
+      continue
+    }
+    try {
+      const result = await adminUploads.upload<{ url: string }>(file, 'products')
+      productForm.safetyCertificateImageUrls.push(result.url)
+    } catch (error) {
+      errorMessage.value = error instanceof Error ? error.message : 'Không thể tải ảnh chứng nhận lên.'
+    }
+  }
+}
+
 async function login() {
   errorMessage.value = ''
   loginPending.value = true
@@ -326,15 +433,8 @@ async function login() {
     localStorage.setItem(ADMIN_TOKEN_KEY, token.value)
     localStorage.setItem(ADMIN_TOKEN_EXPIRES_AT_KEY, String(Date.now() + expiresInSeconds * 1000))
     password.value = ''
-    if (route.path === '/admin/dashboard') {
-      await loadSection('overview')
-    } else if (route.path === '/admin/catelogyproduct') {
-      await loadSection('product-categories')
-    } else if (route.path === '/admin/news') {
-      await loadSection('news')
-    } else {
-      await loadSection('products')
-    }
+    await loadSection(sectionFromRoute(route.path))
+    await syncArticleRoute()
   } catch (error) {
     errorMessage.value = error instanceof Error ? error.message : 'Không thể đăng nhập.'
   } finally {
@@ -360,6 +460,12 @@ const adminApplications = createAdminApplicationsApi(adminRequest, () => token.v
 const adminContacts = createAdminContactsApi(adminRequest)
 const adminReports = createAdminReportsApi(adminRequest)
 const adminUploads = createAdminUploadsApi(adminRequest)
+const adminCertifications = createAdminCertificationsApi(adminRequest)
+const adminPackagingTypes = createAdminPackagingTypesApi(adminRequest)
+const adminPackagingKinds = createAdminPackagingKindsApi(adminRequest)
+const adminProductionModels = createAdminProductionModelsApi(adminRequest)
+const adminShelfLifeOptions = createAdminShelfLifeOptionsApi(adminRequest)
+const adminNewsContentTypes = createAdminNewsContentTypesApi(adminRequest)
 
 function toggleSidebar() {
   sidebarCollapsed.value = !sidebarCollapsed.value
@@ -372,19 +478,29 @@ async function loadSection(section: Section, page = 0) {
     overview: '/admin/dashboard',
     products: '/admin/product',
     'product-categories': '/admin/catelogyproduct',
+    certifications: '/admin/certifications',
+    'packaging-types': '/admin/packaging-types',
+    'packaging-kinds': '/admin/packaging-kinds',
+    'production-models': '/admin/production-models',
+    'shelf-life-options': '/admin/shelf-life-options',
     news: '/admin/news',
     'news-categories': '/admin/news-categories',
+    'news-content-types': '/admin/news-content-types',
     recruitments: '/admin/recruitments',
     applications: '/admin/applications',
     contacts: '/admin/contacts'
   }
-  if (route.path !== sectionRoutes[section]) {
+  // Trang sửa bài /admin/news/{slug} thuộc mục "news": giữ nguyên URL
+  const onArticlePage = section === 'news' && Boolean(articleRouteSlug.value)
+  if (route.path !== sectionRoutes[section] && !onArticlePage) {
     void router.replace(sectionRoutes[section])
   }
   currentPage.value = page
   errorMessage.value = ''
   successMessage.value = ''
   loading.value = true
+  // Tên loại nội dung bài viết cho danh sách bài, trang tổng quan và form bài viết
+  if (section === 'overview' || section === 'news') void loadNewsContentTypes().catch(() => undefined)
   try {
     if (section === 'overview') {
       const [nextReport, applicationResult, contactResult, articleResult, recruitmentResult, productResult] = await Promise.all([
@@ -428,12 +544,35 @@ async function loadSection(section: Section, page = 0) {
     } else if (section === 'product-categories') {
       productCategories.value = await adminCategories.list<AdminCategory[]>('product')
       totalElements.value = productCategories.value.length
+    } else if (section === 'certifications') {
+      await loadCertifications()
+      totalElements.value = certifications.value.length
+    } else if (section === 'packaging-types') {
+      // Kèm danh sách loại vỏ để ghép tên / đơn vị và chọn trong form
+      const [items] = await Promise.all([
+        adminPackagingTypes.list<AdminPackagingType[]>(),
+        loadPackagingTypes(true)
+      ])
+      packagingTypeItems.value = items
+      totalElements.value = packagingTypeItems.value.length
+    } else if (section === 'packaging-kinds') {
+      packagingKindItems.value = await adminPackagingKinds.list<AdminPackagingKind[]>()
+      totalElements.value = packagingKindItems.value.length
+    } else if (section === 'production-models') {
+      await loadProductionModelItems()
+      totalElements.value = productionModelItems.value.length
+    } else if (section === 'shelf-life-options') {
+      await loadShelfLifeItems()
+      totalElements.value = shelfLifeItems.value.length
     } else if (section === 'news') {
       newsCategories.value = await adminNews.listCategories<AdminCategory[]>()
       const result = await adminNews.list<PageResult<Article>>(page, PAGE_SIZE)
       articles.value = result.content
       totalPages.value = result.totalPages
       totalElements.value = result.totalElements
+    } else if (section === 'news-content-types') {
+      newsContentTypeItems.value = await adminNewsContentTypes.list<AdminNewsContentType[]>()
+      totalElements.value = newsContentTypeItems.value.length
     } else if (section === 'news-categories') {
       newsCategories.value = await adminCategories.list<AdminCategory[]>('news')
       totalElements.value = newsCategories.value.length
@@ -487,12 +626,14 @@ function openDashboardSection(section: 'products' | 'news' | 'recruitments' | 'a
 
 function resetProductForm() {
   Object.assign(productForm, {
-    id: 0, sku: '', name: '', nameEn: '', slug: '', shortDescription: '',
-    shortDescriptionEn: '', description: '', descriptionEn: '', rawMaterials: '',
-    rawMaterialsEn: '', packingSpecification: '', safetyCertificate: '',
-    placeOfOrigin: '', shelfLife: '', salesLocations: '', sellingPoints: '',
-    sellingPointsEn: '', paymentTerms: '', moq: '',
-    manufacturer: '', volume: '', thumbnailUrl: '', additionalImageUrls: [],
+    id: 0, sku: '', name: '', nameEn: '', nameZh: '', slug: '',
+    shortDescription: '', shortDescriptionEn: '', shortDescriptionZh: '',
+    description: '', descriptionEn: '', descriptionZh: '',
+    packingSpecification: '', packingSpecificationEn: '', packingSpecificationZh: '',
+    safetyCertificate: '', safetyCertificateImageUrls: [], certificationIds: [],
+    sellingPoints: '', sellingPointsEn: '', sellingPointsZh: '',
+    packagingType: '', productionModel: '', shelfLifeMonths: '', moq: '',
+    volume: '', thumbnailUrl: '', additionalImageUrls: [],
     isFeatured: false, status: 'DRAFT', categories: []
   })
 }
@@ -505,31 +646,47 @@ async function loadProductCategoryOptions() {
 async function openNewProduct() {
   resetProductForm()
   try {
-    await loadProductCategoryOptions()
+    // Danh mục + thư viện chứng nhận + loại bao bì để chọn trong form
+    await Promise.all([
+      loadProductCategoryOptions(), loadCertifications(), loadPackagingTypes(),
+      loadProductionModelItems(), loadShelfLifeItems()
+    ])
   } catch (error) {
-    errorMessage.value = error instanceof Error ? error.message : 'Không thể tải danh mục sản phẩm.'
+    errorMessage.value = error instanceof Error ? error.message : 'Không thể tải danh mục / chứng nhận / thông số sản phẩm.'
   }
   editor.value = 'product'
 }
 
 async function editProduct(item: Product) {
   try {
-    await loadProductCategoryOptions()
+    // Danh mục + thư viện chứng nhận + loại bao bì để chọn trong form
+    await Promise.all([
+      loadProductCategoryOptions(), loadCertifications(), loadPackagingTypes(),
+      loadProductionModelItems(), loadShelfLifeItems()
+    ])
   } catch (error) {
-    errorMessage.value = error instanceof Error ? error.message : 'Không thể tải danh mục sản phẩm.'
+    errorMessage.value = error instanceof Error ? error.message : 'Không thể tải danh mục / chứng nhận / thông số sản phẩm.'
   }
   Object.assign(productForm, {
     id: item.id, sku: item.sku, name: item.name, nameEn: item.nameEn || '',
+    nameZh: item.nameZh || '',
     slug: item.slug, shortDescription: item.shortDescription || '',
     shortDescriptionEn: item.shortDescriptionEn || '',
+    shortDescriptionZh: item.shortDescriptionZh || '',
     description: item.description || '', descriptionEn: item.descriptionEn || '',
-    manufacturer: item.manufacturer || '',
-    rawMaterials: item.rawMaterials || '', rawMaterialsEn: item.rawMaterialsEn || '',
+    descriptionZh: item.descriptionZh || '',
     volume: item.volume || '', packingSpecification: item.packingSpecification || '',
-    safetyCertificate: item.productSafetyCertificate || '', placeOfOrigin: item.placeOfOrigin || '',
-    shelfLife: item.shelfLife || '', salesLocations: item.salesLocations || '',
+    packingSpecificationEn: item.packingSpecificationEn || '',
+    packingSpecificationZh: item.packingSpecificationZh || '',
+    safetyCertificate: item.productSafetyCertificate || '',
+    safetyCertificateImageUrls: (item.safetyCertificateImageUrls || [])
+      .map((url) => resolveAdminImageUrl(url))
+      .filter((url): url is string => Boolean(url)),
+    certificationIds: (item.certifications || []).map((certification) => certification.id),
     sellingPoints: item.sellingPoints || '', sellingPointsEn: item.sellingPointsEn || '',
-    paymentTerms: item.paymentTerms || '', moq: item.moq || '',
+    sellingPointsZh: item.sellingPointsZh || '',
+    packagingType: item.packagingType || '', productionModel: item.productionModel || '',
+    shelfLifeMonths: item.shelfLifeMonths ? String(item.shelfLifeMonths) : '', moq: item.moq || '',
     thumbnailUrl: item.thumbnailUrl || '',
     additionalImageUrls: item.additionalImageUrls || [],
     isFeatured: item.isFeatured, status: item.status,
@@ -550,23 +707,27 @@ async function saveProduct() {
       sku: productForm.sku.trim(),
       name: productForm.name.trim(),
       nameEn: productForm.nameEn.trim() || null,
+      nameZh: productForm.nameZh.trim() || null,
       slug: productForm.slug.trim(),
       shortDescription: productForm.shortDescription.trim() || null,
       shortDescriptionEn: productForm.shortDescriptionEn.trim() || null,
+      shortDescriptionZh: productForm.shortDescriptionZh.trim() || null,
       description: productForm.description.trim() || null,
       descriptionEn: productForm.descriptionEn.trim() || null,
-      manufacturer: productForm.manufacturer.trim() || null,
-      rawMaterials: productForm.rawMaterials.trim() || null,
-      rawMaterialsEn: productForm.rawMaterialsEn.trim() || null,
+      descriptionZh: productForm.descriptionZh.trim() || null,
       volume: productForm.volume.trim() || null,
       packingSpecification: productForm.packingSpecification.trim() || null,
+      packingSpecificationEn: productForm.packingSpecificationEn.trim() || null,
+      packingSpecificationZh: productForm.packingSpecificationZh.trim() || null,
       safetyCertificate: productForm.safetyCertificate.trim() || null,
-      placeOfOrigin: productForm.placeOfOrigin.trim() || null,
-      shelfLife: productForm.shelfLife.trim() || null,
-      salesLocations: productForm.salesLocations.trim() || null,
+      safetyCertificateImageUrls: productForm.safetyCertificateImageUrls,
+      certificationIds: productForm.certificationIds,
       sellingPoints: productForm.sellingPoints.trim() || null,
       sellingPointsEn: productForm.sellingPointsEn.trim() || null,
-      paymentTerms: productForm.paymentTerms.trim() || null,
+      sellingPointsZh: productForm.sellingPointsZh.trim() || null,
+      packagingType: productForm.packagingType || null,
+      productionModel: productForm.productionModel || null,
+      shelfLifeMonths: productForm.shelfLifeMonths ? Number(productForm.shelfLifeMonths) : null,
       moq: productForm.moq.trim() || null,
       thumbnailUrl: productForm.thumbnailUrl.trim() || null,
       additionalImageUrls: productForm.additionalImageUrls,
@@ -606,9 +767,11 @@ function resetCategoryForm() {
       id: 0,
       name: '',
       nameEn: '',
+      nameZh: '',
       slug: '',
       description: '',
       descriptionEn: '',
+      descriptionZh: '',
       imageUrl: '',
       sortOrder: '0',
       active: true
@@ -627,9 +790,11 @@ function editCategory(kind: 'product' | 'news', item: AdminCategory) {
       id: item.id,
       name: item.name,
       nameEn: item.nameEn || '',
+      nameZh: item.nameZh || '',
       slug: item.slug,
       description: item.description || '',
       descriptionEn: item.descriptionEn || '',
+      descriptionZh: item.descriptionZh || '',
       imageUrl: item.imageUrl || '',
       sortOrder: String(item.sortOrder),
       active: item.active
@@ -643,9 +808,11 @@ async function saveCategory() {
       const body = {
         name: categoryForm.name.trim(),
         nameEn: categoryForm.nameEn.trim() || null,
+        nameZh: categoryForm.nameZh.trim() || null,
         slug: categoryForm.slug.trim(),
         description: categoryForm.description.trim() || null,
         descriptionEn: categoryForm.descriptionEn.trim() || null,
+        descriptionZh: categoryForm.descriptionZh.trim() || null,
         imageUrl: categoryEditorKind.value === 'product'
           ? categoryForm.imageUrl.trim() || null
           : null,
@@ -674,28 +841,412 @@ async function deleteCategory(kind: 'product' | 'news', item: AdminCategory) {
   }
 }
 
+// ---- Thư viện chứng nhận -------------------------------------------------
+const certificationImageUploading = ref(false)
+const certificationForm = reactive<CertificationEditorForm>({
+  id: 0, certName: '', certCode: '', issuedBy: '', certificateNumber: '',
+  issuedDate: '', validUntil: '', certificateUrl: '', notes: ''
+})
+
+async function loadCertifications() {
+  const items = await adminCertifications.list<AdminCertification[]>()
+  certifications.value = items.map((item) => ({
+    ...item,
+    certificateUrl: resolveAdminImageUrl(item.certificateUrl) ?? null
+  }))
+}
+
+function openNewCertification() {
+  Object.assign(certificationForm, {
+    id: 0, certName: '', certCode: '', issuedBy: '', certificateNumber: '',
+    issuedDate: '', validUntil: '', certificateUrl: '', notes: ''
+  })
+  editor.value = 'certification'
+}
+
+function editCertification(item: AdminCertification) {
+  Object.assign(certificationForm, {
+    id: item.id,
+    certName: item.certName,
+    certCode: item.certCode,
+    issuedBy: item.issuedBy || '',
+    certificateNumber: item.certificateNumber || '',
+    issuedDate: item.issuedDate || '',
+    validUntil: item.validUntil || '',
+    certificateUrl: item.certificateUrl || '',
+    notes: item.notes || ''
+  })
+  editor.value = 'certification'
+}
+
+async function saveCertification() {
+  errorMessage.value = ''
+  try {
+    await adminCertifications.save(certificationForm.id, {
+      certName: certificationForm.certName.trim(),
+      certCode: certificationForm.certCode.trim() || null,
+      issuedBy: certificationForm.issuedBy.trim() || null,
+      certificateNumber: certificationForm.certificateNumber.trim() || null,
+      issuedDate: certificationForm.issuedDate || null,
+      validUntil: certificationForm.validUntil || null,
+      certificateUrl: certificationForm.certificateUrl.trim() || null,
+      notes: certificationForm.notes.trim() || null
+    })
+    editor.value = null
+    successMessage.value = 'Đã lưu chứng nhận.'
+    await loadSection('certifications')
+  } catch (error) {
+    errorMessage.value = error instanceof Error ? error.message : 'Không thể lưu chứng nhận.'
+  }
+}
+
+async function deleteCertification(item: AdminCertification) {
+  const usage = item.productCount ? ` Chứng nhận đang được ${item.productCount} sản phẩm sử dụng và sẽ bị gỡ khỏi các sản phẩm đó.` : ''
+  if (!window.confirm(`Xóa chứng nhận "${item.certName}"?${usage}`)) return
+  try {
+    await adminCertifications.remove(item.id)
+    successMessage.value = 'Đã xóa chứng nhận.'
+    await loadSection('certifications')
+  } catch (error) {
+    errorMessage.value = error instanceof Error ? error.message : 'Không thể xóa chứng nhận.'
+  }
+}
+
+// ---- Loại bao bì (lon / chai) --------------------------------------------
+const packagingTypeForm = reactive<PackagingTypeEditorForm>({
+  id: 0, code: '', kind: 'can', sizeMl: '', style: '', containerFeet: '', sortOrder: '0', options: []
+})
+
+function openNewPackagingType() {
+  Object.assign(packagingTypeForm, {
+    id: 0, code: '', kind: packagingKinds.value[0]?.code || '', sizeMl: '', style: '', containerFeet: '', sortOrder: '0',
+    options: [{ unitsPerCarton: '24', cartonsPerContainer: '' }]
+  })
+  editor.value = 'packaging-type'
+}
+
+function editPackagingType(item: AdminPackagingType) {
+  Object.assign(packagingTypeForm, {
+    id: item.id,
+    code: item.code,
+    kind: item.kind,
+    sizeMl: String(item.sizeMl),
+    style: item.style || '',
+    containerFeet: item.containerFeet ? String(item.containerFeet) : '',
+    sortOrder: String(item.sortOrder ?? 0),
+    options: item.options.map((option) => ({
+      unitsPerCarton: String(option.unitsPerCarton),
+      cartonsPerContainer: option.cartonsPerContainer ? String(option.cartonsPerContainer) : ''
+    }))
+  })
+  editor.value = 'packaging-type'
+}
+
+async function savePackagingType() {
+  errorMessage.value = ''
+  const toNumber = (value: string) => value.trim() ? Number(value) : null
+  try {
+    await adminPackagingTypes.save(packagingTypeForm.id, {
+      code: packagingTypeForm.code.trim(),
+      kind: packagingTypeForm.kind,
+      sizeMl: Number(packagingTypeForm.sizeMl),
+      style: packagingTypeForm.style || null,
+      containerFeet: toNumber(packagingTypeForm.containerFeet),
+      sortOrder: toNumber(packagingTypeForm.sortOrder) ?? 0,
+      options: packagingTypeForm.options.map((option) => ({
+        unitsPerCarton: Number(option.unitsPerCarton),
+        cartonsPerContainer: toNumber(option.cartonsPerContainer)
+      }))
+    })
+    editor.value = null
+    successMessage.value = 'Đã lưu loại bao bì.'
+    await Promise.all([loadSection('packaging-types'), loadPackagingTypes(true)])
+  } catch (error) {
+    errorMessage.value = error instanceof Error ? error.message : 'Không thể lưu loại bao bì.'
+  }
+}
+
+async function deletePackagingType(item: AdminPackagingType) {
+  if (!window.confirm(`Xóa loại bao bì "${item.code}"?`)) return
+  try {
+    await adminPackagingTypes.remove(item.id)
+    successMessage.value = 'Đã xóa loại bao bì.'
+    await Promise.all([loadSection('packaging-types'), loadPackagingTypes(true)])
+  } catch (error) {
+    errorMessage.value = error instanceof Error ? error.message : 'Không thể xóa loại bao bì.'
+  }
+}
+
+// ---- Loại vỏ (Lon, Chai PET ...) -----------------------------------------
+const packagingKindForm = reactive<PackagingKindEditorForm>({
+  id: 0, code: '', name: '', nameEn: '', nameZh: '', unit: '', unitEn: '', unitZh: '', sortOrder: '0'
+})
+
+function openNewPackagingKind() {
+  Object.assign(packagingKindForm, {
+    id: 0, code: '', name: '', nameEn: '', nameZh: '', unit: '', unitEn: '', unitZh: '', sortOrder: '0'
+  })
+  editor.value = 'packaging-kind'
+}
+
+function editPackagingKind(item: AdminPackagingKind) {
+  Object.assign(packagingKindForm, {
+    id: item.id, code: item.code, name: item.name, nameEn: item.nameEn || '', nameZh: item.nameZh || '',
+    unit: item.unit, unitEn: item.unitEn || '', unitZh: item.unitZh || '', sortOrder: String(item.sortOrder ?? 0)
+  })
+  editor.value = 'packaging-kind'
+}
+
+async function savePackagingKind() {
+  errorMessage.value = ''
+  try {
+    await adminPackagingKinds.save(packagingKindForm.id, {
+      code: packagingKindForm.code.trim(),
+      name: packagingKindForm.name.trim(),
+      nameEn: packagingKindForm.nameEn.trim() || null,
+      nameZh: packagingKindForm.nameZh.trim() || null,
+      unit: packagingKindForm.unit.trim(),
+      unitEn: packagingKindForm.unitEn.trim() || null,
+      unitZh: packagingKindForm.unitZh.trim() || null,
+      sortOrder: packagingKindForm.sortOrder.trim() ? Number(packagingKindForm.sortOrder) : 0
+    })
+    editor.value = null
+    successMessage.value = 'Đã lưu loại vỏ.'
+    await Promise.all([loadSection('packaging-kinds'), loadPackagingTypes(true)])
+  } catch (error) {
+    errorMessage.value = error instanceof Error ? error.message : 'Không thể lưu loại vỏ.'
+  }
+}
+
+async function deletePackagingKind(item: AdminPackagingKind) {
+  if (!window.confirm(`Xóa loại vỏ "${item.name}"?`)) return
+  try {
+    await adminPackagingKinds.remove(item.id)
+    successMessage.value = 'Đã xóa loại vỏ.'
+    await Promise.all([loadSection('packaging-kinds'), loadPackagingTypes(true)])
+  } catch (error) {
+    errorMessage.value = error instanceof Error ? error.message : 'Không thể xóa loại vỏ.'
+  }
+}
+
+// ---- Nguyên liệu (OEM / ODM ...) và mốc hạn sử dụng ---------------------
+const productionModelForm = reactive<ProductionModelEditorForm>({
+  id: 0, code: '', name: '', nameEn: '', nameZh: '', sortOrder: '0'
+})
+const shelfLifeForm = reactive<ShelfLifeOptionEditorForm>({ id: 0, months: '' })
+
+async function loadProductionModelItems() {
+  productionModelItems.value = await adminProductionModels.list<AdminProductionModel[]>()
+}
+
+async function loadShelfLifeItems() {
+  shelfLifeItems.value = await adminShelfLifeOptions.list<AdminShelfLifeOption[]>()
+}
+
+function openNewProductionModel() {
+  Object.assign(productionModelForm, { id: 0, code: '', name: '', nameEn: '', nameZh: '', sortOrder: '0' })
+  editor.value = 'production-model'
+}
+
+function editProductionModel(item: AdminProductionModel) {
+  Object.assign(productionModelForm, {
+    id: item.id, code: item.code, name: item.name, nameEn: item.nameEn || '', nameZh: item.nameZh || '',
+    sortOrder: String(item.sortOrder ?? 0)
+  })
+  editor.value = 'production-model'
+}
+
+async function saveProductionModel() {
+  errorMessage.value = ''
+  try {
+    await adminProductionModels.save(productionModelForm.id, {
+      code: productionModelForm.code.trim(),
+      name: productionModelForm.name.trim(),
+      nameEn: productionModelForm.nameEn.trim() || null,
+      nameZh: productionModelForm.nameZh.trim() || null,
+      sortOrder: productionModelForm.sortOrder.trim() ? Number(productionModelForm.sortOrder) : 0
+    })
+    editor.value = null
+    successMessage.value = 'Đã lưu nguyên liệu.'
+    await Promise.all([loadSection('production-models'), loadProductionModels(true)])
+  } catch (error) {
+    errorMessage.value = error instanceof Error ? error.message : 'Không thể lưu nguyên liệu.'
+  }
+}
+
+async function deleteProductionModel(item: AdminProductionModel) {
+  if (!window.confirm(`Xóa nguyên liệu "${item.name}"?`)) return
+  try {
+    await adminProductionModels.remove(item.id)
+    successMessage.value = 'Đã xóa nguyên liệu.'
+    await Promise.all([loadSection('production-models'), loadProductionModels(true)])
+  } catch (error) {
+    errorMessage.value = error instanceof Error ? error.message : 'Không thể xóa nguyên liệu.'
+  }
+}
+
+function openNewShelfLife() {
+  Object.assign(shelfLifeForm, { id: 0, months: '' })
+  editor.value = 'shelf-life'
+}
+
+function editShelfLife(item: AdminShelfLifeOption) {
+  Object.assign(shelfLifeForm, { id: item.id, months: String(item.months) })
+  editor.value = 'shelf-life'
+}
+
+async function saveShelfLife() {
+  errorMessage.value = ''
+  try {
+    await adminShelfLifeOptions.save(shelfLifeForm.id, { months: Number(shelfLifeForm.months) })
+    editor.value = null
+    successMessage.value = 'Đã lưu mốc hạn sử dụng.'
+    await loadSection('shelf-life-options')
+  } catch (error) {
+    errorMessage.value = error instanceof Error ? error.message : 'Không thể lưu mốc hạn sử dụng.'
+  }
+}
+
+async function deleteShelfLife(item: AdminShelfLifeOption) {
+  if (!window.confirm(`Xóa mốc hạn sử dụng ${item.months} tháng?`)) return
+  try {
+    await adminShelfLifeOptions.remove(item.id)
+    successMessage.value = 'Đã xóa mốc hạn sử dụng.'
+    await loadSection('shelf-life-options')
+  } catch (error) {
+    errorMessage.value = error instanceof Error ? error.message : 'Không thể xóa mốc hạn sử dụng.'
+  }
+}
+
+// ---- Loại nội dung bài viết ----------------------------------------------
+const newsContentTypeForm = reactive<NewsContentTypeEditorForm>({
+  id: 0, code: '', urlSlug: '', name: '', nameEn: '', nameZh: '', sortOrder: '0'
+})
+
+function openNewNewsContentType() {
+  Object.assign(newsContentTypeForm, { id: 0, code: '', urlSlug: '', name: '', nameEn: '', nameZh: '', sortOrder: '0' })
+  editor.value = 'news-content-type'
+}
+
+function editNewsContentType(item: AdminNewsContentType) {
+  Object.assign(newsContentTypeForm, {
+    id: item.id, code: item.code, urlSlug: item.urlSlug, name: item.name,
+    nameEn: item.nameEn || '', nameZh: item.nameZh || '', sortOrder: String(item.sortOrder ?? 0)
+  })
+  editor.value = 'news-content-type'
+}
+
+async function saveNewsContentType() {
+  errorMessage.value = ''
+  try {
+    await adminNewsContentTypes.save(newsContentTypeForm.id, {
+      code: newsContentTypeForm.code.trim(),
+      urlSlug: newsContentTypeForm.urlSlug.trim(),
+      name: newsContentTypeForm.name.trim(),
+      nameEn: newsContentTypeForm.nameEn.trim() || null,
+      nameZh: newsContentTypeForm.nameZh.trim() || null,
+      sortOrder: newsContentTypeForm.sortOrder.trim() ? Number(newsContentTypeForm.sortOrder) : 0
+    })
+    editor.value = null
+    successMessage.value = 'Đã lưu loại nội dung.'
+    await Promise.all([loadSection('news-content-types'), loadNewsContentTypes(true)])
+  } catch (error) {
+    errorMessage.value = error instanceof Error ? error.message : 'Không thể lưu loại nội dung.'
+  }
+}
+
+async function deleteNewsContentType(item: AdminNewsContentType) {
+  if (!window.confirm(`Xóa loại nội dung "${item.name}"?`)) return
+  try {
+    await adminNewsContentTypes.remove(item.id)
+    successMessage.value = 'Đã xóa loại nội dung.'
+    await Promise.all([loadSection('news-content-types'), loadNewsContentTypes(true)])
+  } catch (error) {
+    errorMessage.value = error instanceof Error ? error.message : 'Không thể xóa loại nội dung.'
+  }
+}
+
 function resetArticleForm() {
   Object.assign(articleForm, {
-    id: 0, title: '', titleEn: '', slug: '', summary: '', summaryEn: '', content: '',
-    contentEn: '', imageUrl: '', videoUrl: '', newsCategoryId: '',
-    eventType: 'NEWS', status: 'DRAFT', featured: false
+    id: 0, title: '', titleEn: '', titleZh: '', slug: '',
+    summary: '', summaryEn: '', summaryZh: '', content: '',
+    contentEn: '', contentZh: '', imageUrl: '', videoUrl: '',
+    seoTitle: '', seoTitleEn: '', seoTitleZh: '',
+    seoDescription: '', seoDescriptionEn: '', seoDescriptionZh: '',
+    newsCategoryId: '',
+    eventType: newsContentTypes.value[0]?.code || 'NEWS', status: 'DRAFT', featured: false
   })
 }
 
+// ---- Trang tạo / sửa bài viết theo URL: /admin/news/new, /admin/news/{slug} ----
+const articleRouteSlug = computed(() => {
+  const match = /^\/admin\/news\/([^/]+)\/?$/.exec(route.path)
+  return match ? decodeURIComponent(match[1]) : ''
+})
+
 function openNewArticle() {
-  resetArticleForm()
-  editor.value = 'article'
+  void router.push('/admin/news/new')
 }
 
 function editArticle(item: Article) {
+  void router.push(`/admin/news/${encodeURIComponent(item.slug)}`)
+}
+
+/** Thanh bên: đang ở trang sửa bài mà bấm "Bài viết" thì quay về danh sách. */
+function openSectionFromSidebar(section: Section) {
+  if (section === 'news' && articleRouteSlug.value) {
+    void router.push('/admin/news')
+    return
+  }
+  void loadSection(section)
+}
+
+function closeArticleEditor() {
+  void router.push('/admin/news')
+}
+
+/** Mở / đóng trang sửa bài theo URL hiện tại. */
+async function syncArticleRoute() {
+  const slug = articleRouteSlug.value
+  if (!slug) {
+    if (editor.value === 'article') editor.value = null
+    return
+  }
+  if (slug === 'new') {
+    errorMessage.value = ''
+    resetArticleForm()
+    editor.value = 'article'
+    return
+  }
+  if (editor.value === 'article' && articleForm.id && articleForm.slug === slug) return
+  editor.value = null
+  try {
+    const item = articles.value.find((article) => article.slug === slug)
+      ?? await adminNews.getBySlug<Article>(slug)
+    errorMessage.value = ''
+    fillArticleForm(item)
+    editor.value = 'article'
+  } catch {
+    errorMessage.value = `Không tìm thấy bài viết "${slug}". Có thể slug đã đổi hoặc bài đã bị xóa.`
+    void router.replace('/admin/news')
+  }
+}
+
+function fillArticleForm(item: Article) {
   Object.assign(articleForm, {
-    id: item.id, title: item.title, titleEn: item.titleEn || '', slug: item.slug,
-    summary: item.summary || '', summaryEn: item.summaryEn || '', content: item.content,
-    contentEn: item.contentEn || '', imageUrl: item.imageUrl || '', videoUrl: item.videoUrl || '',
+    id: item.id, title: item.title, titleEn: item.titleEn || '',
+    titleZh: item.titleZh || '', slug: item.slug,
+    summary: item.summary || '', summaryEn: item.summaryEn || '',
+    summaryZh: item.summaryZh || '', content: item.content,
+    contentEn: item.contentEn || '', contentZh: item.contentZh || '',
+    imageUrl: item.imageUrl || '', videoUrl: item.videoUrl || '',
+    seoTitle: item.seoTitle || '', seoTitleEn: item.seoTitleEn || '',
+    seoTitleZh: item.seoTitleZh || '',
+    seoDescription: item.seoDescription || '', seoDescriptionEn: item.seoDescriptionEn || '',
+    seoDescriptionZh: item.seoDescriptionZh || '',
     newsCategoryId: item.newsCategoryId == null ? '' : String(item.newsCategoryId),
     eventType: item.eventType, status: item.status, featured: item.featured
   })
-  editor.value = 'article'
 }
 
 async function saveArticle() {
@@ -709,13 +1260,22 @@ async function saveArticle() {
     const body = {
       title: articleForm.title.trim(),
       titleEn: articleForm.titleEn.trim() || null,
+      titleZh: articleForm.titleZh.trim() || null,
       slug: articleForm.slug.trim(),
       summary: articleForm.summary.trim() || null,
       summaryEn: articleForm.summaryEn.trim() || null,
+      summaryZh: articleForm.summaryZh.trim() || null,
       content: articleForm.content.trim(),
       contentEn: articleForm.contentEn.trim() || null,
+      contentZh: articleForm.contentZh.trim() || null,
       imageUrl: articleForm.imageUrl.trim() || null,
       videoUrl: articleForm.videoUrl.trim() || null,
+      seoTitle: articleForm.seoTitle.trim() || null,
+      seoTitleEn: articleForm.seoTitleEn.trim() || null,
+      seoTitleZh: articleForm.seoTitleZh.trim() || null,
+      seoDescription: articleForm.seoDescription.trim() || null,
+      seoDescriptionEn: articleForm.seoDescriptionEn.trim() || null,
+      seoDescriptionZh: articleForm.seoDescriptionZh.trim() || null,
       newsCategoryId: articleForm.newsCategoryId ? Number(articleForm.newsCategoryId) : null,
       eventType: articleForm.eventType,
       status: articleForm.status,
@@ -723,8 +1283,9 @@ async function saveArticle() {
     }
     await adminNews.save(articleForm.id, body)
     editor.value = null
-    successMessage.value = 'Đã lưu bài viết.'
+    await router.push('/admin/news')
     await loadSection('news')
+    successMessage.value = 'Đã lưu bài viết.'
   } catch (error) {
     errorMessage.value = error instanceof Error ? error.message : 'Không thể lưu bài viết.'
   }
@@ -743,9 +1304,11 @@ async function deleteArticle(item: Article) {
 
 function resetRecruitmentForm() {
   Object.assign(recruitmentForm, {
-    id: 0, positionCode: '', positionName: '', positionNameEn: '', department: '',
+    id: 0, positionCode: '', positionName: '', positionNameEn: '', positionNameZh: '',
+    department: '',
     location: '', employmentType: 'FULL_TIME', quantity: '1', requirements: '',
-    requirementsEn: '', benefits: '', benefitsEn: '', salaryMin: '', salaryMax: '',
+    requirementsEn: '', requirementsZh: '',
+    benefits: '', benefitsEn: '', benefitsZh: '', salaryMin: '', salaryMax: '',
     deadline: '', status: 'DRAFT'
   })
 }
@@ -758,11 +1321,14 @@ function openNewRecruitment() {
 function editRecruitment(item: Recruitment) {
   Object.assign(recruitmentForm, {
     id: item.id, positionCode: item.positionCode, positionName: item.positionName,
-    positionNameEn: item.positionNameEn || '', department: item.department || '',
+    positionNameEn: item.positionNameEn || '', positionNameZh: item.positionNameZh || '',
+    department: item.department || '',
     location: item.location || '', employmentType: item.employmentType,
     quantity: String(item.quantity), requirements: item.requirements,
-    requirementsEn: item.requirementsEn || '', benefits: item.benefits,
-    benefitsEn: item.benefitsEn || '', salaryMin: item.salaryMin == null ? '' : String(item.salaryMin),
+    requirementsEn: item.requirementsEn || '', requirementsZh: item.requirementsZh || '',
+    benefits: item.benefits,
+    benefitsEn: item.benefitsEn || '', benefitsZh: item.benefitsZh || '',
+    salaryMin: item.salaryMin == null ? '' : String(item.salaryMin),
     salaryMax: item.salaryMax == null ? '' : String(item.salaryMax),
     deadline: item.deadline || '', status: item.status
   })
@@ -776,14 +1342,17 @@ async function saveRecruitment() {
       positionCode: recruitmentForm.positionCode.trim(),
       positionName: recruitmentForm.positionName.trim(),
       positionNameEn: recruitmentForm.positionNameEn.trim() || null,
+      positionNameZh: recruitmentForm.positionNameZh.trim() || null,
       department: recruitmentForm.department.trim() || null,
       location: recruitmentForm.location.trim() || null,
       employmentType: recruitmentForm.employmentType,
       quantity: Number(recruitmentForm.quantity),
       requirements: recruitmentForm.requirements.trim(),
       requirementsEn: recruitmentForm.requirementsEn.trim() || null,
+      requirementsZh: recruitmentForm.requirementsZh.trim() || null,
       benefits: recruitmentForm.benefits.trim(),
       benefitsEn: recruitmentForm.benefitsEn.trim() || null,
+      benefitsZh: recruitmentForm.benefitsZh.trim() || null,
       salaryMin: recruitmentForm.salaryMin ? Number(recruitmentForm.salaryMin) : null,
       salaryMax: recruitmentForm.salaryMax ? Number(recruitmentForm.salaryMax) : null,
       deadline: recruitmentForm.deadline || null,
@@ -931,28 +1500,38 @@ function closeCvPreview() {
 
 onMounted(() => {
   if (!token.value) return
-  loadSectionFromRoute()
+  void loadSectionFromRoute()
 })
 
 function sectionFromRoute(path: string): Section {
   if (path === '/admin/dashboard') return 'overview'
   if (path === '/admin/catelogyproduct') return 'product-categories'
+  if (path === '/admin/certifications') return 'certifications'
+  if (path === '/admin/packaging-types') return 'packaging-types'
+  if (path === '/admin/packaging-kinds') return 'packaging-kinds'
+  if (path === '/admin/production-models') return 'production-models'
+  if (path === '/admin/shelf-life-options') return 'shelf-life-options'
   if (path === '/admin/news-categories') return 'news-categories'
-  if (path === '/admin/news') return 'news'
+  if (path === '/admin/news-content-types') return 'news-content-types'
+  if (path === '/admin/news' || path.startsWith('/admin/news/')) return 'news'
   if (path === '/admin/recruitments') return 'recruitments'
   if (path === '/admin/applications') return 'applications'
   if (path === '/admin/contacts') return 'contacts'
   return 'products'
 }
 
-function loadSectionFromRoute() {
-  void loadSection(sectionFromRoute(route.path))
+async function loadSectionFromRoute() {
+  await loadSection(sectionFromRoute(route.path))
+  await syncArticleRoute()
 }
 
-watch(() => route.path, (path) => {
-  if (token.value) {
-    void loadSection(sectionFromRoute(path))
-  }
+watch(() => route.path, async (path, previousPath) => {
+  if (!token.value) return
+  const section = sectionFromRoute(path)
+  // Qua lại giữa danh sách bài viết và trang sửa bài: không tải lại danh sách
+  const withinNews = section === 'news' && sectionFromRoute(previousPath || '') === 'news'
+  if (!withinNews || activeSection.value !== section) await loadSection(section)
+  await syncArticleRoute()
 })
 onBeforeUnmount(closeCvPreview)
 </script>
@@ -985,19 +1564,23 @@ onBeforeUnmount(closeCvPreview)
         <span class="brand-mark small"><img :src="CGlogo" alt="Châu Giang Food"></span>
         <span><strong>CHÂU GIANG</strong><small>ADMIN CONSOLE</small></span>
       </button>
-      <p class="nav-caption">QUẢN LÝ</p>
       <nav class="admin-nav" aria-label="Điều hướng quản trị">
-        <button v-for="section in sections" :key="section" type="button" :class="{ active: activeSection === section }"
-          @click="loadSection(section)">
-          <span class="nav-icon" aria-hidden="true">{{ sectionIcons[section] }}</span>
-          <span class="nav-label">{{ sectionLabels[section] }}</span>
-          <span v-if="section === 'applications' && report?.newApplications" class="nav-count">
-            {{ report.newApplications }}
-          </span>
-          <span v-if="section === 'contacts' && report?.unansweredContacts" class="nav-count">
-            {{ report.unansweredContacts }}
-          </span>
-        </button>
+        <div v-for="group in navGroups" :key="group.label || 'main'" class="nav-group"
+          role="group" :aria-label="group.label || 'Tổng quan'">
+          <p v-if="group.label" class="nav-caption">{{ group.label }}</p>
+          <button v-for="section in group.sections" :key="section" type="button"
+            :class="{ active: activeSection === section }" :title="sectionLabels[section]"
+            @click="openSectionFromSidebar(section)">
+            <span class="nav-icon" aria-hidden="true">{{ sectionIcons[section] }}</span>
+            <span class="nav-label">{{ sectionLabels[section] }}</span>
+            <span v-if="section === 'applications' && report?.newApplications" class="nav-count">
+              {{ report.newApplications }}
+            </span>
+            <span v-if="section === 'contacts' && report?.unansweredContacts" class="nav-count">
+              {{ report.unansweredContacts }}
+            </span>
+          </button>
+        </div>
       </nav>
       <div class="sidebar-bottom">
         <a href="/" class="public-link">← Xem website</a>
@@ -1039,6 +1622,28 @@ onBeforeUnmount(closeCvPreview)
         :items="productCategories" kind="product" :loading="loading"
         @add="openNewCategory('product')" @edit="editCategory('product', $event)"
         @delete="deleteCategory('product', $event)" @refresh="loadSection('product-categories')" />
+      <AdminCertificationsPage v-else-if="activeSection === 'certifications'" :items="certifications"
+        :loading="loading" @add="openNewCertification" @edit="editCertification"
+        @delete="deleteCertification" @refresh="loadSection('certifications')" />
+      <AdminPackagingTypesPage v-else-if="activeSection === 'packaging-types'" :items="packagingTypeItems"
+        :loading="loading" @add="openNewPackagingType" @edit="editPackagingType"
+        @delete="deletePackagingType" @refresh="loadSection('packaging-types')" />
+      <AdminPackagingKindsPage v-else-if="activeSection === 'packaging-kinds'" :items="packagingKindItems"
+        :loading="loading" @add="openNewPackagingKind" @edit="editPackagingKind"
+        @delete="deletePackagingKind" @refresh="loadSection('packaging-kinds')" />
+      <AdminProductionModelsPage v-else-if="activeSection === 'production-models'" :items="productionModelItems"
+        :loading="loading" @add="openNewProductionModel" @edit="editProductionModel"
+        @delete="deleteProductionModel" @refresh="loadSection('production-models')" />
+      <AdminShelfLifeOptionsPage v-else-if="activeSection === 'shelf-life-options'" :items="shelfLifeItems"
+        :loading="loading" @add="openNewShelfLife" @edit="editShelfLife"
+        @delete="deleteShelfLife" @refresh="loadSection('shelf-life-options')" />
+      <template v-else-if="activeSection === 'news' && articleRouteSlug">
+        <AdminArticleEditorModal v-if="editor === 'article'" v-model:form="articleForm" as-page
+          :category-options="newsCategories" :upload-cropped-image="uploadCroppedArticleImage"
+          @close="closeArticleEditor" @save="saveArticle"
+          @upload-image="uploadAdminImage($event, 'news')" />
+        <div v-else class="loading-state">Đang tải bài viết...</div>
+      </template>
       <AdminNewsPage v-else-if="activeSection === 'news'" :items="articles" :loading="loading"
         :total-elements="totalElements" :current-page="currentPage" :total-pages="totalPages" @add="openNewArticle"
         @edit="editArticle" @archive="deleteArticle" @refresh="loadSection('news')"
@@ -1047,6 +1652,9 @@ onBeforeUnmount(closeCvPreview)
         :items="newsCategories" kind="news" :loading="loading"
         @add="openNewCategory('news')" @edit="editCategory('news', $event)"
         @delete="deleteCategory('news', $event)" @refresh="loadSection('news-categories')" />
+      <AdminNewsContentTypesPage v-else-if="activeSection === 'news-content-types'" :items="newsContentTypeItems"
+        :loading="loading" @add="openNewNewsContentType" @edit="editNewsContentType"
+        @delete="deleteNewsContentType" @refresh="loadSection('news-content-types')" />
       <AdminRecruitmentsPage v-else-if="activeSection === 'recruitments'" :items="recruitments" :loading="loading"
         :total-elements="totalElements" :current-page="currentPage" :total-pages="totalPages" @add="openNewRecruitment"
         @edit="editRecruitment" @close="closeRecruitment" @refresh="loadSection('recruitments')"
@@ -1060,17 +1668,29 @@ onBeforeUnmount(closeCvPreview)
     </main>
 
     <AdminProductEditorModal v-if="editor === 'product'" v-model:form="productForm"
-      :category-options="productCategoryOptions" @close="editor = null" @save="saveProduct"
+      :category-options="productCategoryOptions" :certification-options="certifications"
+      :production-model-options="productionModelItems" :shelf-life-options="shelfLifeItems"
+      @close="editor = null" @save="saveProduct"
       @upload-image="uploadAdminImage($event, 'products')"
-      @upload-additional-images="uploadAdditionalProductImages" />
-    <AdminArticleEditorModal v-else-if="editor === 'article'" v-model:form="articleForm"
-      :category-options="newsCategories" :upload-cropped-image="uploadCroppedArticleImage"
-      @close="editor = null" @save="saveArticle"
-      @upload-image="uploadAdminImage($event, 'news')" />
+      @upload-additional-images="uploadAdditionalProductImages"
+      @upload-safety-certificate-images="uploadSafetyCertificateImages" />
     <AdminCategoryEditorModal v-else-if="editor === 'category'" :form="categoryForm"
       :kind="categoryEditorKind" :image-uploading="categoryImageUploading"
       @close="editor = null" @save="saveCategory"
       @upload-image="uploadAdminImage($event, 'categories')" />
+    <AdminCertificationEditorModal v-else-if="editor === 'certification'" v-model:form="certificationForm"
+      :image-uploading="certificationImageUploading" @close="editor = null" @save="saveCertification"
+      @upload-image="uploadAdminImage($event, 'certifications')" />
+    <AdminPackagingTypeEditorModal v-else-if="editor === 'packaging-type'" v-model:form="packagingTypeForm"
+      @close="editor = null" @save="savePackagingType" />
+    <AdminPackagingKindEditorModal v-else-if="editor === 'packaging-kind'" v-model:form="packagingKindForm"
+      @close="editor = null" @save="savePackagingKind" />
+    <AdminProductionModelEditorModal v-else-if="editor === 'production-model'" v-model:form="productionModelForm"
+      @close="editor = null" @save="saveProductionModel" />
+    <AdminShelfLifeOptionEditorModal v-else-if="editor === 'shelf-life'" v-model:form="shelfLifeForm"
+      @close="editor = null" @save="saveShelfLife" />
+    <AdminNewsContentTypeEditorModal v-else-if="editor === 'news-content-type'" v-model:form="newsContentTypeForm"
+      @close="editor = null" @save="saveNewsContentType" />
     <AdminRecruitmentEditorModal v-else-if="editor === 'recruitment'" v-model:form="recruitmentForm"
       @close="editor = null" @save="saveRecruitment" />
 
@@ -1914,6 +2534,10 @@ tbody tr:last-child td {
     overflow-x: auto;
   }
 
+  .nav-group {
+    display: contents;
+  }
+
   .admin-nav button {
     flex: 0 0 auto;
     width: auto;
@@ -2059,7 +2683,25 @@ tbody tr:last-child td {
 }
 
 .admin-nav {
+  gap: 14px;
+}
+
+.nav-group {
+  display: grid;
   gap: 4px;
+}
+
+.nav-group .nav-caption {
+  margin: 0 0 2px;
+}
+
+.admin-shell.sidebar-collapsed .nav-group + .nav-group {
+  padding-top: 10px;
+  border-top: 1px solid rgba(202, 221, 208, .1);
+}
+
+.admin-shell.sidebar-collapsed .nav-group {
+  justify-items: center;
 }
 
 .admin-nav button {
@@ -2405,6 +3047,13 @@ tbody tr:last-child td {
 
   .admin-nav {
     width: 100%;
+    gap: 4px;
+  }
+
+  /* Trên mobile thanh điều hướng cuộn ngang: bỏ khung nhóm, giữ các nút liền nhau */
+  .nav-group,
+  .admin-shell.sidebar-collapsed .nav-group {
+    display: contents;
   }
 
   .admin-nav button {

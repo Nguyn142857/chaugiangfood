@@ -93,7 +93,7 @@
 
 @font-face {
   font-family: 'Fz Poppins';
-  src: url('./assets/Fz Poppins/FZ Poppins-Thin.ttf') format('truetype');
+  src: url('./assets/Fz Poppins/FZ Poppins-Thin.woff2') format('woff2');
   font-weight: 100;
   font-style: normal;
   font-display: swap;
@@ -101,7 +101,7 @@
 
 @font-face {
   font-family: 'Fz Poppins';
-  src: url('./assets/Fz Poppins/FZ Poppins-ThinItalic.ttf') format('truetype');
+  src: url('./assets/Fz Poppins/FZ Poppins-ThinItalic.woff2') format('woff2');
   font-weight: 100;
   font-style: italic;
   font-display: swap;
@@ -109,7 +109,7 @@
 
 @font-face {
   font-family: 'Fz Poppins';
-  src: url('./assets/Fz Poppins/FZ Poppins-ExtraLight.ttf') format('truetype');
+  src: url('./assets/Fz Poppins/FZ Poppins-ExtraLight.woff2') format('woff2');
   font-weight: 200;
   font-style: normal;
   font-display: swap;
@@ -117,7 +117,7 @@
 
 @font-face {
   font-family: 'Fz Poppins';
-  src: url('./assets/Fz Poppins/FZ Poppins-ExtraLightItalic.ttf') format('truetype');
+  src: url('./assets/Fz Poppins/FZ Poppins-ExtraLightItalic.woff2') format('woff2');
   font-weight: 200;
   font-style: italic;
   font-display: swap;
@@ -125,7 +125,7 @@
 
 @font-face {
   font-family: 'Fz Poppins';
-  src: url('./assets/Fz Poppins/FZ Poppins-Light.ttf') format('truetype');
+  src: url('./assets/Fz Poppins/FZ Poppins-Light.woff2') format('woff2');
   font-weight: 300;
   font-style: normal;
   font-display: swap;
@@ -133,7 +133,7 @@
 
 @font-face {
   font-family: 'Fz Poppins';
-  src: url('./assets/Fz Poppins/FZ Poppins-LightItalic.ttf') format('truetype');
+  src: url('./assets/Fz Poppins/FZ Poppins-LightItalic.woff2') format('woff2');
   font-weight: 300;
   font-style: italic;
   font-display: swap;
@@ -141,7 +141,7 @@
 
 @font-face {
   font-family: 'Fz Poppins';
-  src: url('./assets/Fz Poppins/FZ Poppins-Regular.ttf') format('truetype');
+  src: url('./assets/Fz Poppins/FZ Poppins-Regular.woff2') format('woff2');
   font-weight: 400;
   font-style: normal;
   font-display: swap;
@@ -149,7 +149,7 @@
 
 @font-face {
   font-family: 'Fz Poppins';
-  src: url('./assets/Fz Poppins/FZ Poppins-Italic.ttf') format('truetype');
+  src: url('./assets/Fz Poppins/FZ Poppins-Italic.woff2') format('woff2');
   font-weight: 400;
   font-style: italic;
   font-display: swap;
@@ -157,7 +157,7 @@
 
 @font-face {
   font-family: 'Fz Poppins';
-  src: url('./assets/Fz Poppins/FZ Poppins-Medium.ttf') format('truetype');
+  src: url('./assets/Fz Poppins/FZ Poppins-Medium.woff2') format('woff2');
   font-weight: 500;
   font-style: normal;
   font-display: swap;
@@ -165,7 +165,7 @@
 
 @font-face {
   font-family: 'Fz Poppins';
-  src: url('./assets/Fz Poppins/FZ Poppins-MediumItalic.ttf') format('truetype');
+  src: url('./assets/Fz Poppins/FZ Poppins-MediumItalic.woff2') format('woff2');
   font-weight: 500;
   font-style: italic;
   font-display: swap;
@@ -173,7 +173,7 @@
 
 @font-face {
   font-family: 'Fz Poppins';
-  src: url('./assets/Fz Poppins/FZ Poppins-SemiBold.ttf') format('truetype');
+  src: url('./assets/Fz Poppins/FZ Poppins-SemiBold.woff2') format('woff2');
   font-weight: 600;
   font-style: normal;
   font-display: swap;
@@ -181,7 +181,7 @@
 
 @font-face {
   font-family: 'Fz Poppins';
-  src: url('./assets/Fz Poppins/FZ Poppins-SemiBoldItalic.ttf') format('truetype');
+  src: url('./assets/Fz Poppins/FZ Poppins-SemiBoldItalic.woff2') format('woff2');
   font-weight: 600;
   font-style: italic;
   font-display: swap;
@@ -189,7 +189,7 @@
 
 @font-face {
   font-family: 'Fz Poppins';
-  src: url('./assets/Fz Poppins/FZ Poppins-Bold.ttf') format('truetype');
+  src: url('./assets/Fz Poppins/FZ Poppins-Bold.woff2') format('woff2');
   font-weight: 700;
   font-style: normal;
   font-display: swap;
@@ -197,7 +197,7 @@
 
 @font-face {
   font-family: 'Fz Poppins';
-  src: url('./assets/Fz Poppins/FZ Poppins-BoldItalic.ttf') format('truetype');
+  src: url('./assets/Fz Poppins/FZ Poppins-BoldItalic.woff2') format('woff2');
   font-weight: 700;
   font-style: italic;
   font-display: swap;
@@ -205,7 +205,7 @@
 
 @font-face {
   font-family: 'Fz Poppins';
-  src: url('./assets/Fz Poppins/FZ Poppins-ExtraBold.ttf') format('truetype');
+  src: url('./assets/Fz Poppins/FZ Poppins-ExtraBold.woff2') format('woff2');
   font-weight: 800;
   font-style: normal;
   font-display: swap;
@@ -213,7 +213,7 @@
 
 @font-face {
   font-family: 'Fz Poppins';
-  src: url('./assets/Fz Poppins/FZ Poppins-ExtraBoldItalic.ttf') format('truetype');
+  src: url('./assets/Fz Poppins/FZ Poppins-ExtraBoldItalic.woff2') format('woff2');
   font-weight: 800;
   font-style: italic;
   font-display: swap;
@@ -221,7 +221,7 @@
 
 @font-face {
   font-family: 'Fz Poppins';
-  src: url('./assets/Fz Poppins/FZ Poppins-Black.ttf') format('truetype');
+  src: url('./assets/Fz Poppins/FZ Poppins-Black.woff2') format('woff2');
   font-weight: 900;
   font-style: normal;
   font-display: swap;
@@ -229,7 +229,7 @@
 
 @font-face {
   font-family: 'Fz Poppins';
-  src: url('./assets/Fz Poppins/FZ Poppins-BlackItalic.ttf') format('truetype');
+  src: url('./assets/Fz Poppins/FZ Poppins-BlackItalic.woff2') format('woff2');
   font-weight: 900;
   font-style: italic;
   font-display: swap;
@@ -239,7 +239,8 @@ html,body {
   font-family: var(--font-sans);
   width: 100%;
   max-width: 100%;
-  overflow-x: hidden;
+  /* clip (không phải hidden) để không tạo scroll container, giữ position: sticky hoạt động */
+  overflow-x: clip;
   margin: 0;
   padding: 0;
 }
@@ -380,59 +381,149 @@ code {
   }
 }
 
+/* ==========================================================================
+ * MOTION SYSTEM – hiệu ứng động dùng chung toàn site
+ * Logic gán hiệu ứng: src/utils/revealAnimations.ts
+ * ========================================================================== */
+
+:root {
+  --motion-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --motion-ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-ease-in: cubic-bezier(0.55, 0, 0.75, 0.15);
+  --motion-duration: 0.9s;
+  --motion-duration-long: 1.25s;
+  --motion-distance: 40px;
+}
+
+/* --- Banner các trang con: "thở" chậm ------------------------------------ */
 .hero-bg,
 .cg-banner-bg {
-  animation: cg-page-banner-drift 24s ease-in-out infinite alternate;
+  animation: cg-page-banner-drift 28s ease-in-out infinite alternate;
   transform-origin: center;
 }
 
 @keyframes cg-page-banner-drift {
   from {
-    transform: scale(1);
+    transform: scale(1.02);
   }
 
   to {
-    transform: scale(1.035);
+    transform: scale(1.08) translate3d(0, -1%, 0);
   }
 }
 
+/* --- Scroll reveal --------------------------------------------------------- */
 [data-motion-reveal='ready'] {
   opacity: 0;
-  translate: 0 28px;
-  scale: 1;
+  translate: 0 var(--motion-distance);
   transition:
-    opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
-    translate 0.75s cubic-bezier(0.22, 1, 0.36, 1),
-    scale 0.75s cubic-bezier(0.22, 1, 0.36, 1);
-  transition-delay: calc(var(--reveal-index, 0) * 70ms);
-  will-change: opacity, translate, scale;
+    opacity var(--motion-duration) var(--motion-ease-soft),
+    translate var(--motion-duration) var(--motion-ease-out),
+    scale var(--motion-duration) var(--motion-ease-out),
+    clip-path var(--motion-duration-long) var(--motion-ease-out),
+    filter var(--motion-duration) var(--motion-ease-soft);
+  transition-delay: var(--reveal-delay, 0ms);
+  will-change: opacity, translate;
+}
+
+/* Khối bao lớn: chỉ hiện dần, không di chuyển */
+[data-motion-reveal='ready'][data-motion-variant='fade'] {
+  translate: none;
+  transition-duration: 0.6s;
 }
 
 [data-motion-reveal='ready'][data-motion-variant='left'] {
-  translate: -32px 0;
+  translate: calc(var(--motion-distance) * -1.2) 0;
 }
 
 [data-motion-reveal='ready'][data-motion-variant='right'] {
-  translate: 32px 0;
+  translate: calc(var(--motion-distance) * 1.2) 0;
 }
 
 [data-motion-reveal='ready'][data-motion-variant='scale'] {
-  translate: 0 18px;
-  scale: 0.96;
+  translate: 0 calc(var(--motion-distance) * 0.8);
+  scale: 0.94;
+}
+
+/* Tiêu đề: trồi lên từ sau mặt nạ, hơi nhòe rồi nét dần */
+[data-motion-reveal='ready'][data-motion-variant='heading'] {
+  translate: 0 0.55em;
+  clip-path: inset(0 0 100% 0);
+  filter: blur(6px);
+}
+
+/* Ảnh / video: mở màn từ dưới lên, ảnh bên trong thu từ zoom về 100% */
+[data-motion-reveal='ready'][data-motion-variant='mask'] {
+  opacity: 1;
+  translate: none;
+  clip-path: inset(100% 0 0 0);
+  transition-duration: var(--motion-duration-long);
+}
+
+[data-motion-reveal='ready'][data-motion-variant='mask'] img,
+img[data-motion-reveal='ready'][data-motion-variant='mask'] {
+  scale: 1.14;
+  transition: scale 1.6s var(--motion-ease-out);
+  transition-delay: var(--reveal-delay, 0ms);
 }
 
 /*
  * Dùng `none` thay vì `translate: 0 0; scale: 1`: dù nhìn giống nhau, mọi giá trị khác `none`
  * biến phần tử thành khối chứa (containing block) của con có `position: fixed`, làm hỏng
  * hiệu ứng ảnh bám theo màn hình (useStickyMedia) ở trang chi tiết sản phẩm.
+ * Âm vài % ở clip-path để bóng đổ (box-shadow) không bị cắt khi đang chạy.
  */
 [data-motion-reveal='ready'].motion-visible {
   opacity: 1;
   translate: none;
   scale: none;
-  will-change: auto;
+  filter: none;
 }
 
+[data-motion-reveal='ready'][data-motion-variant='heading'].motion-visible {
+  clip-path: inset(-0.2em -0.2em -0.35em -0.2em);
+}
+
+[data-motion-reveal='ready'][data-motion-variant='mask'].motion-visible {
+  clip-path: inset(-12% -12% -12% -12%);
+}
+
+[data-motion-reveal='ready'][data-motion-variant='mask'].motion-visible img,
+img[data-motion-reveal='ready'][data-motion-variant='mask'].motion-visible {
+  scale: none;
+}
+
+/* --- Thanh tiến trình cuộn trang ----------------------------------------- */
+.cg-scroll-progress {
+  display: none;
+}
+
+@supports (animation-timeline: scroll()) {
+  .cg-scroll-progress {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 1070;
+    display: block;
+    height: 3px;
+    background: linear-gradient(90deg, #b7ea6c, #8cc540 45%, #05733b);
+    transform-origin: 0 50%;
+    pointer-events: none;
+    animation: cg-scroll-progress linear both;
+    animation-timeline: scroll(root block);
+  }
+
+  @keyframes cg-scroll-progress {
+    from {
+      transform: scaleX(0);
+    }
+
+    to {
+      transform: scaleX(1);
+    }
+  }
+}
+
+/* --- Tương tác --------------------------------------------------------------- */
 @media (hover: hover) {
   a,
   button,
@@ -447,39 +538,64 @@ code {
   }
 }
 
-.page-enter-active,
+/* --- Chuyển trang -------------------------------------------------------- */
+.page-enter-active {
+  transition:
+    opacity 0.5s var(--motion-ease-soft),
+    transform 0.6s var(--motion-ease-out),
+    filter 0.5s var(--motion-ease-soft);
+}
+
 .page-leave-active {
   transition:
-    opacity 0.28s ease,
-    transform 0.28s ease;
+    opacity 0.22s var(--motion-ease-in),
+    transform 0.22s var(--motion-ease-in),
+    filter 0.22s var(--motion-ease-in);
 }
 
 .page-enter-from {
   opacity: 0;
-  transform: translateY(10px);
+  transform: translate3d(0, 24px, 0);
+  filter: blur(4px);
 }
 
 .page-leave-to {
   opacity: 0;
-  transform: translateY(-8px);
+  transform: translate3d(0, -12px, 0);
+  filter: blur(2px);
 }
 
+/* --- Giảm chuyển động theo cài đặt hệ điều hành ------------------------- */
 @media (prefers-reduced-motion: reduce) {
   .hero-bg,
-  .cg-banner-bg {
+  .cg-banner-bg,
+  .cg-scroll-progress {
     animation: none;
   }
 
-  [data-motion-reveal='ready'] {
+  .cg-scroll-progress {
+    display: none;
+  }
+
+  [data-motion-reveal='ready'],
+  [data-motion-reveal='ready'] img {
     opacity: 1;
     translate: none;
     scale: none;
+    clip-path: none;
+    filter: none;
     transition: none;
   }
 
   .page-enter-active,
   .page-leave-active {
     transition: none;
+  }
+
+  .page-enter-from,
+  .page-leave-to {
+    filter: none;
+    transform: none;
   }
 }
 

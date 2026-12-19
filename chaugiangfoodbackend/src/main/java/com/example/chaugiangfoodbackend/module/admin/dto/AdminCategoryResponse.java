@@ -9,9 +9,11 @@ public record AdminCategoryResponse(
         Long id,
         String name,
         String nameEn,
+        String nameZh,
         String slug,
         String description,
         String descriptionEn,
+        String descriptionZh,
         String imageUrl,
         Integer sortOrder,
         Boolean active,
@@ -20,16 +22,16 @@ public record AdminCategoryResponse(
 ) {
     public static AdminCategoryResponse from(Category category) {
         return new AdminCategoryResponse(
-                category.getId(), category.getName(), category.getNameEn(), category.getSlug(),
-                category.getDescription(), category.getDescriptionEn(), category.getImageUrl(),
+                category.getId(), category.getName(), category.getNameEn(), category.getNameZh(), category.getSlug(), category.getDescription(),
+                category.getDescriptionEn(), category.getDescriptionZh(), category.getImageUrl(),
                 category.getSortOrder(), category.getActive(), category.getCreatedAt(), category.getUpdatedAt()
         );
     }
 
     public static AdminCategoryResponse from(NewsCategory category) {
         return new AdminCategoryResponse(
-                category.getId(), category.getName(), category.getNameEn(), category.getSlug(),
-                category.getDescription(), category.getDescriptionEn(), null,
+                category.getId(), category.getName(), category.getNameEn(), category.getNameZh(), category.getSlug(), category.getDescription(),
+                category.getDescriptionEn(), category.getDescriptionZh(), null,
                 category.getSortOrder(), category.getActive(), category.getCreatedAt(), category.getUpdatedAt()
         );
     }

@@ -68,14 +68,14 @@ const whyChooseItems: WhyChooseItem[] = [
             {{ t('about.leadershipIntro') }}
           </p>
         </div>
-        <img :src="leadershipImage" alt="Chau Giang leadership structure" class="profile-image leadership-image" />
+        <img loading="lazy" decoding="async" :src="leadershipImage" alt="Chau Giang leadership structure" class="profile-image leadership-image" />
       </div>
     </section>
 
     <section class="profile-section profile-section-alt">
       <div class="container py-5">
         <div class="profile-grid">
-          <img :src="directorImage" alt="Mrs. Le Thi Tu" class="profile-image" />
+          <img loading="lazy" decoding="async" :src="directorImage" alt="Mrs. Le Thi Tu" class="profile-image" />
           <div>
             <h2>{{ t('about.founder') }}</h2>
             <p>{{ t('about.founderP1') }}</p>
@@ -96,7 +96,7 @@ const whyChooseItems: WhyChooseItem[] = [
             <h2>{{ t('about.employee') }}</h2>
             <p>{{ t('about.employeeIntro') }}</p>
           </div>
-          <img :src="employeeImage" alt="Chau Giang employee system" class="profile-image-employ" />
+          <img loading="lazy" decoding="async" :src="employeeImage" alt="Chau Giang employee system" class="profile-image-employ" />
         </div>
       </div>
     </section>
@@ -112,7 +112,7 @@ const whyChooseItems: WhyChooseItem[] = [
           <div v-for="item in whyChooseItems" :key="item.title" class="col">
             <div class="why-card h-100 text-center p-4">
               <div class="why-icon-wrap mx-auto mb-3">
-                <img :src="item.icon" :alt="item.alt" class="why-icon-img" />
+                <img loading="lazy" decoding="async" :src="item.icon" :alt="item.alt" class="why-icon-img" />
               </div>
               <h3 class="why-card-title mb-2">
                 {{ item.title === 'HIGH QUALITY' ? t('about.quality')

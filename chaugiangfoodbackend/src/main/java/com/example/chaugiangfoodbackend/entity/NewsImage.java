@@ -30,6 +30,9 @@ public class NewsImage {
     @Column(name = "caption_en", length = 255)
     private String captionEn;
 
+    @Column(name = "caption_zh", length = 255)
+    private String captionZh;
+
     @Column(name = "sort_order", nullable = false)
     private Integer sortOrder = 0;
 

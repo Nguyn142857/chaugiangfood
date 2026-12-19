@@ -48,7 +48,7 @@ const blocks = [
                 :key="`g1-${bIdx}-${lIdx}`"
                 class="logo-item"
               >
-                <img :src="logo.src" :alt="logo.name" />
+                <img loading="lazy" decoding="async" :src="logo.src" :alt="logo.name" />
               </div>
             </template>
           </div>
@@ -62,7 +62,7 @@ const blocks = [
                 :key="`g2-${bIdx}-${lIdx}`"
                 class="logo-item"
               >
-                <img :src="logo.src" :alt="logo.name" />
+                <img loading="lazy" decoding="async" :src="logo.src" :alt="logo.name" />
               </div>
             </template>
           </div>

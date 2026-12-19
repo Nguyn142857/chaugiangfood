@@ -552,41 +552,39 @@ onUnmounted(() => {
 }
 
 @media (min-width: 992px) {
+  /* Logo lấy đúng chiều rộng của nó; menu + nút chiếm phần còn lại.
+     (Trước đây logo bị ép vào 2/12 cột nên tràn đè lên chữ HOME ở màn hình 992–1199px.) */
   .cg-header-inner {
     display: grid;
-    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-template-columns: auto minmax(0, 1fr);
     align-items: center;
-    gap: 0.75rem;
+    gap: 1rem;
     padding: 0 1.25rem;
   }
 
-  /* 2 cột bên trái: Logo */
+  /* Bên trái: Logo */
   .cg-logo-desktop {
-    grid-column: span 2;
     justify-self: start;
     display: flex !important;
     align-items: center;
   }
 
-  /* 10 cột còn lại chứa Menu (8 cột) + Actions (2 cột) */
+  /* Bên phải: Menu (co giãn) + Tìm kiếm/Ngôn ngữ (vừa nội dung) */
   .navbar-collapse {
-    grid-column: span 10;
     display: grid !important;
-    grid-template-columns: repeat(10, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
     width: 100%;
   }
 
-  /* 8 cột ở giữa: Danh sách menu */
+  /* Ở giữa: Danh sách menu */
   .cg-menu {
-    grid-column: span 8;
     justify-content: center;
     margin: 0;
   }
 
-  /* 2 cột bên phải: Tìm kiếm + Chuyển ngôn ngữ */
+  /* Bên phải: Tìm kiếm + Chuyển ngôn ngữ */
   .cg-desktop-actions {
-    grid-column: span 2;
     justify-self: end;
     display: flex !important;
     align-items: center;
@@ -754,6 +752,30 @@ onUnmounted(() => {
   }
 }
 
+@media (min-width: 992px) and (max-width: 1199.98px) {
+  .cg-brand-logo {
+    height: 64px;
+  }
+
+  .custom-navbar.is-scrolled .cg-brand-logo {
+    height: 52px;
+  }
+
+  .custom-navbar .nav-link {
+    padding-inline: 0.3rem !important;
+    font-size: 0.84rem;
+    letter-spacing: 0.02em;
+  }
+
+  .custom-navbar.is-scrolled .nav-link {
+    font-size: 0.8rem;
+  }
+
+  .cg-desktop-actions {
+    padding-left: 0.6rem;
+  }
+}
+
 @media (min-width: 1400px) {
   .custom-navbar .nav-link {
     font-size: 1.2rem;
@@ -771,7 +793,13 @@ onUnmounted(() => {
 
   .cg-header-inner {
     min-height: 78px;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
+    gap: 0.5rem;
+  }
+
+  .cg-header-inner > .navbar-brand {
+    flex: 0 1 auto;
+    min-width: 0;
   }
 
   .custom-navbar.is-scrolled,
@@ -833,7 +861,10 @@ onUnmounted(() => {
   }
 
   .cg-brand-mobile {
+    display: block;
     height: 64px;
+    max-width: 100%;
+    object-fit: contain;
     transition: height 0.25s ease;
   }
 
@@ -843,6 +874,29 @@ onUnmounted(() => {
 
   .cg-header-actions {
     margin-left: auto;
+  }
+
+  .navbar-toggler {
+    flex: 0 0 auto;
+  }
+}
+
+/* Điện thoại: logo nhỏ lại để logo, ngôn ngữ, tìm kiếm và nút menu nằm trên một hàng */
+@media (max-width: 575.98px) {
+  .cg-brand-mobile {
+    height: 46px;
+  }
+
+  .custom-navbar.is-scrolled .cg-brand-mobile {
+    height: 40px;
+  }
+
+  .cg-header-actions {
+    gap: 0.25rem;
+  }
+
+  .navbar-toggler {
+    padding: 0.3rem 0.45rem;
   }
 
   .cg-menu {

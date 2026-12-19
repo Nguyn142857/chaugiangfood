@@ -22,6 +22,7 @@ const emit = defineEmits<{
         <label>Mã vị trí<input v-model="form.positionCode" required maxlength="50"></label>
         <label>Tên vị trí<input v-model="form.positionName" required></label>
         <label>Tên vị trí tiếng Anh<input v-model="form.positionNameEn"></label>
+        <label>Tên vị trí tiếng Trung<input v-model="form.positionNameZh"></label>
         <label>Phòng ban<input v-model="form.department"></label>
         <label>Địa điểm<input v-model="form.location"></label>
         <label>
@@ -47,8 +48,10 @@ const emit = defineEmits<{
         </label>
         <label class="full-field">Yêu cầu công việc<textarea v-model="form.requirements" rows="4" required></textarea></label>
         <label class="full-field">Yêu cầu công việc tiếng Anh<textarea v-model="form.requirementsEn" rows="4"></textarea></label>
+        <label class="full-field">Yêu cầu công việc tiếng Trung<textarea v-model="form.requirementsZh" rows="4"></textarea></label>
         <label class="full-field">Quyền lợi<textarea v-model="form.benefits" rows="4" required></textarea></label>
         <label class="full-field">Quyền lợi tiếng Anh<textarea v-model="form.benefitsEn" rows="4"></textarea></label>
+        <label class="full-field">Quyền lợi tiếng Trung<textarea v-model="form.benefitsZh" rows="4"></textarea></label>
       </div>
       <div class="modal-actions">
         <button type="button" class="secondary-button" @click="emit('close')">Hủy</button>

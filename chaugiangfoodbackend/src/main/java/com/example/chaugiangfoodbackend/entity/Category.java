@@ -25,6 +25,9 @@ public class Category {
     @Column(name = "name_en")
     private String nameEn;
 
+    @Column(name = "name_zh")
+    private String nameZh;
+
     @Column(nullable = false)
     private String slug;
 
@@ -33,6 +36,9 @@ public class Category {
 
     @Column(name = "description_en", columnDefinition = "TEXT")
     private String descriptionEn;
+
+    @Column(name = "description_zh", columnDefinition = "TEXT")
+    private String descriptionZh;
 
     @Column(name = "image_url", length = 500)
     private String imageUrl;

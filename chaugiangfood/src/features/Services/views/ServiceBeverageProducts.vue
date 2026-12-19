@@ -36,7 +36,7 @@ const { t } = useI18n()
 
           <!-- Ảnh nằm giữa 2 đoạn văn -->
           <div class="cg-service-img-box my-4 my-lg-5 mx-auto">
-            <img :src="banner1" alt="Beverage Products Development - Chau Giang Food"
+            <img fetchpriority="high" :src="banner1" alt="Beverage Products Development - Chau Giang Food"
               class="img-fluid w-100 h-100 object-fit-cover" />
           </div>
 

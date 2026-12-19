@@ -1,7 +1,8 @@
 package com.example.chaugiangfoodbackend.module.seo.controller;
 
 import com.example.chaugiangfoodbackend.entity.News;
-import com.example.chaugiangfoodbackend.entity.NewsEventType;
+import com.example.chaugiangfoodbackend.entity.NewsContentType;
+import com.example.chaugiangfoodbackend.repository.NewsContentTypeRepository;
 import com.example.chaugiangfoodbackend.entity.NewsStatus;
 import com.example.chaugiangfoodbackend.entity.ProductStatus;
 import com.example.chaugiangfoodbackend.entity.Products;
@@ -25,7 +26,7 @@ import java.util.concurrent.TimeUnit;
 
 /**
  * Sitemap cho Google: các trang tĩnh, sản phẩm đang bán và bài viết đã xuất bản,
- * kèm liên kết hreflang cho 4 ngôn ngữ (?lang=vi|zh|ar, tiếng Anh là mặc định).
+ * kèm liên kết hreflang cho 3 ngôn ngữ (?lang=vi|zh, tiếng Anh là mặc định).
  * Phục vụ tại cả /sitemap.xml và /api/sitemap.xml để dễ cấu hình reverse proxy.
  */
 @RestController
@@ -39,16 +40,19 @@ public class SitemapController {
 
     // hreflang -> giá trị tham số ?lang= (chuỗi rỗng = URL mặc định, tiếng Anh)
     private static final Map<String, String> LANGUAGES = Map.of(
-            "en", "", "vi", "vi", "zh-CN", "zh", "ar", "ar");
+            "en", "", "vi", "vi", "zh-CN", "zh");
 
     private final ProductsRepository productsRepository;
     private final NewsRepository newsRepository;
+    private final NewsContentTypeRepository newsContentTypeRepository;
     private final String siteUrl;
 
     public SitemapController(ProductsRepository productsRepository, NewsRepository newsRepository,
+                             NewsContentTypeRepository newsContentTypeRepository,
                              @Value("${app.site-url:https://chaugiangfood.com}") String siteUrl) {
         this.productsRepository = productsRepository;
         this.newsRepository = newsRepository;
+        this.newsContentTypeRepository = newsContentTypeRepository;
         this.siteUrl = siteUrl.replaceAll("/+$", "");
     }
 
@@ -68,9 +72,14 @@ public class SitemapController {
                 appendUrl(xml, "/products/" + encode(product.getSlug()), product.getUpdatedAt());
             }
         }
+        // Đường dẫn theo loại nội dung: /home/blog/{urlSlug}/{slug bài}
+        java.util.Map<String, String> typeSlugs = new java.util.HashMap<>();
+        for (NewsContentType type : newsContentTypeRepository.findAll()) {
+            typeSlugs.put(type.getCode(), type.getUrlSlug());
+        }
         for (News news : newsRepository.findByStatusAndDeletedAtIsNull(NewsStatus.PUBLISHED)) {
             if (news.getSlug() != null && !news.getSlug().isBlank()) {
-                String category = news.getEventType() == NewsEventType.EVENT ? "event" : "news";
+                String category = typeSlugs.getOrDefault(news.getEventType(), "news");
                 appendUrl(xml, "/home/blog/" + category + "/" + encode(news.getSlug()), news.getUpdatedAt());
             }
         }

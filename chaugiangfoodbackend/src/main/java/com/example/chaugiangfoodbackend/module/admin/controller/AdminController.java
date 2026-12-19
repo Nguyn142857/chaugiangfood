@@ -101,6 +101,11 @@ public class AdminController {
         return PageResponse.from(adminService.getNews(page(page, size)), AdminNewsResponse::from);
     }
 
+    @GetMapping("/news/slug/{slug}")
+    public AdminNewsResponse getNewsBySlug(@PathVariable String slug) {
+        return AdminNewsResponse.from(adminService.getNewsBySlug(slug));
+    }
+
     @PostMapping("/news")
     @ResponseStatus(HttpStatus.CREATED)
     public AdminNewsResponse createNews(@Valid @RequestBody AdminNewsRequest request) {

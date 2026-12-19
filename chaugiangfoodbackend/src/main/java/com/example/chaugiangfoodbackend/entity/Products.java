@@ -41,6 +41,9 @@ public class Products {
     @Column(name = "name_en", length = 255)
     private String nameEn;
 
+    @Column(name = "name_zh", length = 255)
+    private String nameZh;
+
     @Column(nullable = false, length = 255)
     private String slug;
 
@@ -50,22 +53,19 @@ public class Products {
     @Column(name = "short_description_en", columnDefinition = "TEXT")
     private String shortDescriptionEn;
 
+    @Column(name = "short_description_zh", columnDefinition = "TEXT")
+    private String shortDescriptionZh;
+
     @Column(columnDefinition = "LONGTEXT")
     private String description;
 
     @Column(name = "description_en", columnDefinition = "LONGTEXT")
     private String descriptionEn;
 
+    @Column(name = "description_zh", columnDefinition = "LONGTEXT")
+    private String descriptionZh;
+
     // Product details
-    @Column(length = 255)
-    private String manufacturer;
-
-    @Column(name = "raw_materials", columnDefinition = "TEXT")
-    private String rawMaterials;
-
-    @Column(name = "raw_materials_en", columnDefinition = "TEXT")
-    private String rawMaterialsEn;
-
     @Column(name = "volume_ml")
     private Integer volumeMl;
 
@@ -75,20 +75,8 @@ public class Products {
     @Column(name = "packing_specification_en", length = 255)
     private String packingSpecificationEn;
 
-    @Column(name = "place_of_origin", length = 255)
-    private String placeOfOrigin;
-
-    @Column(name = "place_of_origin_en", length = 255)
-    private String placeOfOriginEn;
-
-    @Column(name = "shelf_life_months")
-    private Short shelfLifeMonths;
-
-    @Column(name = "sales_locations", length = 255)
-    private String salesLocations;
-
-    @Column(name = "sales_locations_en", length = 255)
-    private String salesLocationsEn;
+    @Column(name = "packing_specification_zh", length = 255)
+    private String packingSpecificationZh;
 
     @Column(name = "selling_points", columnDefinition = "TEXT")
     private String sellingPoints;
@@ -96,8 +84,20 @@ public class Products {
     @Column(name = "selling_points_en", columnDefinition = "TEXT")
     private String sellingPointsEn;
 
-    @Column(name = "payment_terms", length = 500)
-    private String paymentTerms;
+    @Column(name = "selling_points_zh", columnDefinition = "TEXT")
+    private String sellingPointsZh;
+
+    /** Loại bao bì theo bảng quy cách B2B (VD: CAN_330_SLEEK); quyết định quy cách đóng gói và MOQ. */
+    @Column(name = "packaging_type", length = 30)
+    private String packagingType;
+
+    /** Nguyên liệu / công thức: OEM, ODM hoặc OEM_ODM. */
+    @Column(name = "production_model", length = 20)
+    private String productionModel;
+
+    /** Hạn sử dụng (tháng): 12, 18 hoặc 24. */
+    @Column(name = "shelf_life_months")
+    private Integer shelfLifeMonths;
 
     @Column(name = "moq_quantity")
     private Integer moqQuantity;

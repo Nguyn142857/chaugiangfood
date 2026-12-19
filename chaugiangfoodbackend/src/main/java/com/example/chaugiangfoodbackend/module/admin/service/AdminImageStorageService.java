@@ -21,7 +21,7 @@ public class AdminImageStorageService {
             "image/jpeg", "image/png", "image/webp", "image/gif"
     );
     private static final Set<String> ALLOWED_FOLDERS = Set.of(
-            "news", "products", "categories"
+            "news", "products", "categories", "certifications"
     );
 
     private final Path uploadDirectory;

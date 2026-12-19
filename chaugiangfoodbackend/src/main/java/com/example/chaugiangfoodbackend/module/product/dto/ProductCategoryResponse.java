@@ -4,6 +4,7 @@ public record ProductCategoryResponse(
         Long categoryId,
         String categoryName,
         String categoryNameEn,
+        String categoryNameZh,
         Boolean isPrimary
 ) {
 }

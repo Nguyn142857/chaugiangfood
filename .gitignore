@@ -35,3 +35,15 @@ CG_PRODUCT_IMAGE/CG  PRODUCT/Ai/
 
 # Local upload folder (admin-uploaded images, not source)
 chaugiangfoodbackend/chaugiangfood-image-backup/
+
+# Mẫu cấu hình production (không chứa bí mật) — được commit
+!.env.example
+!.env.local.example
+
+# Dữ liệu production khi chạy docker-compose (MySQL, ảnh upload, CV, SSL) và bản sao lưu
+/data/
+/backups/
+
+# Bản xuất dữ liệu DB có dữ liệu thật (tài khoản, liên hệ khách hàng, hồ sơ ứng tuyển) — không commit
+/database/data.sql
+/database/data_*.sql

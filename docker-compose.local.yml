@@ -1,0 +1,21 @@
+# Chạy thử bằng Docker trên máy cá nhân (chưa có VPS/domain). Dùng kèm docker-compose.yml.
+# Được bật tự động qua biến COMPOSE_FILE trong .env (tạo từ .env.local.example).
+#
+# Khác với production:
+#   - Nginx chạy HTTP (không xin SSL), mở ở http://localhost:${WEB_PORT}
+#   - Không chạy certbot
+#   - MySQL mở cổng ${MYSQL_LOCAL_PORT} chỉ trên máy này (127.0.0.1) để xem bằng MySQL Workbench
+
+services:
+  web:
+    ports: !override
+      - "${WEB_PORT:-80}:80"
+    volumes:
+      - ./deploy/nginx/http:/etc/nginx/templates:ro
+
+  mysql:
+    ports:
+      - "127.0.0.1:${MYSQL_LOCAL_PORT:-3307}:3306"
+
+  certbot:
+    profiles: ["production"]

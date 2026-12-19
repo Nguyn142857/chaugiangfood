@@ -1,0 +1,103 @@
+# Triển khai production Châu Giang Food trên một VPS.
+# Hướng dẫn đầy đủ: README.md, mục "Triển khai lên VPS bằng Docker".
+#
+#   web (Nginx: frontend tĩnh + reverse proxy + HTTPS)  →  backend (Spring Boot)  →  mysql
+#   certbot: tự gia hạn chứng chỉ Let's Encrypt
+#
+# Mọi cấu hình bí mật nằm trong file .env (tạo từ .env.example, KHÔNG commit).
+
+name: chaugiangfood
+
+services:
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Chưa đặt MYSQL_ROOT_PASSWORD trong .env}
+      MYSQL_DATABASE: chaugiang_food
+      MYSQL_USER: ${DB_USERNAME:?Chưa đặt DB_USERNAME trong .env}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Chưa đặt DB_PASSWORD trong .env}
+      TZ: Asia/Ho_Chi_Minh
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_0900_ai_ci
+    volumes:
+      - ${DATA_DIR:-./data}/mysql:/var/lib/mysql
+      # Chỉ chạy MỘT LẦN khi thư mục dữ liệu MySQL còn trống (lần deploy đầu tiên)
+      - ./database/chaugiang_food_schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ${DB_INIT_DATA_FILE:-./database/chaugiang_food_seed.sql}:/docker-entrypoint-initdb.d/02-data.sql:ro
+    # Không mở cổng 3306 ra ngoài: chỉ backend trong mạng Docker kết nối được
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
+
+  backend:
+    build: ./chaugiangfoodbackend
+    image: chaugiangfood-backend:latest
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:mysql://mysql:3306/chaugiang_food?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Ho_Chi_Minh&characterEncoding=UTF-8
+      DB_USERNAME: ${DB_USERNAME}
+      DB_PASSWORD: ${DB_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET:?Chưa đặt JWT_SECRET trong .env}
+      UPLOAD_DIR: /data/uploads
+      APP_CV_STORAGE_DIR: /data/cvs
+      CORS_ALLOWED_ORIGIN: https://${DOMAIN:?Chưa đặt DOMAIN trong .env}
+      SITE_URL: https://${DOMAIN}
+      SWAGGER_ENABLED: "false"
+      # Backend chạy sau Nginx: lấy IP người dùng từ header do Nginx đặt (dùng cho giới hạn tần suất)
+      FORWARD_HEADERS_STRATEGY: framework
+      GOOGLE_TRANSLATE_API_KEY: ${GOOGLE_TRANSLATE_API_KEY:-}
+      TZ: Asia/Ho_Chi_Minh
+    volumes:
+      - ${DATA_DIR:-./data}/uploads:/data/uploads
+      - ${DATA_DIR:-./data}/cvs:/data/cvs
+    expose:
+      - "8080"
+
+  web:
+    build:
+      context: ./chaugiangfood
+      additional_contexts:
+        tools: ./deploy/tools
+      args:
+        VITE_SITE_URL: https://${DOMAIN}
+    image: chaugiangfood-web:latest
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN}
+    volumes:
+      # NGINX_MODE=http chỉ dùng lúc xin chứng chỉ lần đầu (script init-ssl.sh tự đặt)
+      - ./deploy/nginx/${NGINX_MODE:-https}:/etc/nginx/templates:ro
+      - ./deploy/nginx/snippets:/etc/nginx/snippets:ro
+      # Nginx phục vụ ảnh upload trực tiếp (nhanh hơn đi qua backend); CV KHÔNG được gắn vào đây
+      - ${DATA_DIR:-./data}/uploads:/var/www/uploads:ro
+      - ${DATA_DIR:-./data}/certbot/www:/var/www/certbot:ro
+      - ${DATA_DIR:-./data}/certbot/conf:/etc/letsencrypt:ro
+    # Nạp lại cấu hình mỗi 6 giờ để dùng chứng chỉ vừa được gia hạn
+    command: >-
+      /bin/sh -c 'while :; do sleep 6h & wait $${!}; nginx -s reload; done &
+      exec /docker-entrypoint.sh nginx -g "daemon off;"'
+
+  certbot:
+    image: certbot/certbot:latest
+    restart: unless-stopped
+    volumes:
+      - ${DATA_DIR:-./data}/certbot/www:/var/www/certbot
+      - ${DATA_DIR:-./data}/certbot/conf:/etc/letsencrypt
+    # Kiểm tra gia hạn mỗi 12 giờ (chỉ gia hạn khi chứng chỉ còn dưới 30 ngày)
+    entrypoint: >-
+      /bin/sh -c 'trap exit TERM; while :; do
+      certbot renew --webroot -w /var/www/certbot --quiet;
+      sleep 12h & wait $${!}; done'

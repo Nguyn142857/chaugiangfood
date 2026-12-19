@@ -1,0 +1,14 @@
+node_modules/
+dist/
+dist-ssr/
+.env
+.env.*
+*.local
+.vscode/
+.idea/
+
+# Không đưa vào image production:
+# - ảnh upload mẫu (Nginx phục vụ /uploads từ thư mục dữ liệu data/uploads)
+public/uploads/
+# - PDF phối cảnh 89 MB không được trang nào dùng (ảnh Artboard cùng thư mục vẫn được giữ)
+public/1x/1x/*.pdf

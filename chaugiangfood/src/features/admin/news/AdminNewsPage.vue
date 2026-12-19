@@ -4,6 +4,7 @@ import AdminPagePagination from '../shared/AdminPagePagination.vue'
 import AdminPageToolbar from '../shared/AdminPageToolbar.vue'
 import { statusLabel } from '../shared/utils'
 import type { Article } from '../shared/types'
+import { newsContentTypeName } from '../../news/newsContentTypes'
 
 const props = defineProps<{
   items: Article[]
@@ -29,7 +30,9 @@ const filteredItems = computed(() => {
   const query = searchQuery.value.trim().toLowerCase()
   return query
     ? props.items.filter((item) =>
-        [item.title, item.slug].some((value) => value.toLowerCase().includes(query))
+      [
+        item.title, item.titleEn || '', item.titleZh || '', item.slug
+      ].some((value) => value.toLowerCase().includes(query))
       )
     : props.items
 })
@@ -46,8 +49,15 @@ const filteredItems = computed(() => {
         <thead><tr><th>Tiêu đề</th><th>Loại</th><th>Trạng thái</th><th>Nổi bật</th><th></th></tr></thead>
         <tbody>
           <tr v-for="item in filteredItems" :key="item.id">
-            <td><div class="text-cell"><strong>{{ item.title }}</strong><small>/{{ item.slug }}</small></div></td>
-            <td>{{ item.eventType === 'EVENT' ? 'Sự kiện' : 'Tin tức' }}</td>
+            <td>
+              <div class="text-cell">
+                <strong>{{ item.title }}</strong>
+                <small v-if="item.titleEn">{{ item.titleEn }}</small>
+                <small v-if="item.titleZh">{{ item.titleZh }}</small>
+                <small>/{{ item.slug }}</small>
+              </div>
+            </td>
+            <td>{{ newsContentTypeName(item.eventType, 'vi') }}</td>
             <td><span class="status-pill" :class="item.status.toLowerCase()">{{ statusLabel(item.status) }}</span></td>
             <td>{{ item.featured ? 'Có' : 'Không' }}</td>
             <td class="actions"><button type="button" @click="emit('edit', item)">Sửa</button><button type="button" class="danger-text" @click="emit('archive', item)">Lưu trữ</button></td>

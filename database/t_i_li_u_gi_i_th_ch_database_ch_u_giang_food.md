@@ -272,15 +272,9 @@ Ví dụ danh mục: Thực phẩm đông lạnh, Nông sản, Thực phẩm ch�
 | `description_en` | LONGTEXT | Nội dung chi tiết tiếng Anh |
 | `price` | DECIMAL(15,2) | Giá sản phẩm; NULL nếu chưa công bố giá |
 | `stock_quantity` | INT UNSIGNED | Số lượng tồn kho |
-| `manufacturer` | VARCHAR(255) | Nhà sản xuất |
-| `raw_materials` | TEXT | Nguyên liệu sản xuất |
-| `raw_materials_en` | TEXT | Nguyên liệu tiếng Anh |
 | `volume` | VARCHAR(100) | Thể tích hoặc khối lượng theo cách ghi sản phẩm |
 | `packing_specification` | VARCHAR(255) | Quy cách đóng gói |
-| `safety_certificate` | VARCHAR(500) | Thông tin/đường dẫn chứng nhận an toàn |
-| `place_of_origin` | VARCHAR(255) | Nơi sản xuất/xuất xứ |
-| `shelf_life` | VARCHAR(150) | Hạn sử dụng, ví dụ 12 tháng kể từ ngày sản xuất |
-| `sales_locations` | TEXT | Địa điểm bán hàng |
+| `safety_certificate` | — | Chứng nhận an toàn: lưu ở bảng `product_certifications` (chữ: `cert_code = SAFETY`; ảnh: `SAFETY_IMG_1`, `SAFETY_IMG_2`… với đường dẫn ở `certificate_url`) |
 | `selling_points` | TEXT | Điểm nổi bật |
 | `selling_points_en` | TEXT | Điểm nổi bật tiếng Anh |
 | `payment_terms` | VARCHAR(500) | Điều khoản thanh toán |
@@ -907,7 +901,7 @@ Frontend chịu trách nhiệm hiển thị giao diện, kiểm tra trải nghi�
 
 Tài liệu này giải thích đúng cấu trúc SQL hiện tại. Một số phần có thể được nâng cấp khi nghiệp vụ thực tế yêu cầu:
 
-- **Sản phẩm:** `sales_locations`, `safety_certificate`, `moq` hiện là trường văn bản. Nếu cần quản lý nhiều địa điểm bán, nhiều chứng nhận hoặc quy tắc MOQ phức tạp, nên tách bảng.
+- **Sản phẩm:** mô hình B2B nên không lưu nhà sản xuất, nguyên liệu, xuất xứ, hạn sử dụng và địa điểm bán (đã bỏ ngày 2026-12-19, xem `migration_drop_b2b_product_fields.sql`). `moq` là trường văn bản; nếu cần quy tắc MOQ phức tạp, nên tách bảng.
 - **Hình ảnh:** `product_images` và `service_images` lưu URL, không lưu trực tiếp file ảnh trong MySQL. File nên nằm ở storage phù hợp.
 - **Danh mục:** `product_category_mappings` cho phép nhiều danh mục trên một sản phẩm. Backend cần bảo đảm mỗi sản phẩm chỉ có tối đa một danh mục chính.
 - **Khách hàng:** `customers` là bảng yêu cầu liên hệ, chưa phải hệ thống CRM với hồ sơ khách hàng riêng và lịch sử trao đổi.

@@ -28,17 +28,26 @@ public class SiteBanner {
     @Column(name = "tag_en", length = 100)
     private String tagEn;
 
+    @Column(name = "tag_zh", length = 100)
+    private String tagZh;
+
     @Column(length = 255)
     private String title;
 
     @Column(name = "title_en", length = 255)
     private String titleEn;
 
+    @Column(name = "title_zh", length = 255)
+    private String titleZh;
+
     @Column(columnDefinition = "TEXT")
     private String description;
 
     @Column(name = "description_en", columnDefinition = "TEXT")
     private String descriptionEn;
+
+    @Column(name = "description_zh", columnDefinition = "TEXT")
+    private String descriptionZh;
 
     @Column(name = "image_url", nullable = false, length = 500)
     private String imageUrl;
@@ -51,6 +60,9 @@ public class SiteBanner {
 
     @Column(name = "button_text_en", length = 100)
     private String buttonTextEn;
+
+    @Column(name = "button_text_zh", length = 100)
+    private String buttonTextZh;
 
     @Column(name = "button_url", length = 500)
     private String buttonUrl;

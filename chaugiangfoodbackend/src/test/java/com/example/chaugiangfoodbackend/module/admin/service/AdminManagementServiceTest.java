@@ -5,6 +5,7 @@ import com.example.chaugiangfoodbackend.entity.ProductCategoryMappingId;
 import com.example.chaugiangfoodbackend.repository.CategoryRepository;
 import com.example.chaugiangfoodbackend.repository.ContactRequestRepository;
 import com.example.chaugiangfoodbackend.repository.NewsCategoryRepository;
+import com.example.chaugiangfoodbackend.repository.NewsContentTypeRepository;
 import com.example.chaugiangfoodbackend.repository.NewsRepository;
 import com.example.chaugiangfoodbackend.repository.ProductCategoryMappingRepository;
 import com.example.chaugiangfoodbackend.repository.ProductsRepository;
@@ -41,7 +42,8 @@ class AdminManagementServiceTest {
                 contactRequestRepository,
                 categoryRepository,
                 newsCategoryRepository,
-                mappingRepository
+                mappingRepository,
+                mock(NewsContentTypeRepository.class)
         );
 
         ProductCategoryMapping mapping = new ProductCategoryMapping();
@@ -75,7 +77,8 @@ class AdminManagementServiceTest {
                 contactRequestRepository,
                 categoryRepository,
                 newsCategoryRepository,
-                mappingRepository
+                mappingRepository,
+                mock(NewsContentTypeRepository.class)
         );
         when(categoryRepository.existsById(10L)).thenReturn(true);
         when(mappingRepository.existsActiveProductMappingByCategoryId(10L)).thenReturn(true);

@@ -2,8 +2,14 @@ export type Section =
   | 'overview'
   | 'products'
   | 'product-categories'
+  | 'certifications'
+  | 'packaging-types'
+  | 'packaging-kinds'
+  | 'production-models'
+  | 'shelf-life-options'
   | 'news'
   | 'news-categories'
+  | 'news-content-types'
   | 'recruitments'
   | 'applications'
   | 'contacts'
@@ -17,6 +23,7 @@ export interface ProductCategory {
   categoryId: number
   categoryName?: string
   categoryNameEn?: string
+  categoryNameZh?: string
   isPrimary: boolean
 }
 
@@ -24,15 +31,32 @@ export interface ProductCategoryOption {
   id: number
   name: string
   nameEn?: string
+  nameZh?: string
+}
+
+/** Một chứng nhận trong thư viện chứng nhận. */
+export interface AdminCertification {
+  id: number
+  certCode: string
+  certName: string
+  issuedBy?: string | null
+  certificateNumber?: string | null
+  issuedDate?: string | null
+  validUntil?: string | null
+  certificateUrl?: string | null
+  notes?: string | null
+  productCount: number
 }
 
 export interface AdminCategory {
   id: number
   name: string
   nameEn?: string
+  nameZh?: string
   slug: string
   description?: string
   descriptionEn?: string
+  descriptionZh?: string
   imageUrl?: string
   sortOrder: number
   active: boolean
@@ -43,26 +67,30 @@ export interface Product {
   sku: string
   name: string
   nameEn?: string
+  nameZh?: string
   slug: string
   shortDescription?: string
   shortDescriptionEn?: string
+  shortDescriptionZh?: string
   description?: string
   descriptionEn?: string
-  manufacturer?: string
-  rawMaterials?: string
-  rawMaterialsEn?: string
+  descriptionZh?: string
   volume?: string
   packingSpecification?: string
+  packingSpecificationEn?: string
+  packingSpecificationZh?: string
   safetyCertificate?: string
-  placeOfOrigin?: string
-  shelfLife?: string
-  salesLocations?: string
   sellingPoints?: string
   sellingPointsEn?: string
-  paymentTerms?: string
+  sellingPointsZh?: string
+  packagingType?: string | null
+  productionModel?: string | null
+  shelfLifeMonths?: number | null
   moq?: string
   thumbnailUrl?: string
   productSafetyCertificate?: string
+  safetyCertificateImageUrls?: string[]
+  certifications?: { id: number, name: string, imageUrl?: string | null }[]
   additionalImageUrls?: string[]
   isFeatured: boolean
   status: ProductStatus
@@ -73,15 +101,25 @@ export interface Article {
   id: number
   title: string
   titleEn?: string
+  titleZh?: string
   slug: string
   summary?: string
   summaryEn?: string
+  summaryZh?: string
   content: string
   contentEn?: string
+  contentZh?: string
   imageUrl?: string
   videoUrl?: string
+  seoTitle?: string
+  seoTitleEn?: string
+  seoTitleZh?: string
+  seoDescription?: string
+  seoDescriptionEn?: string
+  seoDescriptionZh?: string
   newsCategoryId?: number
-  eventType: 'NEWS' | 'EVENT'
+  /** Mã loại nội dung (VD NEWS, EVENT) */
+  eventType: string
   status: NewsStatus
   featured: boolean
 }
@@ -91,14 +129,17 @@ export interface Recruitment {
   positionCode: string
   positionName: string
   positionNameEn?: string
+  positionNameZh?: string
   department?: string
   location?: string
   employmentType: 'FULL_TIME' | 'PART_TIME' | 'CONTRACT' | 'INTERN'
   quantity: number
   requirements: string
   requirementsEn?: string
+  requirementsZh?: string
   benefits: string
   benefitsEn?: string
+  benefitsZh?: string
   salaryMin?: number
   salaryMax?: number
   deadline?: string
@@ -143,4 +184,62 @@ export interface Report {
   applicationsLast30Days: number
   contactsLast30Days: number
   monthlyActivity: Array<{ month: string; applications: number; contacts: number }>
+}
+
+/** Loại lon / chai trong admin (kèm số sản phẩm đang dùng). */
+export interface AdminPackagingType {
+  id: number
+  code: string
+  /** Mã loại vỏ (VD can, pet) */
+  kind: string
+  sizeMl: number
+  style?: 'slim' | 'standard' | 'sleek' | 'square' | null
+  containerFeet?: 20 | 40 | null
+  sortOrder: number
+  options: { unitsPerCarton: number, cartonsPerContainer?: number | null }[]
+  productCount: number
+}
+
+/** Nguyên liệu / mô hình sản xuất (OEM, ODM ...) kèm số sản phẩm đang dùng. */
+export interface AdminProductionModel {
+  id: number
+  code: string
+  name: string
+  nameEn?: string | null
+  nameZh?: string | null
+  sortOrder: number
+  productCount: number
+}
+
+/** Một mốc hạn sử dụng (số tháng) kèm số sản phẩm đang dùng. */
+export interface AdminShelfLifeOption {
+  id: number
+  months: number
+  productCount: number
+}
+
+/** Loại nội dung bài viết kèm số bài đang dùng. */
+export interface AdminNewsContentType {
+  id: number
+  code: string
+  urlSlug: string
+  name: string
+  nameEn?: string | null
+  nameZh?: string | null
+  sortOrder: number
+  articleCount: number
+}
+
+/** Loại vỏ (Lon, Chai PET ...) kèm số loại bao bì đang dùng. */
+export interface AdminPackagingKind {
+  id: number
+  code: string
+  name: string
+  nameEn?: string | null
+  nameZh?: string | null
+  unit: string
+  unitEn?: string | null
+  unitZh?: string | null
+  sortOrder: number
+  packagingTypeCount: number
 }

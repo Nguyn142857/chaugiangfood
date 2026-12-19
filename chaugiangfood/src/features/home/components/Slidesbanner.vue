@@ -59,6 +59,9 @@ function goToSlide(index: number) {
       >
         <img
           :src="slide.image || fallbackBanner"
+          :loading="idx === 0 ? 'eager' : 'lazy'"
+          :fetchpriority="idx === 0 ? 'high' : 'low'"
+          decoding="async"
           class="w-100 d-block cg-hero-img"
           :alt="slide.alt"
         />
@@ -130,7 +133,59 @@ function goToSlide(index: number) {
   height: 100%;
   object-fit: cover;
   object-position: center;
-  animation: cg-hero-image-drift 18s ease-in-out infinite alternate;
+  /* Lúc vào trang: ảnh thu từ zoom về, sau đó "thở" rất chậm */
+  animation:
+    cg-hero-image-intro 1.8s cubic-bezier(0.16, 1, 0.3, 1) both,
+    cg-hero-image-drift 22s ease-in-out 1.8s infinite alternate;
+}
+
+/* Parallax: ảnh trôi chậm hơn trang khi cuộn (trình duyệt hỗ trợ scroll-driven animation) */
+@supports (animation-timeline: scroll()) {
+  .cg-hero-slides {
+    animation: cg-hero-parallax linear both;
+    animation-timeline: scroll(root block);
+    animation-range: 0 100vh;
+  }
+
+  .cg-hero::after {
+    animation: cg-hero-shade linear both;
+    animation-timeline: scroll(root block);
+    animation-range: 0 100vh;
+  }
+}
+
+@keyframes cg-hero-parallax {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+
+  to {
+    transform: translate3d(0, 30vh, 0);
+  }
+}
+
+@keyframes cg-hero-shade {
+  from {
+    background-color: rgba(8, 38, 22, 0);
+  }
+
+  to {
+    background-color: rgba(8, 38, 22, 0.35);
+  }
+}
+
+@keyframes cg-hero-image-intro {
+  from {
+    opacity: 0;
+    transform: scale(1.12);
+    filter: blur(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0);
+  }
 }
 
 .cg-hero::after {
@@ -154,7 +209,7 @@ function goToSlide(index: number) {
   }
 
   to {
-    transform: scale(1.055);
+    transform: scale(1.04);
   }
 }
 
@@ -259,7 +314,9 @@ function goToSlide(index: number) {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cg-hero-img {
+  .cg-hero-img,
+  .cg-hero-slides,
+  .cg-hero::after {
     animation: none;
   }
 }

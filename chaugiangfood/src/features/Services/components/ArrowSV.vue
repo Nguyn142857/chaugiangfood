@@ -10,16 +10,16 @@ import CategoryBanner from "../../../assets/services/service5.png"
       <!-- Hàng 1: Quy trình ngang nằm bên ngoài khung xanh -->
       <div class="cg-process-row d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3 px-2">
         <span class="cg-step-title">Brand development</span>
-        <img :src="Arrowss" alt="arrow" class="cg-step-arrow" />
+        <img loading="lazy" decoding="async" :src="Arrowss" alt="arrow" class="cg-step-arrow" />
 
         <span class="cg-step-title">Production</span>
-        <img :src="Arrowss" alt="arrow" class="cg-step-arrow" />
+        <img loading="lazy" decoding="async" :src="Arrowss" alt="arrow" class="cg-step-arrow" />
 
         <span class="cg-step-title">Labeling</span>
-        <img :src="Arrowss" alt="arrow" class="cg-step-arrow" />
+        <img loading="lazy" decoding="async" :src="Arrowss" alt="arrow" class="cg-step-arrow" />
 
         <span class="cg-step-title">Packaging</span>
-        <img :src="Arrowss" alt="arrow" class="cg-step-arrow" />
+        <img loading="lazy" decoding="async" :src="Arrowss" alt="arrow" class="cg-step-arrow" />
       </div>
 
       <!-- Hàng 2: Khung xanh đậm bo góc -->
@@ -53,7 +53,7 @@ import CategoryBanner from "../../../assets/services/service5.png"
 
           <!-- Cột 3: Ảnh các mẫu lon & chai -->
           <div class="col-12 col-md-4 col-lg-6 text-center">
-            <img
+            <img loading="lazy" decoding="async"
               :src="bannerservice"
               alt="Aluminium Can and PET Bottle Packaging"
               class="img-fluid cg-pack-illustration"
@@ -64,7 +64,7 @@ import CategoryBanner from "../../../assets/services/service5.png"
 
       <!-- Hàng 3: Ảnh service5.png bên dưới -->
       <div class="mt-4 text-center">
-        <img
+        <img loading="lazy" decoding="async"
           :src="CategoryBanner"
           alt="Category Banner"
           class="img-fluid w-100 rounded-4 cg-category-banner"

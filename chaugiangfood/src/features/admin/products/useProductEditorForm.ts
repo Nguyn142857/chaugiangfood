@@ -1,5 +1,5 @@
-import { watch, type Ref } from 'vue'
-import { toSlug } from '../../../utils/validation'
+import { type Ref } from 'vue'
+import { useAutoSlug } from '../shared/useAutoSlug'
 import type { ProductEditorForm } from '../shared/form-types'
 import type { ProductCategoryOption } from '../shared/types'
 
@@ -11,16 +11,12 @@ export function useProductEditorForm(
   form: Ref<ProductEditorForm>,
   categoryOptions: () => ProductCategoryOption[]
 ) {
-  // Sản phẩm mới (id = 0): slug tự cập nhật theo tên, trừ khi người dùng đã tự sửa slug
-  let previousName = ''
-  watch(() => form.value.name, (name) => {
-    if (form.value.id === 0) {
-      const previousSlug = toSlug(previousName)
-      if (!form.value.slug || form.value.slug === previousSlug) {
-        form.value.slug = toSlug(name)
-      }
-    }
-    previousName = name
+  // Slug tự sinh theo tên sản phẩm (xem useAutoSlug)
+  const { normalizeSlug } = useAutoSlug({
+    source: () => form.value.name,
+    getSlug: () => form.value.slug,
+    setSlug: (slug) => { form.value.slug = slug },
+    isNew: () => form.value.id === 0
   })
 
   function removeAdditionalImage(index: number) {
@@ -64,6 +60,7 @@ export function useProductEditorForm(
   }
 
   return {
+    normalizeSlug,
     removeAdditionalImage,
     removeThumbnailImage,
     addCategory,

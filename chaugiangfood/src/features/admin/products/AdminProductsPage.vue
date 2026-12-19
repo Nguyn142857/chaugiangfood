@@ -39,9 +39,14 @@ const filteredItems = computed(() => {
 
     const categoryNames = (item.categories || []).flatMap((category) => {
       const option = props.categoryOptions.find((item) => item.id === category.categoryId)
-      return option ? [option.name, option.nameEn || ''] : []
+      return option
+        ? [option.name, option.nameEn || '', option.nameZh || '']
+        : []
     })
-    return [item.name, item.nameEn || '', item.sku, item.slug, ...categoryNames]
+    return [
+      item.name, item.nameEn || '', item.nameZh || '',
+      item.sku, item.slug, ...categoryNames
+    ]
       .some((value) => value.toLowerCase().includes(query))
   })
 })
@@ -84,11 +89,12 @@ function selectCategory(event: Event) {
           <tr v-for="item in filteredItems" :key="item.id">
             <td>
               <div class="item-cell">
-                <img v-if="item.thumbnailUrl || item.additionalImageUrls?.[0]"
+                <img loading="lazy" decoding="async" v-if="item.thumbnailUrl || item.additionalImageUrls?.[0]"
                   :src="item.thumbnailUrl || item.additionalImageUrls?.[0]" alt="">
                 <span>
                   <strong>{{ item.name }}</strong>
                   <small v-if="item.nameEn">{{ item.nameEn }}</small>
+                  <small v-if="item.nameZh">{{ item.nameZh }}</small>
                   <small>{{ item.slug }}</small>
                   <small v-if="categoryLabels(item)">{{ categoryLabels(item) }}</small>
                 </span>

@@ -295,18 +295,17 @@ JWT secret phải có tối thiểu 32 bytes; thay secret khi triển khai thậ
 
 ## 9. Lưu ý khi ánh xạ bảng products
 
-Bảng `products` đã được thiết kế với các nhóm trường:
+Bảng `products` trong `chaugiang_food_schema.sql` có nội dung tiếng Việt, Anh và Trung:
 
 - Định danh: `id`, `sku`, `slug`.
-- Nội dung song ngữ: `name`, `name_en`, mô tả ngắn và mô tả dài.
-- Giá và tồn kho: `price`, `stock_quantity`.
+- Nội dung đa ngôn ngữ: tên, mô tả ngắn, mô tả dài, nguyên liệu, quy cách đóng gói, xuất xứ, địa điểm bán và điểm nổi bật.
 - Thông tin sản phẩm: nhà sản xuất, nguyên liệu, thể tích, quy cách đóng gói, chứng nhận, xuất xứ, hạn sử dụng.
 - Bán hàng: địa điểm bán, điểm nổi bật, điều khoản thanh toán, MOQ.
 - Hình ảnh: `thumbnail_url`.
 - Trạng thái: `is_featured`, `status`.
 - Kiểm soát dữ liệu: `created_by`, `updated_by`, `created_at`, `updated_at`, `deleted_at`.
 
-Các ánh xạ Java quan trọng:
+Không có cột giá hoặc tồn kho trong schema này. Backend ánh xạ các cột nội dung đã thiết kế và nhận/trả các biến thể ngôn ngữ tương ứng qua DTO. Các ánh xạ Java quan trọng:
 
 | MySQL | Java đề xuất |
 |---|---|
@@ -321,7 +320,7 @@ Các ánh xạ Java quan trọng:
 Lưu ý kỹ thuật:
 
 1. MySQL `BIGINT UNSIGNED` có miền giá trị lớn hơn Java `Long`; cần bảo đảm ID không vượt giới hạn `Long.MAX_VALUE`.
-2. `INT UNSIGNED` có thể vượt giới hạn `Integer`; dùng `Long` nếu cần hỗ trợ toàn bộ miền giá trị.
+2. `INT UNSIGNED` có thể vượt giới hạn `Integer`; dùng `Long` nếu nghiệp vụ cần hỗ trợ toàn bộ miền giá trị.
 3. `created_by` và `updated_by` là khóa ngoại tới `users(id)`. Có thể ánh xạ bằng `Long` trước, sau đó chuyển sang quan hệ `@ManyToOne` khi Entity `User` đã sẵn sàng.
 4. `deleted_at` biểu diễn xóa mềm. Service cần lọc bản ghi chưa bị xóa; không nên dùng `DELETE` vật lý nếu nghiệp vụ yêu cầu giữ dữ liệu.
 5. `FULLTEXT INDEX`, `CHECK`, `UNSIGNED`, `ENUM` và các khóa ngoại là đặc điểm MySQL. Cần kiểm tra schema thực tế khi bật Hibernate `validate`.

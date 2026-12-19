@@ -29,7 +29,7 @@ import banner from '../../../assets/social image - square/Bentre template_batche
           <p class="company-paragraph">
             Chau Giang’s products are known for their natural taste and rich nutritional value, delivering a refreshing
             and enjoyable drinking experience. In addition, we are committed to providing the best service, including
-            fast shipment, flexible payment terms, and attractive incentives for bulk orders.</p>
+            fast shipment and attractive incentives for bulk orders.</p>
           <p class="company-paragraph">
             Beyond the domestic market, Chau Giang Beverage has expanded globally, supplying to various countries and
             regions. We offer flexible solutions for both bulk purchasing and wholesale distribution through a strong

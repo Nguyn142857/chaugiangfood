@@ -1,0 +1,10 @@
+# Không đưa vào image: file build, IDE, ảnh upload cục bộ
+target/
+.idea/
+.vscode/
+*.iml
+HELP.md
+chaugiangfood-image-backup/
+
+# Cấu hình riêng của máy dev (có thể chứa mật khẩu/secret) — tuyệt đối không đóng gói
+src/main/resources/application-local.properties

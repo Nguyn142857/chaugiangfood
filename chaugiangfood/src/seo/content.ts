@@ -175,34 +175,10 @@ const zh: SeoTable = {
   'not-found': { title: '页面未找到', description: '您访问的页面不存在或已被移动。' }
 }
 
-const ar: SeoTable = {
-  home: {
-    title: 'تشاو جيانغ فود – مصنع مشروبات في فيتنام، OEM/ODM وعلامات خاصة',
-    description: 'تنتج تشاو جيانغ فود ماء جوز الهند والعصائر والمشروبات الغازية والحليب النباتي في فيتنام منذ عام 1990، مع خدمات OEM/ODM والعلامات الخاصة والتصدير.'
-  },
-  about: { title: 'من نحن', description: 'تأسست تشاو جيانغ فود عام 1990، وهي مصنع مشروبات في كو تشي، مدينة هو تشي منه، تخدم الشركاء محليًا ودوليًا.' },
-  'who-we-are': { title: 'من نحن', description: 'قصة تشاو جيانغ فود وفريقها وقيمها الأساسية.' },
-  'our-factory': { title: 'مصنعنا', description: 'مصنع تشاو جيانغ فود في المنطقة الصناعية تان فو ترونغ، كو تشي، بإنتاج حاصل على شهادتي HACCP وISO 22000.' },
-  'company-profile': { title: 'ملف الشركة', description: 'ملف شركة تشاو جيانغ لتصنيع وتجارة الأغذية: التاريخ والقيادة والمصنع والأسواق.' },
-  catalog: { title: 'كتالوج المنتجات', description: 'تصفح كتالوج مشروبات تشاو جيانغ فود: ماء جوز الهند والعصائر والمشروبات الغازية والحليب النباتي.' },
-  products: { title: 'المنتجات', description: 'مجموعة مشروبات تشاو جيانغ فود مع إمكانية التصنيع حسب الطلب OEM/ODM.' },
-  'product-detail': { title: 'تفاصيل المنتج', description: 'تفاصيل المنتج وخيارات التعبئة ودعم OEM/ODM.' },
-  certificate: { title: 'الشهادات', description: 'شهادات سلامة الغذاء وإدارة الجودة الدولية لدى تشاو جيانغ فود.' },
-  'beverage-products-development': { title: 'تطوير المشروبات', description: 'تطوير وصفات مشروبات مخصصة: ماء جوز الهند والعصائر والحليب النباتي والشاي والقهوة.' },
-  'beverage-packaging-design': { title: 'تصميم عبوات المشروبات', description: 'تصميم العلب وزجاجات PET والعبوات الكرتونية لعلامتك التجارية.' },
-  'beverage-private-label': { title: 'العلامات الخاصة', description: 'تصنيع المشروبات بعلامة خاصة وOEM/ODM للأسواق المحلية والتصدير.' },
-  blog: { title: 'الأخبار والفعاليات', description: 'آخر أخبار الإنتاج والمعارض الدولية من تشاو جيانغ فود.' },
-  'news-detail': { title: 'الأخبار', description: 'أخبار وفعاليات تشاو جيانغ فود.' },
-  contact: { title: 'اتصل بنا', description: 'تواصل مع تشاو جيانغ فود للحصول على عروض الأسعار واستشارات OEM/ODM وشراكات التصدير.' },
-  recruitment: { title: 'الوظائف', description: 'فرص العمل في تشاو جيانغ فود وتقديم الطلبات عبر الإنترنت.' },
-  'not-found': { title: 'الصفحة غير موجودة', description: 'الصفحة التي تبحث عنها غير موجودة أو تم نقلها.' }
-}
-
-export const seoContent: Record<LanguageCode, SeoTable> = { vi, en, zh, ar }
+export const seoContent: Record<LanguageCode, SeoTable> = { vi, en, zh }
 
 export const siteName: Record<LanguageCode, string> = {
   vi: 'Châu Giang Food',
   en: 'Chau Giang Food',
-  zh: '珠江食品',
-  ar: 'تشاو جيانغ فود'
+  zh: '珠江食品'
 }

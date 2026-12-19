@@ -9,7 +9,7 @@ const { t } = useI18n()
   <section class="cg-overlay-banner">
     <!-- Ảnh làm nền -->
     <img
-      :src="bannerBg"
+      :src="bannerBg" fetchpriority="high"
       alt="Chau Giang Food Banner"
       class="cg-banner-bg"
     />

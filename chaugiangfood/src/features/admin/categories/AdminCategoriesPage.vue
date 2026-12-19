@@ -23,7 +23,8 @@ const filteredItems = computed(() => {
   const query = searchQuery.value.trim().toLowerCase()
   if (!query) return props.items
   return props.items.filter((item) =>
-    [item.name, item.nameEn || '', item.slug].some((value) => value.toLowerCase().includes(query))
+    [item.name, item.nameEn || '', item.nameZh || '', item.slug]
+      .some((value) => value.toLowerCase().includes(query))
   )
 })
 </script>
@@ -52,13 +53,14 @@ const filteredItems = computed(() => {
         <tbody>
           <tr v-for="item in filteredItems" :key="item.id">
             <td v-if="kind === 'product'">
-              <img v-if="item.imageUrl" class="category-image-thumbnail" :src="item.imageUrl" :alt="item.name">
+              <img loading="lazy" decoding="async" v-if="item.imageUrl" class="category-image-thumbnail" :src="item.imageUrl" :alt="item.name">
               <span v-else class="category-image-empty">Không có ảnh</span>
             </td>
             <td>
               <div class="text-cell">
                 <strong>{{ item.name }}</strong>
                 <small v-if="item.nameEn">{{ item.nameEn }}</small>
+                <small v-if="item.nameZh">{{ item.nameZh }}</small>
               </div>
             </td>
             <td>{{ item.slug }}</td>

@@ -1,0 +1,49 @@
+# Chế độ HTTPS (mặc định). ${DOMAIN} được thay bằng giá trị trong .env khi container khởi động.
+# Chứng chỉ do certbot tạo tại /etc/letsencrypt/live/${DOMAIN}/ (chạy init-ssl.sh lần đầu).
+
+include /etc/nginx/snippets/webp-map.conf;
+
+# HTTP → HTTPS (giữ đường dẫn cho Let's Encrypt gia hạn)
+server {
+    listen 80;
+    listen [::]:80;
+    server_name ${DOMAIN} www.${DOMAIN};
+
+    location /.well-known/acme-challenge/ {
+        root /var/www/certbot;
+    }
+
+    location / {
+        return 301 https://${DOMAIN}$request_uri;
+    }
+}
+
+# www → domain chính (chỉ hoạt động nếu chứng chỉ có cả www, xem INCLUDE_WWW trong .env)
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    http2 on;
+    server_name www.${DOMAIN};
+
+    ssl_certificate /etc/letsencrypt/live/${DOMAIN}/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/${DOMAIN}/privkey.pem;
+
+    return 301 https://${DOMAIN}$request_uri;
+}
+
+# Website chính
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    http2 on;
+    server_name ${DOMAIN};
+
+    ssl_certificate /etc/letsencrypt/live/${DOMAIN}/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/${DOMAIN}/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_prefer_server_ciphers off;
+    ssl_session_cache shared:SSL:10m;
+    ssl_session_timeout 1d;
+
+    include /etc/nginx/snippets/site.conf;
+}

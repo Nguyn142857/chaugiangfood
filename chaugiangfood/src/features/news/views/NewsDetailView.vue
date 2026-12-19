@@ -6,18 +6,30 @@ import { useI18n } from 'vue-i18n'
 import newsFallbackImage from '../../../assets/social image - square/Bentre template_batcheditor_fotor (1).jpg'
 import { getNewsArticle, getNewsImageUrl, getNewsPage } from '../../../services/news'
 import { absoluteUrl, setPageSeo, setStructuredData } from '../../../seo/seo'
+import { localizedText } from '../../../utils/localizedContent'
+import { loadNewsContentTypes, newsContentTypeName, newsContentTypeSlug } from '../newsContentTypes'
 
 interface NewsArticle {
   id: number
   title: string
   titleEn?: string
+  titleZh?: string
   slug: string
   summary?: string
   summaryEn?: string
+  summaryZh?: string
   content?: string
   contentEn?: string
+  contentZh?: string
   imageUrl?: string
-  eventType: 'NEWS' | 'EVENT'
+  seoTitle?: string
+  seoTitleEn?: string
+  seoTitleZh?: string
+  seoDescription?: string
+  seoDescriptionEn?: string
+  seoDescriptionZh?: string
+  /** Mã loại nội dung (VD NEWS, EVENT) */
+  eventType: string
   publishedAt?: string
 }
 
@@ -25,11 +37,14 @@ interface RecentNews {
   id: number
   title: string
   titleEn?: string
+  titleZh?: string
   slug: string
   summary?: string
   summaryEn?: string
+  summaryZh?: string
   imageUrl?: string
-  eventType: 'NEWS' | 'EVENT'
+  /** Mã loại nội dung (VD NEWS, EVENT) */
+  eventType: string
   publishedAt?: string
 }
 
@@ -64,7 +79,7 @@ let recentController: AbortController | null = null
 let highlightTimeout: number | null = null
 
 function categorySlug(eventType: NewsArticle['eventType']) {
-  return eventType === 'EVENT' ? 'event' : 'news'
+  return newsContentTypeSlug(eventType)
 }
 
 function articleRoute(post: RecentNews) {
@@ -75,26 +90,39 @@ function articleRoute(post: RecentNews) {
 }
 
 function recommendedTitle(post: RecentNews) {
-  return locale.value === 'en' && post.titleEn ? post.titleEn : post.title
+  return localizedText(locale.value, {
+    vi: post.title, en: post.titleEn, zh: post.titleZh
+  })
 }
 
 function recommendedSummary(post: RecentNews) {
-  const summary = locale.value === 'en' && post.summaryEn ? post.summaryEn : post.summary
+  const summary = localizedText(locale.value, {
+    vi: post.summary, en: post.summaryEn, zh: post.summaryZh
+  })
   return summary ? DOMPurify.sanitize(summary, { ALLOWED_TAGS: [], ALLOWED_ATTR: [] }) : ''
 }
 
 function newsTypeLabel(eventType: RecentNews['eventType']) {
-  return eventType === 'EVENT' ? t('news.event') : t('news.news')
+  return newsContentTypeName(eventType, locale.value)
 }
 
 const articleTitle = computed(() =>
-  locale.value === 'en' && article.value?.titleEn ? article.value.titleEn : article.value?.title || ''
+  article.value ? localizedText(locale.value, {
+    vi: article.value.title, en: article.value.titleEn,
+    zh: article.value.titleZh
+  }) : ''
 )
 const articleSummary = computed(() =>
-  locale.value === 'en' && article.value?.summaryEn ? article.value.summaryEn : article.value?.summary || ''
+  article.value ? localizedText(locale.value, {
+    vi: article.value.summary, en: article.value.summaryEn,
+    zh: article.value.summaryZh
+  }) : ''
 )
 const articleContent = computed(() =>
-  locale.value === 'en' && article.value?.contentEn ? article.value.contentEn : article.value?.content || articleSummary.value
+  article.value ? localizedText(locale.value, {
+    vi: article.value.content, en: article.value.contentEn,
+    zh: article.value.contentZh
+  }) || articleSummary.value : articleSummary.value
 )
 const safeSummary = computed(() => DOMPurify.sanitize(articleSummary.value))
 
@@ -108,7 +136,18 @@ watch([article, locale], ([item]) => {
     .trim()
     .slice(0, 300)
   const image = item.imageUrl ? imageUrl(item.imageUrl) : null
-  setPageSeo({ title: articleTitle.value, description: description || undefined, image })
+  const seoTitle = localizedText(locale.value, {
+    vi: item.seoTitle, en: item.seoTitleEn, zh: item.seoTitleZh
+  })
+  const seoDescription = localizedText(locale.value, {
+    vi: item.seoDescription, en: item.seoDescriptionEn,
+    zh: item.seoDescriptionZh
+  })
+  setPageSeo({
+    title: seoTitle || articleTitle.value,
+    description: seoDescription || description || undefined,
+    image
+  })
   setStructuredData('page', {
     '@context': 'https://schema.org',
     // Dùng NewsArticle cho cả tin sự kiện: schema Event bắt buộc có ngày diễn ra và địa điểm
@@ -276,17 +315,12 @@ async function loadRecentPosts() {
   recentLoading.value = true
   recentErrorMessage.value = ''
   try {
-    const [newsResult, eventResult] = await Promise.all([
-      getNewsPage<PageResult<RecentNews>>(
-        new URLSearchParams({ type: 'NEWS', page: '0', size: '6' }),
-        controller.signal
-      ),
-      getNewsPage<PageResult<RecentNews>>(
-        new URLSearchParams({ type: 'EVENT', page: '0', size: '6' }),
-        controller.signal
-      )
-    ])
-    const sorted = [...newsResult.content, ...eventResult.content].sort((left, right) =>
+    // Bài mới nhất của mọi loại nội dung (backend đã sắp theo ngày đăng)
+    const result = await getNewsPage<PageResult<RecentNews>>(
+      new URLSearchParams({ page: '0', size: '12' }),
+      controller.signal
+    )
+    const sorted = [...result.content].sort((left, right) =>
       new Date(right.publishedAt || 0).getTime() - new Date(left.publishedAt || 0).getTime()
     )
 
@@ -332,6 +366,7 @@ function formatDate(value?: string) {
 }
 
 onMounted(() => {
+  void loadNewsContentTypes().catch(() => undefined)
   void loadArticle()
   void loadRecentPosts()
 })
@@ -380,7 +415,7 @@ onUnmounted(() => {
       <div class="container main-layout">
         <article class="article-content">
           <div class="article-meta">
-            <span class="category-badge">{{ article.eventType === 'EVENT' ? t('news.event') : t('news.news') }}</span>
+            <span class="category-badge">{{ newsTypeLabel(article.eventType) }}</span>
             <span class="publish-date">{{ t('news.updated') }} {{ formatDate(article.publishedAt) }}</span>
           </div>
 
@@ -455,7 +490,7 @@ onUnmounted(() => {
               <li v-for="post in recentPosts" :key="post.id">
                 <RouterLink :to="articleRoute(post)">
                   <span>{{ newsTypeLabel(post.eventType) }}</span>
-                  {{ locale === 'en' && post.titleEn ? post.titleEn : post.title }}
+                  {{ recommendedTitle(post) }}
                 </RouterLink>
               </li>
             </ul>
@@ -518,29 +553,22 @@ onUnmounted(() => {
   line-height: 1.7;
 }
 
+/* Khung theo tỉ lệ 1920 x 1080 (16:9), thu nhỏ còn tối đa 960px */
 .hero-banner {
-  position: relative;
-  width: 100%;
-  max-height: 640px;
+  width: min(1440px, calc(100% - 40px));
+  aspect-ratio: 16 / 9;
+  margin: 32px auto 0;
   overflow: hidden;
-  background: #ffffff;
+  border-radius: 28px;
+  border: 1px solid #cce3d3;
+  background: #eef3ec;
+  box-shadow: 0 18px 40px rgba(5, 115, 59, 0.08);
 }
-.hero-banner::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(
-    to bottom,
-    rgba(255, 255, 255, 0) 58%,
-    rgba(255, 255, 255, 0.72) 85%,
-    #ffffff 100%
-  );
-}
+
 .hero-banner img {
   display: block;
   width: 100%;
-  height: 640px;
+  height: 100%;
   object-fit: cover;
 }
 
@@ -632,7 +660,7 @@ onUnmounted(() => {
 }
 
 .article-body :deep(.toc-scroll-highlight) {
-  border-radius: 6px;
+  border-radius: 35px;
   background: rgba(140, 197, 64, 0.2);
   box-shadow: 0 0 0 6px rgba(140, 197, 64, 0.2);
   transition: background-color 0.35s ease, box-shadow 0.35s ease;
@@ -660,7 +688,7 @@ onUnmounted(() => {
   max-width: 100%;
   height: auto;
   margin: 24px auto 8px;
-  border-radius: 12px;
+  border-radius: 14px;
 }
 
 .article-body :deep(figure) {
@@ -713,10 +741,18 @@ onUnmounted(() => {
 
 .article-sidebar {
   position: sticky;
-  top: 24px;
+  top: 112px;
   display: flex;
   flex-direction: column;
-  gap: 22px;
+  gap: 4px;
+  max-height: calc(100vh - 136px);
+  overflow-y: auto;
+  padding: 8px;
+  border-radius: 28px;
+  background: rgba(140, 197, 64, 0.3);
+  border: 1px solid #cce3d3;
+  box-shadow: 0 18px 40px rgba(5, 115, 59, 0.08);
+  scrollbar-width: thin;
 }
 
 .sidebar-card {
@@ -1061,6 +1097,8 @@ onUnmounted(() => {
 
   .article-sidebar {
     position: static;
+    max-height: none;
+    overflow: visible;
   }
 }
 
@@ -1070,9 +1108,11 @@ onUnmounted(() => {
   }
 }
 
-@media (max-width: 600px) {
-  .hero-banner img {
-    height: 280px;
+@media (max-width: 960px) {
+  .hero-banner {
+    width: calc(100% - 32px);
+    margin-top: 20px;
+    border-radius: 20px;
   }
 
   .container {
